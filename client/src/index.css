@@ -16,5 +16,5 @@
 }
 
 body {
-  @apply bg-blackDark p-6 font-geist;
+  @apply bg-blackDark p-4 md:p-6 font-geist;
 }

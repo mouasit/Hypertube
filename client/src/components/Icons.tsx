@@ -1,4 +1,5 @@
 import { twMerge } from 'tailwind-merge';
+
 export function GlobeIcon({ className }: { className?: string }) {
   return (
     <svg
@@ -8,7 +9,7 @@ export function GlobeIcon({ className }: { className?: string }) {
       strokeLinecap="round"
       strokeLinejoin="round"
       stroke="currentColor"
-      className={twMerge('size-6 text-whiteText shrink-0', className)}
+      className={twMerge('text-whiteText size-6 shrink-0', className)}
     >
       <circle cx="12" cy="12" r="10" />
       <line x1="2" y1="12" x2="22" y2="12" />
@@ -26,7 +27,7 @@ export function ChevDownIcon({ className }: { className?: string }) {
       strokeLinecap="round"
       strokeLinejoin="round"
       stroke="currentColor"
-      className={twMerge('size-6 text-whiteText shrink-0', className)}
+      className={twMerge('text-whiteText size-6 shrink-0', className)}
     >
       <polyline points="6 9 12 15 18 9" />
     </svg>

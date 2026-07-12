@@ -21,7 +21,7 @@
     "@vitejs/plugin-react": "^4.5.2",
     "tailwind-merge": "^3.6.0",
     "tailwindcss": "^4.1.10",
-    "typescript": "^5.9.3",
+    "typescript": "^7.0.2",
     "vite": "^6.3.5"
   }
 }

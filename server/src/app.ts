@@ -1,6 +1,6 @@
 import express from 'express';
-import authRoutes from './routes/auth.routes';
 import { authMiddleware } from './middlewares/auth.middleware';
+import authRoutes from './routes/auth.routes';
 
 const app = express();
 

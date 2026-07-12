@@ -9,6 +9,7 @@
   --color-whitePrimary: #faf8f5;
   --color-whiteText: #fbfaf6;
   --color-grayBorder: #ffffff1a;
+  --color-orangePrimary: #f5ad32;
 
   --font-geist: 'Geist', sans-serif;
   --font-bricolageGrotesque: 'Bricolage Grotesque', sans-serif;
@@ -16,5 +17,5 @@
 }
 
 body {
-  @apply bg-blackDark p-4 md:p-6 font-geist;
+  @apply bg-blackDark font-geist p-4 md:p-6;
 }

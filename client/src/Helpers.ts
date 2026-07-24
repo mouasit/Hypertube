@@ -1,5 +1,7 @@
-export function isValidUsername(username: string): string | null {
-  if (isEmpty(username)) return 'This field is required.';
+import type { TFunction } from 'i18next';
+
+export function isValidUsername(username: string, t: TFunction): string | null {
+  if (isEmpty(username)) return t('fieldRequired');
   return null;
 }
 
@@ -7,10 +9,10 @@ export function isEmpty(str: string): boolean {
   return str.trim() === '';
 }
 
-export function isValidPassword(password: string): string | null {
-  if (isEmpty(password)) return 'This field is required.';
+export function isValidPassword(password: string, t: TFunction): string | null {
+  if (isEmpty(password)) return t('fieldRequired');
   if (password.length < 6 || !(/[a-zA-Z]/.test(password) && /\d/.test(password)))
-    return 'Password must be at least 6 characters and contain letters and numbers.';
+    return t('passwordRequirements');
 
   return null;
 }

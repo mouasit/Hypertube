@@ -1,5 +1,17 @@
 {
   "sign in": "se connecter",
   "searchPlaceHolder": "Rechercher par titre",
-  "allRightsReserved": "Tous droits réservés"
+  "allRightsReserved": "Tous droits réservés",
+  "newHere": "Nouveau ici ?",
+  "createAnAccount": "Créer un compte",
+  "username": "Nom d'utilisateur",
+  "enterYourUsername": "Entrez votre nom d'utilisateur",
+  "password": "Mot de passe",
+  "enterYourPassword": "Entrez votre mot de passe",
+  "forgotPassword": "Mot de passe oublié ?",
+  "orContinueWith": "ou continuer avec",
+  "continueWith42": "Continuer avec 42",
+  "continueWithGoogle": "Continuer avec Google",
+  "fieldRequired": "Ce champ est requis.",
+  "passwordRequirements": "Le mot de passe doit contenir au moins 6 caractères, avec des lettres et des chiffres."
 }

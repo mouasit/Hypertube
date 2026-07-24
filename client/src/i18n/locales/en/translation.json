@@ -1,5 +1,17 @@
 {
   "sign in": "sign in",
   "searchPlaceHolder": "Search by title",
-  "allRightsReserved": "All rights reserved"
+  "allRightsReserved": "All rights reserved",
+  "newHere": "New here?",
+  "createAnAccount": "Create an account",
+  "username": "Username",
+  "enterYourUsername": "Enter your username",
+  "password": "Password",
+  "enterYourPassword": "Enter your password",
+  "forgotPassword": "Forgot password?",
+  "orContinueWith": "or continue with",
+  "continueWith42": "Continue with 42",
+  "continueWithGoogle": "Continue with Google",
+  "fieldRequired": "This field is required.",
+  "passwordRequirements": "Password must be at least 6 characters and contain letters and numbers."
 }

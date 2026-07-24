@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { EyeIcon, EyeOffIcon } from '../components/Icons';
 import type { JSX } from 'react';
@@ -64,6 +65,7 @@ export function InputPasswordWithIcon({
   errorMessage?: string | null;
   forgetPassword?: boolean;
 }) {
+  const { t } = useTranslation();
   const [showPassword, setShowPassword] = useState<boolean>(false);
   const showErroMessage: boolean = Boolean(formTrail && errorMessage);
 
@@ -83,7 +85,7 @@ export function InputPasswordWithIcon({
           <label className="text-whiteText/80">{label}</label>
           {forgetPassword ? (
             <Link to={'/forgetPassword'} className="text-grayText hover:text-orangePrimary">
-              Forgot password?
+              {t('forgotPassword')}
             </Link>
           ) : null}
         </div>

@@ -1,5 +1,17 @@
 {
   "sign in": "iniciar sesión",
   "searchPlaceHolder": "Buscar por título",
-  "allRightsReserved": "Todos los derechos reservados"
+  "allRightsReserved": "Todos los derechos reservados",
+  "newHere": "¿Nuevo aquí?",
+  "createAnAccount": "Crear una cuenta",
+  "username": "Nombre de usuario",
+  "enterYourUsername": "Ingresa tu nombre de usuario",
+  "password": "Contraseña",
+  "enterYourPassword": "Ingresa tu contraseña",
+  "forgotPassword": "¿Olvidaste tu contraseña?",
+  "orContinueWith": "o continuar con",
+  "continueWith42": "Continuar con 42",
+  "continueWithGoogle": "Continuar con Google",
+  "fieldRequired": "Este campo es obligatorio.",
+  "passwordRequirements": "La contraseña debe tener al menos 6 caracteres e incluir letras y números."
 }

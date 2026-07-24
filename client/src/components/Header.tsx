@@ -25,7 +25,7 @@ export default function Header() {
       <div className="flex items-center gap-3">
         <LanguagesSwitch />
         {showSigInButton ? (
-          <LinkPrimary to="/login" title={t('sign in')} className="w-22 md:w-31" />
+          <LinkPrimary to="/login" title={t('sign in')} className="w-22 md:w-32" />
         ) : null}
       </div>
     </div>

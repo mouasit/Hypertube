@@ -67,3 +67,129 @@ export function CloseIcon({ className }: { className?: string }) {
     </svg>
   );
 }
+
+export function UserIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      stroke="currentColor"
+      className={twMerge('text-grayText size-6 shrink-0', className)}
+    >
+      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+      <circle cx="12" cy="7" r="4" />
+    </svg>
+  );
+}
+
+export function LockIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      stroke="currentColor"
+      className={twMerge('text-grayText size-6 shrink-0', className)}
+    >
+      <rect x="3" y="11" width="18" height="11" rx="2" />
+      <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+    </svg>
+  );
+}
+
+export function EyeIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      stroke="currentColor"
+      className={twMerge('text-grayText size-6 shrink-0', className)}
+    >
+      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z" />
+      <circle cx="12" cy="12" r="3" />
+    </svg>
+  );
+}
+
+export function EyeOffIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      stroke="currentColor"
+      className={twMerge('text-grayText size-6 shrink-0', className)}
+    >
+      <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24" />
+      <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c6.5 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68" />
+      <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3.5 7 10 7a9.74 9.74 0 0 0 5.39-1.61" />
+      <line x1="2" y1="2" x2="22" y2="22" />
+    </svg>
+  );
+}
+
+export function ArrowRightIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      stroke="currentColor"
+      className={twMerge('text-grayText size-6 shrink-0', className)}
+    >
+      <line x1="5" y1="12" x2="19" y2="12" />
+      <polyline points="12 5 19 12 12 19" />
+    </svg>
+  );
+}
+
+export function FortyTwoIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 896 630"
+      xmlns="http://www.w3.org/2000/svg"
+      fill="none"
+      className={twMerge('size-6 shrink-0 fill-white', className)}
+    >
+      <path d="M0 463.7H330.1V629.1H494.8V330.2H165.3L494.8 0H330.1L0 330.2V463.7Z" />
+      <path d="M565.9 165.3L730.7 0H565.9V165.3Z" />
+      <path d="M730.7 165.3L565.9 330.2V495H730.7V330.2L896 165.3V0H730.7V165.3Z" />
+      <path d="M896 330.2L730.7 495H896V330.2Z" />
+    </svg>
+  );
+}
+
+export function GoogleIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={twMerge('text-grayText size-6 shrink-0', className)}>
+      <path
+        fill="#4285F4"
+        d="M23.766 12.276c0-.818-.074-1.606-.209-2.361H12.24v4.51h6.482a5.54 5.54 0 0 1-2.402 3.612v3.008h3.877c2.269-2.09 3.579-5.166 3.579-8.769z"
+      />
+      <path
+        fill="#34A853"
+        d="M12.24 24c3.24 0 5.956-1.075 7.941-2.908l-3.877-3.008c-1.076.72-2.451 1.144-4.064 1.144-3.127 0-5.772-2.112-6.719-4.952H1.517v3.113C3.492 21.298 7.545 24 12.24 24z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M5.521 14.276a7.18 7.18 0 0 1-.373-2.276c0-.79.136-1.559.373-2.276V6.611H1.517A11.988 11.988 0 0 0 .24 12c0 1.936.463 3.768 1.277 5.389l4.004-3.113z"
+      />
+      <path
+        fill="#EA4335"
+        d="M12.24 4.771c1.763 0 3.345.606 4.588 1.796l3.441-3.441C18.192 1.186 15.476 0 12.24 0 7.545 0 3.492 2.702 1.517 6.611l4.004 3.113c.947-2.84 3.592-4.953 6.719-4.953z"
+      />
+    </svg>
+  );
+}

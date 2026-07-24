@@ -8,6 +8,8 @@
   --color-blackLight: #1d1d22;
   --color-whitePrimary: #faf8f5;
   --color-whiteText: #faf8f4;
+  --color-blackText: #15110d;
+  --color-grayDark: #737374;
   --color-grayText: #9b9b9d;
   --color-grayBorder: #ffffff1a;
   --color-orangePrimary: #f5ad32;
@@ -18,5 +20,5 @@
 }
 
 body {
-  @apply bg-blackDark font-geist px-4 pt-4 md:px-6 md:pt-6;
+  @apply bg-blackDark font-geist text-whiteText px-4 md:px-6;
 }

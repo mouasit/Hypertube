@@ -4,9 +4,9 @@ import Header from '../components/Header';
 
 export function RootLayout() {
   return (
-    <div className="flex min-h-[calc(100vh-1rem)] flex-col md:min-h-[calc(100vh-1.5rem)]">
+    <div className="flex min-h-screen flex-col">
       <Header />
-      <main className="flex-1">
+      <main className="mt-17 flex flex-1 flex-col">
         <Outlet />
       </main>
       <Footer />

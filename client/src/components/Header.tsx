@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
+import { Link, useMatch } from 'react-router-dom';
+import { LinkPrimary } from '../layouts/Links';
 import { ChevDownIcon, CloseIcon, GlobeIcon, SearchIcon } from './Icons';
 import type { Languages } from '../../../common/types/Languages.types';
+import type { PathMatch } from 'react-router-dom';
 
 const languages: Languages[] = [
   { code: 'en', name: 'English' },
@@ -11,21 +13,20 @@ const languages: Languages[] = [
 ];
 
 export default function Header() {
+  const showSigInButton: PathMatch<string> | null = useMatch('/');
+
   const { t } = useTranslation();
   return (
-    <div className="bg-blackPrimary flex items-center justify-between gap-3">
+    <div className="bg-blackDark fixed top-0 left-0 flex w-full items-center justify-between gap-3 px-4 pt-4 md:px-6 md:pt-6">
       <Link to="/" className="shrink-0">
         <img src="/logo.svg" alt="logo" className="w-[9.54rem]" />
       </Link>
-      <SearchBar />
+      {showSigInButton ? <SearchBar /> : null}
       <div className="flex items-center gap-3">
         <LanguagesSwitch />
-        <button
-          type="button"
-          className="bg-whitePrimary h-11 w-22 cursor-pointer rounded-full px-3 text-sm font-semibold first-letter:uppercase md:w-31"
-        >
-          {t('sign in')}
-        </button>
+        {showSigInButton ? (
+          <LinkPrimary to="/login" title={t('sign in')} className="w-22 md:w-31" />
+        ) : null}
       </div>
     </div>
   );
@@ -48,7 +49,7 @@ function SearchBar() {
     setShowClearSearchTextButton(false);
   }
   return (
-    <div className="flex h-11 max-w-md flex-1 items-center gap-2.5 rounded-full border border-white/20 bg-white/10 px-4 backdrop-blur-lg">
+    <div className="flex h-13 max-w-md flex-1 items-center gap-2.5 rounded-xl border border-white/20 bg-white/10 px-4 backdrop-blur-lg">
       <SearchIcon className="size-4" />
       <input
         type="text"
@@ -99,7 +100,7 @@ function LanguagesSwitch() {
     <div className="relative" ref={dropdownRef}>
       <button
         type="button"
-        className="bg-blackLight border-grayBorder flex h-11 w-18 cursor-pointer items-center justify-between gap-1 rounded-full border px-2 md:w-24 md:px-3"
+        className="bg-blackLight border-grayBorder flex h-13 w-18 cursor-pointer items-center justify-between gap-1 rounded-xl border px-2 md:w-24 md:px-3"
         onClick={handleClickShowDropdown}
       >
         <div className="flex items-center gap-1 md:gap-2">

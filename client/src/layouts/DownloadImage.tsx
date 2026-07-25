@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { CameraIcon, PlusIcon } from '../components/Icons';
 
 export function DownloadImage({
@@ -8,6 +9,7 @@ export function DownloadImage({
   imageBuffer: string | undefined;
   setImageBuffer: React.Dispatch<React.SetStateAction<string | undefined>>;
 }) {
+  const { t } = useTranslation();
   const [errorImageMessage, setErrorImageMessage] = useState<string | null>(null);
   const inputFileRef = useRef<HTMLInputElement | null>(null);
 
@@ -25,14 +27,14 @@ export function DownloadImage({
     if (file) {
       if (file.size > maxSize) {
         setErrorImageMessage(
-          `file size ${(file.size / MB).toFixed(2)} MB exceeds the sime limit [${maxSize / MB} MB]`,
+          t('fileSizeExceedsLimit', { size: (file.size / MB).toFixed(2), max: maxSize / MB }),
         );
         setImageBuffer(undefined);
         return;
       }
       const extension = file.name.split('.').pop();
       if (!extension || !extensionsAllowed.includes(extension)) {
-        setErrorImageMessage(`extension .${extension} not allowed`);
+        setErrorImageMessage(t('extensionNotAllowed', { extension }));
         setImageBuffer(undefined);
         return;
       }
@@ -78,8 +80,8 @@ export function DownloadImage({
         </div>
       </div>
       <div className="flex flex-col gap-1.5 text-sm">
-        <span>Profile picture</span>
-        <span className="text-grayText text-xs">JPG, PNG or WebP, up to 6MB</span>
+        <span>{t('profilePicture')}</span>
+        <span className="text-grayText text-xs">{t('profilePictureHint')}</span>
         {errorImageMessage ? (
           <span className="text-redPrimary text-xs first-letter:uppercase">
             {errorImageMessage}

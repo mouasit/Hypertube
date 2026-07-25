@@ -17,8 +17,8 @@ export function isValidPassword(password: string, t: TFunction): string | null {
   return null;
 }
 
-export function isValidName(name: string): string | null {
-  if (isEmpty(name)) return 'This field is required.';
+export function isValidName(name: string, t: TFunction): string | null {
+  if (isEmpty(name)) return t('fieldRequired');
   return null;
 }
 
@@ -31,16 +31,16 @@ export function isValidConfirmedPassword({
   confirmedPassword: string;
   t: TFunction;
 }): string | null {
-  if (isEmpty(confirmedPassword)) return 'This field is required.';
+  if (isEmpty(confirmedPassword)) return t('fieldRequired');
   const checkErrorPassword: string | null = isValidPassword(confirmedPassword, t);
   if (checkErrorPassword) return checkErrorPassword;
-  if (password !== confirmedPassword) return 'Passwords do not match.';
+  if (password !== confirmedPassword) return t('passwordsDoNotMatch');
   return null;
 }
 
-export function isValidEmail(email: string): string | null {
-  if (isEmpty(email)) return 'This field is required.';
+export function isValidEmail(email: string, t: TFunction): string | null {
+  if (isEmpty(email)) return t('fieldRequired');
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  if (!emailRegex.test(email.trim())) return 'Email format is incorrect.';
+  if (!emailRegex.test(email.trim())) return t('emailFormatIncorrect');
   return null;
 }

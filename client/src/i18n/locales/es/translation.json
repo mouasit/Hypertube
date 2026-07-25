@@ -13,5 +13,21 @@
   "continueWith42": "Continuar con 42",
   "continueWithGoogle": "Continuar con Google",
   "fieldRequired": "Este campo es obligatorio.",
-  "passwordRequirements": "La contraseña debe tener al menos 6 caracteres e incluir letras y números."
+  "passwordRequirements": "La contraseña debe tener al menos 6 caracteres e incluir letras y números.",
+  "createAccount": "Crear cuenta",
+  "alreadyHaveAnAccount": "¿Ya tienes una cuenta?",
+  "firstName": "Nombre",
+  "enterYourFirstName": "Ingresa tu nombre",
+  "lastName": "Apellido",
+  "enterYourLastName": "Ingresa tu apellido",
+  "email": "Correo electrónico",
+  "emailPlaceholder": "tu@email.com",
+  "confirmPassword": "Confirmar contraseña",
+  "confirmYourPassword": "Confirma tu contraseña",
+  "passwordsDoNotMatch": "Las contraseñas no coinciden.",
+  "emailFormatIncorrect": "El formato del correo electrónico es incorrecto.",
+  "profilePicture": "Foto de perfil",
+  "profilePictureHint": "JPG, PNG o WebP, hasta 6MB",
+  "fileSizeExceedsLimit": "el tamaño del archivo {{size}} MB supera el límite [{{max}} MB]",
+  "extensionNotAllowed": "extensión .{{extension}} no permitida"
 }

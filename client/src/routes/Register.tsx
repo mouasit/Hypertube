@@ -25,9 +25,9 @@ export default function Register() {
   const [confirmedPassword, setConfirmedPassword] = useState<string>('');
   const [formTrail, setFormTrail] = useState<boolean>(false);
 
-  const errorFirstNameMessage: string | null = isValidName(firstName);
-  const errorLastNameMessage: string | null = isValidName(lastName);
-  const errorEmailMessage: string | null = isValidEmail(email);
+  const errorFirstNameMessage: string | null = isValidName(firstName, t);
+  const errorLastNameMessage: string | null = isValidName(lastName, t);
+  const errorEmailMessage: string | null = isValidEmail(email, t);
   const errorUsernameMessage: string | null = isValidUsername(username, t);
   const errorPasswordMessage: string | null = isValidPassword(password, t);
   const errorConfirmedPasswordMessage: string | null = isValidConfirmedPassword({
@@ -58,61 +58,63 @@ export default function Register() {
   return (
     <form className="mx-auto flex w-full flex-1 flex-col justify-center gap-8 sm:w-100">
       <div className="flex flex-col gap-4">
-        <h1 className="font-bricolageGrotesque text-4xl first-letter:uppercase">Create account</h1>
+        <h1 className="font-bricolageGrotesque text-4xl first-letter:uppercase">
+          {t('createAccount')}
+        </h1>
         <h2 className="flex items-center gap-1.5 text-sm">
-          <span className="text-grayText">Already have an account?</span>
+          <span className="text-grayText">{t('alreadyHaveAnAccount')}</span>
           <Link to={'/login'} className="hover:text-orangePrimary underline underline-offset-4">
-            Sign in
+            {t('sign in')}
           </Link>
         </h2>
       </div>
       <DownloadImage imageBuffer={profileImageBuffer} setImageBuffer={setProfileImageBuffer} />
       <div className="flex flex-col gap-5">
         <Input
-          label="First name"
-          placeholder="Enter your first name"
+          label={t('firstName')}
+          placeholder={t('enterYourFirstName')}
           setValue={setFirstName}
           errorMessage={errorFirstNameMessage}
           formTrail={formTrail}
         />
         <Input
-          label="Last name"
-          placeholder="Enter your last name"
+          label={t('lastName')}
+          placeholder={t('enterYourLastName')}
           setValue={setLastName}
           errorMessage={errorLastNameMessage}
           formTrail={formTrail}
         />
         <Input
-          label="Username"
-          placeholder="Enter your username"
+          label={t('username')}
+          placeholder={t('enterYourUsername')}
           setValue={setUsername}
           errorMessage={errorUsernameMessage}
           formTrail={formTrail}
         />
         <Input
-          label="Email"
-          placeholder="You@email.com"
+          label={t('email')}
+          placeholder={t('emailPlaceholder')}
           setValue={setEmail}
           errorMessage={errorEmailMessage}
           formTrail={formTrail}
         />
         <InputPassword
-          label="Password"
-          placeholder="Enter your password"
+          label={t('password')}
+          placeholder={t('enterYourPassword')}
           setValue={setPassword}
           errorMessage={errorPasswordMessage}
           formTrail={formTrail}
         />
         <InputPassword
-          label="Confirm password"
-          placeholder="Confirm your password"
+          label={t('confirmPassword')}
+          placeholder={t('confirmYourPassword')}
           setValue={setConfirmedPassword}
           errorMessage={errorConfirmedPasswordMessage}
           formTrail={formTrail}
         />
         <ButtonWithIconPrimary
           type="submit"
-          title="Create account"
+          title={t('createAccount')}
           icon={<ArrowRightIcon className="text-blackText size-4" />}
           onClick={handleClickSignIn}
         />

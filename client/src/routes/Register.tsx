@@ -1,0 +1,122 @@
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
+import { ArrowRightIcon, FortyTwoIcon, GoogleIcon } from '../components/Icons';
+import {
+  isValidConfirmedPassword,
+  isValidEmail,
+  isValidName,
+  isValidPassword,
+  isValidUsername,
+} from '../Helpers';
+import { ButtonWithIconPrimary } from '../layouts/Buttons';
+import { Input, InputPassword } from '../layouts/Inputs';
+import { LinkWithIconSecondary } from '../layouts/Links';
+
+export default function Register() {
+  const { t } = useTranslation();
+  const [firstName, setFirstName] = useState<string>('');
+  const [lastName, setLastName] = useState<string>('');
+  const [email, setEmail] = useState<string>('');
+  const [username, setUsername] = useState<string>('');
+  const [password, setPassword] = useState<string>('');
+  const [confirmedPassword, setConfirmedPassword] = useState<string>('');
+  const [formTrail, setFormTrail] = useState<boolean>(false);
+
+  const errorFirstNameMessage: string | null = isValidName(firstName);
+  const errorLastNameMessage: string | null = isValidName(lastName);
+  const errorEmailMessage: string | null = isValidEmail(email);
+  const errorUsernameMessage: string | null = isValidUsername(username, t);
+  const errorPasswordMessage: string | null = isValidPassword(password, t);
+  const errorConfirmedPasswordMessage: string | null = isValidConfirmedPassword({
+    password,
+    confirmedPassword,
+    t,
+  });
+
+  function handleClickSignIn() {
+    setFormTrail(true);
+    if (!errorUsernameMessage && !errorPasswordMessage) {
+      console.info('username:', username);
+      console.info('password:', password);
+    }
+  }
+  return (
+    <form className="mx-auto flex w-full flex-1 flex-col justify-center gap-8 sm:w-100">
+      <div className="flex flex-col gap-4">
+        <h1 className="font-bricolageGrotesque text-4xl first-letter:uppercase">Create account</h1>
+        <h2 className="flex items-center gap-1.5 text-sm">
+          <span className="text-grayText">Already have an account?</span>
+          <Link to={'/login'} className="hover:text-orangePrimary underline underline-offset-4">
+            Sign in
+          </Link>
+        </h2>
+      </div>
+      <div className="flex flex-col gap-5">
+        <Input
+          label="First name"
+          placeholder="Enter your first name"
+          setValue={setFirstName}
+          errorMessage={errorFirstNameMessage}
+          formTrail={formTrail}
+        />
+        <Input
+          label="Last name"
+          placeholder="Enter your last name"
+          setValue={setLastName}
+          errorMessage={errorLastNameMessage}
+          formTrail={formTrail}
+        />
+        <Input
+          label="Username"
+          placeholder="Enter your username"
+          setValue={setUsername}
+          errorMessage={errorUsernameMessage}
+          formTrail={formTrail}
+        />
+        <Input
+          label="Email"
+          placeholder="You@email.com"
+          setValue={setEmail}
+          errorMessage={errorEmailMessage}
+          formTrail={formTrail}
+        />
+        <InputPassword
+          label="Password"
+          placeholder="Enter your password"
+          setValue={setPassword}
+          errorMessage={errorPasswordMessage}
+          formTrail={formTrail}
+        />
+        <InputPassword
+          label="Confirm password"
+          placeholder="Confirm your password"
+          setValue={setConfirmedPassword}
+          errorMessage={errorConfirmedPasswordMessage}
+          formTrail={formTrail}
+        />
+        <ButtonWithIconPrimary
+          type="submit"
+          title="Create account"
+          icon={<ArrowRightIcon className="text-blackText size-4" />}
+          onClick={handleClickSignIn}
+        />
+      </div>
+      <div className="flex items-center justify-between gap-3">
+        <div className="bg-grayBorder h-[0.1rem] w-full" />
+        <span className="font-geistMono text-grayText shrink-0 text-[0.7rem] tracking-widest uppercase">
+          {t('orContinueWith')}
+        </span>
+        <div className="bg-grayBorder h-[0.1rem] w-full" />
+      </div>
+      <div className="flex flex-col gap-5">
+        <LinkWithIconSecondary title={t('continueWith42')} to="" icon={<FortyTwoIcon />} />
+        <LinkWithIconSecondary
+          title={t('continueWithGoogle')}
+          to=""
+          icon={<GoogleIcon className="size-5" />}
+        />
+      </div>
+    </form>
+  );
+}

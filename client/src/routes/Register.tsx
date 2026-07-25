@@ -10,11 +10,13 @@ import {
   isValidUsername,
 } from '../Helpers';
 import { ButtonWithIconPrimary } from '../layouts/Buttons';
+import { DownloadImage } from '../layouts/DownloadImage';
 import { Input, InputPassword } from '../layouts/Inputs';
 import { LinkWithIconSecondary } from '../layouts/Links';
 
 export default function Register() {
   const { t } = useTranslation();
+  const [profileImageBuffer, setProfileImageBuffer] = useState<string | undefined>();
   const [firstName, setFirstName] = useState<string>('');
   const [lastName, setLastName] = useState<string>('');
   const [email, setEmail] = useState<string>('');
@@ -36,9 +38,21 @@ export default function Register() {
 
   function handleClickSignIn() {
     setFormTrail(true);
-    if (!errorUsernameMessage && !errorPasswordMessage) {
+    if (
+      !errorFirstNameMessage &&
+      !errorLastNameMessage &&
+      !errorEmailMessage &&
+      !errorUsernameMessage &&
+      !errorPasswordMessage &&
+      !errorConfirmedPasswordMessage
+    ) {
+      console.info('profileImageBuffer:', profileImageBuffer);
+      console.info('firstName:', firstName);
+      console.info('lastName:', lastName);
+      console.info('email:', email);
       console.info('username:', username);
       console.info('password:', password);
+      console.info('confirmedPassword:', confirmedPassword);
     }
   }
   return (
@@ -52,6 +66,7 @@ export default function Register() {
           </Link>
         </h2>
       </div>
+      <DownloadImage imageBuffer={profileImageBuffer} setImageBuffer={setProfileImageBuffer} />
       <div className="flex flex-col gap-5">
         <Input
           label="First name"

@@ -17,7 +17,7 @@ export default function Header() {
 
   const { t } = useTranslation();
   return (
-    <div className="bg-blackDark fixed top-0 left-0 flex w-full items-center justify-between gap-3 px-4 pt-4 md:px-6 md:pt-6">
+    <div className="bg-blackDark fixed top-0 left-0 z-10 flex w-full items-center justify-between gap-3 p-4 md:p-6">
       <Link to="/" className="shrink-0">
         <img src="/logo.svg" alt="logo" className="w-[9.54rem]" />
       </Link>

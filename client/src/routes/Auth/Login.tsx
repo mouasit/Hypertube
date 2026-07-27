@@ -1,11 +1,17 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { ArrowRightIcon, FortyTwoIcon, GoogleIcon, LockIcon, UserIcon } from '../components/Icons';
-import { isValidPassword, isValidUsername } from '../Helpers';
-import { ButtonWithIconPrimary } from '../layouts/Buttons';
-import { InputPasswordWithIcon, InputWithIcon } from '../layouts/Inputs';
-import { LinkWithIconSecondary } from '../layouts/Links';
+import {
+  ArrowRightIcon,
+  FortyTwoIcon,
+  GoogleIcon,
+  LockIcon,
+  UserIcon,
+} from '../../components/Icons';
+import { isValidPassword, isValidUsername } from '../../Helpers';
+import { ButtonWithIconPrimary } from '../../layouts/Buttons';
+import { InputPasswordWithIcon, InputWithIcon } from '../../layouts/Inputs';
+import { LinkWithIconSecondary } from '../../layouts/Links';
 
 export default function Login() {
   const { t } = useTranslation();
@@ -28,8 +34,11 @@ export default function Login() {
       <div className="flex flex-col gap-4">
         <h1 className="font-bricolageGrotesque text-4xl first-letter:uppercase">{t('sign in')}</h1>
         <h2 className="flex items-center gap-1.5 text-sm">
-          <span className="text-grayText">{t('newHere')}</span>
-          <Link to={'/register'} className="hover:text-orangePrimary underline underline-offset-4">
+          <span className="text-grayText first-letter:uppercase">{t('newHere')}</span>
+          <Link
+            to={'/register'}
+            className="hover:text-orangePrimary underline underline-offset-4 first-letter:uppercase"
+          >
             {t('createAnAccount')}
           </Link>
         </h2>

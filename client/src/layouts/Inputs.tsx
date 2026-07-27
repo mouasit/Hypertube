@@ -27,10 +27,10 @@ export function Input({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-col gap-2">
-        <label className="text-whiteText/80 text-xs">{label}</label>
+        <label className="text-whiteText/80 text-xs first-letter:uppercase">{label}</label>
         <input
           type="text"
-          className={`placeholder:text-grayDark bg-blackLight flex h-13 w-full items-center gap-3 rounded-xl border px-4 outline-none placeholder:text-sm ${showErroMessage ? 'border-redPrimary' : 'border-grayBorder'}`}
+          className={`placeholder:text-grayDark bg-blackLight flex h-13 w-full items-center gap-3 rounded-xl border px-4 outline-none placeholder:text-sm placeholder:first-letter:uppercase ${showErroMessage ? 'border-redPrimary' : 'border-grayBorder'}`}
           placeholder={placeholder}
           value={value}
           onChange={handleChangeInputValue}
@@ -66,14 +66,14 @@ export function InputWithIcon({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-col gap-2">
-        <label className="text-whiteText/80 text-xs">{label}</label>
+        <label className="text-whiteText/80 text-xs first-letter:uppercase">{label}</label>
         <div
           className={`bg-blackLight flex h-13 items-center gap-3 rounded-xl border px-4 ${showErroMessage ? 'border-redPrimary' : 'border-grayBorder'}`}
         >
           {icon}
           <input
             type="text"
-            className="placeholder:text-grayDark w-full outline-none placeholder:text-sm"
+            className="placeholder:text-grayDark w-full outline-none placeholder:text-sm placeholder:first-letter:uppercase"
             placeholder={placeholder}
             value={value}
             onChange={handleChangeInputValue}
@@ -117,9 +117,12 @@ export function InputPassword({
     <div className="flex flex-col gap-3">
       <div className="flex flex-col gap-2">
         <div className="flex items-center justify-between text-xs">
-          <label className="text-whiteText/80">{label}</label>
+          <label className="text-whiteText/80 first-letter:uppercase">{label}</label>
           {forgetPassword ? (
-            <Link to={'/forgetPassword'} className="text-grayText hover:text-orangePrimary">
+            <Link
+              to={'/forgetPassword'}
+              className="text-grayText hover:text-orangePrimary first-letter:uppercase"
+            >
               {t('forgotPassword')}
             </Link>
           ) : null}
@@ -129,7 +132,7 @@ export function InputPassword({
         >
           <input
             type={showPassword ? 'text' : 'password'}
-            className="placeholder:text-grayDark w-full outline-none placeholder:text-sm"
+            className="placeholder:text-grayDark w-full outline-none placeholder:text-sm placeholder:first-letter:uppercase"
             placeholder={placeholder}
             onChange={handleChangeInputValue}
           />
@@ -177,9 +180,12 @@ export function InputPasswordWithIcon({
     <div className="flex flex-col gap-3">
       <div className="flex flex-col gap-2">
         <div className="flex items-center justify-between text-xs">
-          <label className="text-whiteText/80">{label}</label>
+          <label className="text-whiteText/80 first-letter:uppercase">{label}</label>
           {forgetPassword ? (
-            <Link to={'/forgetPassword'} className="text-grayText hover:text-orangePrimary">
+            <Link
+              to={'/forgetPassword'}
+              className="text-grayText hover:text-orangePrimary first-letter:uppercase"
+            >
               {t('forgotPassword')}
             </Link>
           ) : null}
@@ -190,7 +196,7 @@ export function InputPasswordWithIcon({
           {icon}
           <input
             type={showPassword ? 'text' : 'password'}
-            className="placeholder:text-grayDark w-full outline-none placeholder:text-sm"
+            className="placeholder:text-grayDark w-full outline-none placeholder:text-sm placeholder:first-letter:uppercase"
             placeholder={placeholder}
             onChange={handleChangeInputValue}
           />

@@ -56,7 +56,7 @@ function SearchBar() {
         placeholder={t('searchPlaceHolder')}
         value={searchValue}
         onChange={handleChangeSearchText}
-        className="text-whiteText w-full bg-transparent text-sm outline-none"
+        className="text-whiteText w-full bg-transparent text-sm outline-none placeholder:first-letter:uppercase"
       />
       {showClearSearchTextButton ? (
         <button

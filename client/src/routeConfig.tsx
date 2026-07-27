@@ -1,8 +1,9 @@
 import { createBrowserRouter } from 'react-router-dom';
 import { RootLayout } from './layouts/RootLayout';
+import ForgetPassword from './routes/Auth/ForgetPassword';
+import Login from './routes/Auth/Login';
+import Register from './routes/Auth/Register';
 import { Home } from './routes/Home';
-import Login from './routes/Login';
-import Register from './routes/Register';
 
 export const routeConfig = createBrowserRouter([
   {
@@ -20,6 +21,10 @@ export const routeConfig = createBrowserRouter([
       {
         path: '/Register',
         element: <Register />,
+      },
+      {
+        path: '/ForgetPassword',
+        element: <ForgetPassword />,
       },
     ],
   },

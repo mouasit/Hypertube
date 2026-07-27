@@ -80,8 +80,10 @@ export function DownloadImage({
         </div>
       </div>
       <div className="flex flex-col gap-1.5 text-sm">
-        <span>{t('profilePicture')}</span>
-        <span className="text-grayText text-xs">{t('profilePictureHint')}</span>
+        <span className="first-letter:uppercase">{t('profilePicture')}</span>
+        <span className="text-grayText text-xs first-letter:uppercase">
+          {t('profilePictureHint')}
+        </span>
         {errorImageMessage ? (
           <span className="text-redPrimary text-xs first-letter:uppercase">
             {errorImageMessage}

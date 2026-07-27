@@ -1,18 +1,18 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { ArrowRightIcon, FortyTwoIcon, GoogleIcon } from '../components/Icons';
+import { ArrowRightIcon, FortyTwoIcon, GoogleIcon } from '../../components/Icons';
 import {
   isValidConfirmedPassword,
   isValidEmail,
   isValidName,
   isValidPassword,
   isValidUsername,
-} from '../Helpers';
-import { ButtonWithIconPrimary } from '../layouts/Buttons';
-import { DownloadImage } from '../layouts/DownloadImage';
-import { Input, InputPassword } from '../layouts/Inputs';
-import { LinkWithIconSecondary } from '../layouts/Links';
+} from '../../Helpers';
+import { ButtonWithIconPrimary } from '../../layouts/Buttons';
+import { DownloadImage } from '../../layouts/DownloadImage';
+import { Input, InputPassword } from '../../layouts/Inputs';
+import { LinkWithIconSecondary } from '../../layouts/Links';
 
 export default function Register() {
   const { t } = useTranslation();
@@ -36,7 +36,7 @@ export default function Register() {
     t,
   });
 
-  function handleClickSignIn() {
+  function handleClickRegister() {
     setFormTrail(true);
     if (
       !errorFirstNameMessage &&
@@ -62,8 +62,11 @@ export default function Register() {
           {t('createAccount')}
         </h1>
         <h2 className="flex items-center gap-1.5 text-sm">
-          <span className="text-grayText">{t('alreadyHaveAnAccount')}</span>
-          <Link to={'/login'} className="hover:text-orangePrimary underline underline-offset-4">
+          <span className="text-grayText first-letter:uppercase">{t('alreadyHaveAnAccount')}</span>
+          <Link
+            to={'/login'}
+            className="hover:text-orangePrimary underline underline-offset-4 first-letter:uppercase"
+          >
             {t('sign in')}
           </Link>
         </h2>
@@ -116,7 +119,7 @@ export default function Register() {
           type="submit"
           title={t('createAccount')}
           icon={<ArrowRightIcon className="text-blackText size-4" />}
-          onClick={handleClickSignIn}
+          onClick={handleClickRegister}
         />
       </div>
       <div className="flex items-center justify-between gap-3">

@@ -1,12 +1,17 @@
+import cors from 'cors';
 import express from 'express';
-import { authMiddleware } from './middlewares/auth.middleware';
 import authRoutes from './routes/auth.routes';
 
+// import { authMiddleware } from './middlewares/auth.middleware';
+
 const app = express();
-
 app.use(express.json());
-
+app.use(
+  cors({
+    origin: ['http://129.0.0.1:5500'],
+  }),
+);
 app.use('/auth', authRoutes);
-app.use('/api', authMiddleware);
+// app.use('/api', authMiddleware);
 
 export default app;

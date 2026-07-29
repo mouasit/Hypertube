@@ -1,30 +1,137 @@
+import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { ChevDownIcon, GlobeIcon } from './Icons';
+import { ChevDownIcon, CloseIcon, GlobeIcon, SearchIcon } from './Icons';
+import type { Languages } from '../../../common/types/Languages.types';
+
+const languages: Languages[] = [
+  { code: 'en', name: 'English' },
+  { code: 'fr', name: 'Français' },
+  { code: 'es', name: 'Español' },
+];
 
 export default function Header() {
+  const { t } = useTranslation();
   return (
     <div className="bg-blackPrimary flex items-center justify-between gap-3">
       <Link to="/" className="shrink-0">
         <img src="/logo.svg" alt="logo" className="w-[9.54rem]" />
       </Link>
+      <SearchBar />
       <div className="flex items-center gap-3">
+        <LanguagesSwitch />
         <button
           type="button"
-          className="bg-blackLight border-grayBorder flex h-11 w-18 cursor-pointer items-center justify-between gap-1 rounded-full border px-2 md:px-3 md:w-24"
+          className="bg-whitePrimary h-11 w-22 cursor-pointer rounded-full px-3 text-sm font-semibold first-letter:uppercase md:w-31"
         >
-          <div className="flex items-center gap-1 md:gap-2">
-            <GlobeIcon className="size-4 md:size-5" />
-            <span className="text-whiteText text-xs uppercase md:text-sm">en</span>
-          </div>
-          <ChevDownIcon className="size-3 md:size-4" />
-        </button>
-        <button
-          type="button"
-          className="bg-whitePrimary h-11 w-22 cursor-pointer rounded-full px-3 text-sm font-semibold md:w-31"
-        >
-          Sign in
+          {t('sign in')}
         </button>
       </div>
+    </div>
+  );
+}
+
+function SearchBar() {
+  const { t } = useTranslation();
+  const [showClearSearchTextButton, setShowClearSearchTextButton] = useState<boolean>(false);
+  const [searchValue, setSearchValue] = useState<string>('');
+
+  function handleChangeSearchText(event: React.ChangeEvent<HTMLInputElement>) {
+    const searchText: string = event.target.value;
+    setSearchValue(searchText);
+    if (searchText.length > 0) setShowClearSearchTextButton(true);
+    else setShowClearSearchTextButton(false);
+  }
+
+  function handleClickClearSearchText() {
+    setSearchValue('');
+    setShowClearSearchTextButton(false);
+  }
+  return (
+    <div className="flex h-11 max-w-md flex-1 items-center gap-2.5 rounded-full border border-white/20 bg-white/10 px-4 backdrop-blur-lg">
+      <SearchIcon className="size-4" />
+      <input
+        type="text"
+        placeholder={t('searchPlaceHolder')}
+        value={searchValue}
+        onChange={handleChangeSearchText}
+        className="text-whiteText w-full bg-transparent text-sm outline-none"
+      />
+      {showClearSearchTextButton ? (
+        <button
+          type="button"
+          aria-label="Clear search"
+          className="text-grayText hover:text-whiteText flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-full bg-white/10 hover:bg-white/20"
+          onClick={handleClickClearSearchText}
+        >
+          <CloseIcon className="size-3.5" />
+        </button>
+      ) : null}
+    </div>
+  );
+}
+
+function LanguagesSwitch() {
+  const { i18n } = useTranslation();
+  const dropdownRef = useRef<HTMLDivElement | null>(null);
+  const [showDropdown, setShowDropdown] = useState<boolean>(false);
+  const currentCodeLanguage: string = i18n.language;
+  function handleClickShowDropdown() {
+    setShowDropdown(!showDropdown);
+  }
+
+  function handleClickSwitchLanguage(event: React.MouseEvent<HTMLButtonElement>) {
+    const languageCode: string = event.currentTarget.value;
+    i18n.changeLanguage(languageCode);
+    setShowDropdown(false);
+  }
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (dropdownRef.current && !event.composedPath().includes(dropdownRef.current)) {
+        setShowDropdown(false);
+      }
+    };
+    document.addEventListener('click', handleClickOutside);
+    return () => document.removeEventListener('click', handleClickOutside);
+  }, []);
+  return (
+    <div className="relative" ref={dropdownRef}>
+      <button
+        type="button"
+        className="bg-blackLight border-grayBorder flex h-11 w-18 cursor-pointer items-center justify-between gap-1 rounded-full border px-2 md:w-24 md:px-3"
+        onClick={handleClickShowDropdown}
+      >
+        <div className="flex items-center gap-1 md:gap-2">
+          <GlobeIcon className="size-4 md:size-5" />
+          <span className="text-whiteText text-xs uppercase md:text-sm">{currentCodeLanguage}</span>
+        </div>
+        <ChevDownIcon className={`size-3 md:size-4 ${showDropdown ? 'rotate-180' : 'rotate-0'}`} />
+      </button>
+      {showDropdown ? (
+        <div className="absolute right-0 z-50 mt-2.5 w-36 rounded-xl border border-white/20 bg-white/10 p-1.5 shadow-2xl backdrop-blur-lg">
+          {languages.map((language) => (
+            <button
+              key={language.code}
+              type="button"
+              value={language.code}
+              className="text-grayText flex w-full cursor-pointer items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-left text-xs hover:bg-white/10"
+              onClick={handleClickSwitchLanguage}
+            >
+              <span
+                className={`${currentCodeLanguage === language.code ? 'text-whiteText' : 'text-grayText'} `}
+              >
+                {language.name}
+              </span>
+              <span
+                className={`uppercase ${currentCodeLanguage === language.code ? 'text-orangePrimary' : 'text-grayText'}`}
+              >
+                {language.code}
+              </span>
+            </button>
+          ))}
+        </div>
+      ) : null}
     </div>
   );
 }

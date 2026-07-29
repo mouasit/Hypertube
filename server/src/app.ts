@@ -1,6 +1,6 @@
+import cors from 'cors';
 import express from 'express';
 import authRoutes from './routes/auth.routes';
-import cors from 'cors';
 
 // import { authMiddleware } from './middlewares/auth.middleware';
 

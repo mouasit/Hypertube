@@ -1,3 +1,3 @@
 export function Home() {
-  return <div>Hypertube</div>;
+  return <div className="text-grayText"></div>;
 }

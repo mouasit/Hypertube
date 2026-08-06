@@ -15,19 +15,19 @@ const languages: Languages[] = [
 ];
 
 export default function Header() {
-  const [showSearchBarMobile, setShowSearchBarMobile] = useState<boolean>(false);
+  const [showMobileSearchBar, setShowMobileSearchBar] = useState<boolean>(false);
   const isUserAuthenticated: boolean = true;
   return (
-    <div className="bg-blackDark fixed top-0 left-0 z-10 flex w-full items-center justify-between gap-3 p-4 md:p-6">
-      {showSearchBarMobile ? (
-        <SearchBar setShowSearchBarMobile={setShowSearchBarMobile} className="lg:hidden" />
+    <div className="bg-blackDark fixed top-0 left-0 z-10 flex h-20 w-full items-center justify-between gap-3 px-4 md:px-6">
+      {showMobileSearchBar ? (
+        <SearchBar setShowMobileSearchBar={setShowMobileSearchBar} className="lg:hidden" />
       ) : (
         <>
           <Link to="/" className="shrink-0">
             <img src="/logo.svg" alt="logo" className="w-[9.54rem]" />
           </Link>
           {isUserAuthenticated ? (
-            <AuthenticatedUserHeaderLayouts setShowSearchBarMobile={setShowSearchBarMobile} />
+            <AuthenticatedUserHeaderLayouts setShowMobileSearchBar={setShowMobileSearchBar} />
           ) : (
             <GuestUserHeaderLayouts />
           )}
@@ -52,12 +52,19 @@ function GuestUserHeaderLayouts() {
 }
 
 function AuthenticatedUserHeaderLayouts({
-  setShowSearchBarMobile,
+  setShowMobileSearchBar,
 }: {
-  setShowSearchBarMobile: React.Dispatch<React.SetStateAction<boolean>>;
+  setShowMobileSearchBar: React.Dispatch<React.SetStateAction<boolean>>;
 }) {
+  const [showMobileNav, setShowMobileNave] = useState<boolean>(false);
   function handleClickSearch() {
-    setShowSearchBarMobile(true);
+    setShowMobileSearchBar(true);
+  }
+  function handleClickMenu() {
+    setShowMobileNave(true);
+  }
+  function handleClickCloseMenu() {
+    setShowMobileNave(false);
   }
   return (
     <>
@@ -65,21 +72,30 @@ function AuthenticatedUserHeaderLayouts({
       <div className="hidden items-center gap-3 lg:block">
         <LanguagesSwitch />
       </div>
-      <div className="flex items-center gap-3 lg:hidden">
-        <ButtonNav icon={<SearchIcon className="size-5" />} onClick={handleClickSearch} />
-        <ButtonNav icon={<MenuIcon className="size-5" />} />
-        <ButtonNav icon={<LogoutIcon className="size-5" />} />
-      </div>
+      {showMobileNav ? (
+        <ButtonNav
+          icon={<CloseIcon className="size-5" />}
+          onClick={handleClickCloseMenu}
+          className="lg:hidden"
+        />
+      ) : (
+        <div className="flex items-center gap-3 lg:hidden">
+          <ButtonNav icon={<SearchIcon className="size-5" />} onClick={handleClickSearch} />
+          <ButtonNav icon={<MenuIcon className="size-5" />} onClick={handleClickMenu} />
+          <ButtonNav icon={<LogoutIcon className="size-5" />} />
+        </div>
+      )}
+      {showMobileNav ? <MobileMenu /> : null}
     </>
   );
 }
 
 function SearchBar({
   className,
-  setShowSearchBarMobile,
+  setShowMobileSearchBar,
 }: {
   className?: string;
-  setShowSearchBarMobile?: React.Dispatch<React.SetStateAction<boolean>>;
+  setShowMobileSearchBar?: React.Dispatch<React.SetStateAction<boolean>>;
 }) {
   const { t } = useTranslation();
   const [showClearSearchTextButton, setShowClearSearchTextButton] = useState<boolean>(false);
@@ -93,8 +109,8 @@ function SearchBar({
   }
 
   function handleClickClearSearchText() {
-    if (setShowSearchBarMobile) {
-      setShowSearchBarMobile(false);
+    if (setShowMobileSearchBar) {
+      setShowMobileSearchBar(false);
     } else {
       setSearchValue('');
       setShowClearSearchTextButton(false);
@@ -103,7 +119,7 @@ function SearchBar({
   return (
     <div
       className={twMerge(
-        'flex h-13 max-w-md flex-1 items-center gap-2.5 rounded-xl border border-white/20 bg-white/10 px-4 backdrop-blur-lg',
+        'bg-blackLight border-grayBorder flex h-13 max-w-md flex-1 items-center gap-2.5 rounded-xl border px-4 backdrop-blur-lg',
         className,
       )}
     >
@@ -114,9 +130,9 @@ function SearchBar({
         value={searchValue}
         onChange={handleChangeSearchText}
         className="text-whiteText w-full bg-transparent text-sm outline-none placeholder:first-letter:uppercase"
-        {...(setShowSearchBarMobile ? { autoFocus: true } : {})}
+        {...(setShowMobileSearchBar ? { autoFocus: true } : {})}
       />
-      {showClearSearchTextButton || setShowSearchBarMobile ? (
+      {showClearSearchTextButton || setShowMobileSearchBar ? (
         <button
           type="button"
           aria-label="Clear search"
@@ -191,6 +207,42 @@ function LanguagesSwitch() {
           ))}
         </div>
       ) : null}
+    </div>
+  );
+}
+
+function MobileMenu() {
+  useEffect(() => {
+    document.body.style.overflow = 'hidden';
+
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, []);
+  return (
+    <div className="bg-blackDark fixed inset-0 top-16 h-screen w-full px-4 pt-3 lg:hidden">
+      <div className="border-grayBorder border-t py-4">
+        <UserCard />
+      </div>
+      <div className="border-grayBorder border-t py-4">
+        <UserCard />
+      </div>
+    </div>
+  );
+}
+
+function UserCard() {
+  return (
+    <div className="flex items-center gap-4">
+      <div className="border-grayBorder rounded-full border-2">
+        <div className="font-geistMono text-blackDark flex size-14 items-center justify-center rounded-full bg-[linear-gradient(140deg,#F6B16B,#D23E57)] text-lg font-bold uppercase">
+          mo
+        </div>
+      </div>
+      <div className="flex flex-col">
+        <span className="capitalize">mustapha ouassit</span>
+        <span className="text-grayText font-geistMono text-sm">@mouassit</span>
+      </div>
     </div>
   );
 }

@@ -55,7 +55,7 @@ export function ButtonNav({
     <button
       type="button"
       className={twMerge(
-        'bg-blackLight border-grayBorder flex size-10 cursor-pointer items-center justify-center gap-1 rounded-full border',
+        'bg-blackLight border-grayBorder flex size-10 cursor-pointer items-center justify-center rounded-full border',
         className,
       )}
       onClick={handleClickButton}

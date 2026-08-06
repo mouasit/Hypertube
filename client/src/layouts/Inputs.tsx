@@ -35,7 +35,9 @@ export function Input({
           value={value}
           onChange={handleChangeInputValue}
         />
-        {showErroMessage ? <span className="text-redPrimary text-xs">{errorMessage}</span> : null}
+        {showErroMessage ? (
+          <span className="text-redPrimary text-xs first-letter:uppercase">{errorMessage}</span>
+        ) : null}
       </div>
     </div>
   );
@@ -79,7 +81,9 @@ export function InputWithIcon({
             onChange={handleChangeInputValue}
           />
         </div>
-        {showErroMessage ? <span className="text-redPrimary text-xs">{errorMessage}</span> : null}
+        {showErroMessage ? (
+          <span className="text-redPrimary text-xs first-letter:uppercase">{errorMessage}</span>
+        ) : null}
       </div>
     </div>
   );
@@ -140,7 +144,9 @@ export function InputPassword({
             {showPassword ? <EyeOffIcon className="size-4" /> : <EyeIcon className="size-4" />}
           </button>
         </div>
-        {showErroMessage ? <span className="text-redPrimary text-xs">{errorMessage}</span> : null}
+        {showErroMessage ? (
+          <span className="text-redPrimary text-xs first-letter:uppercase">{errorMessage}</span>
+        ) : null}
       </div>
     </div>
   );
@@ -204,7 +210,9 @@ export function InputPasswordWithIcon({
             {showPassword ? <EyeOffIcon className="size-4" /> : <EyeIcon className="size-4" />}
           </button>
         </div>
-        {showErroMessage ? <span className="text-redPrimary text-xs">{errorMessage}</span> : null}
+        {showErroMessage ? (
+          <span className="text-redPrimary text-xs first-letter:uppercase">{errorMessage}</span>
+        ) : null}
       </div>
     </div>
   );

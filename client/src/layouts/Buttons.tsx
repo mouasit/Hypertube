@@ -36,3 +36,31 @@ export function ButtonWithIconPrimary({
     </button>
   );
 }
+
+export function ButtonNav({
+  icon,
+  className,
+  onClick,
+}: {
+  icon: JSX.Element;
+  className?: string;
+  onClick?: () => void | {};
+}) {
+  function handleClickButton() {
+    if (onClick) {
+      onClick();
+    }
+  }
+  return (
+    <button
+      type="button"
+      className={twMerge(
+        'bg-blackLight border-grayBorder flex size-10 cursor-pointer items-center justify-center gap-1 rounded-full border',
+        className,
+      )}
+      onClick={handleClickButton}
+    >
+      {icon}
+    </button>
+  );
+}

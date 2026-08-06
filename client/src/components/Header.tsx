@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useMatch } from 'react-router-dom';
+import { twMerge } from 'tailwind-merge';
+import { ButtonNav } from '../layouts/Buttons';
 import { LinkPrimary } from '../layouts/Links';
-import { ChevDownIcon, CloseIcon, GlobeIcon, SearchIcon } from './Icons';
+import { ChevDownIcon, CloseIcon, GlobeIcon, LogoutIcon, MenuIcon, SearchIcon } from './Icons';
 import type { Languages } from '../../../common/types/Languages.types';
 import type { PathMatch } from 'react-router-dom';
 
@@ -13,26 +15,72 @@ const languages: Languages[] = [
 ];
 
 export default function Header() {
-  const showSigInButton: PathMatch<string> | null = useMatch('/');
-
-  const { t } = useTranslation();
+  const [showSearchBarMobile, setShowSearchBarMobile] = useState<boolean>(false);
+  const isUserAuthenticated: boolean = true;
   return (
     <div className="bg-blackDark fixed top-0 left-0 z-10 flex w-full items-center justify-between gap-3 p-4 md:p-6">
-      <Link to="/" className="shrink-0">
-        <img src="/logo.svg" alt="logo" className="w-[9.54rem]" />
-      </Link>
-      {showSigInButton ? <SearchBar /> : null}
-      <div className="flex items-center gap-3">
-        <LanguagesSwitch />
-        {showSigInButton ? (
-          <LinkPrimary to="/login" title={t('sign in')} className="w-22 md:w-32" />
-        ) : null}
-      </div>
+      {showSearchBarMobile ? (
+        <SearchBar setShowSearchBarMobile={setShowSearchBarMobile} className="lg:hidden" />
+      ) : (
+        <>
+          <Link to="/" className="shrink-0">
+            <img src="/logo.svg" alt="logo" className="w-[9.54rem]" />
+          </Link>
+          {isUserAuthenticated ? (
+            <AuthenticatedUserHeaderLayouts setShowSearchBarMobile={setShowSearchBarMobile} />
+          ) : (
+            <GuestUserHeaderLayouts />
+          )}
+        </>
+      )}
     </div>
   );
 }
 
-function SearchBar() {
+function GuestUserHeaderLayouts() {
+  const showSigInButton: PathMatch<string> | null = useMatch('/');
+  const { t } = useTranslation();
+
+  return (
+    <div className="flex items-center gap-3">
+      <LanguagesSwitch />
+      {showSigInButton ? (
+        <LinkPrimary to="/login" title={t('sign in')} className="w-22 md:w-32" />
+      ) : null}
+    </div>
+  );
+}
+
+function AuthenticatedUserHeaderLayouts({
+  setShowSearchBarMobile,
+}: {
+  setShowSearchBarMobile: React.Dispatch<React.SetStateAction<boolean>>;
+}) {
+  function handleClickSearch() {
+    setShowSearchBarMobile(true);
+  }
+  return (
+    <>
+      <SearchBar className="hidden" />
+      <div className="hidden items-center gap-3 lg:block">
+        <LanguagesSwitch />
+      </div>
+      <div className="flex items-center gap-3 lg:hidden">
+        <ButtonNav icon={<SearchIcon className="size-5" />} onClick={handleClickSearch} />
+        <ButtonNav icon={<MenuIcon className="size-5" />} />
+        <ButtonNav icon={<LogoutIcon className="size-5" />} />
+      </div>
+    </>
+  );
+}
+
+function SearchBar({
+  className,
+  setShowSearchBarMobile,
+}: {
+  className?: string;
+  setShowSearchBarMobile?: React.Dispatch<React.SetStateAction<boolean>>;
+}) {
   const { t } = useTranslation();
   const [showClearSearchTextButton, setShowClearSearchTextButton] = useState<boolean>(false);
   const [searchValue, setSearchValue] = useState<string>('');
@@ -45,11 +93,20 @@ function SearchBar() {
   }
 
   function handleClickClearSearchText() {
-    setSearchValue('');
-    setShowClearSearchTextButton(false);
+    if (setShowSearchBarMobile) {
+      setShowSearchBarMobile(false);
+    } else {
+      setSearchValue('');
+      setShowClearSearchTextButton(false);
+    }
   }
   return (
-    <div className="flex h-13 max-w-md flex-1 items-center gap-2.5 rounded-xl border border-white/20 bg-white/10 px-4 backdrop-blur-lg">
+    <div
+      className={twMerge(
+        'flex h-13 max-w-md flex-1 items-center gap-2.5 rounded-xl border border-white/20 bg-white/10 px-4 backdrop-blur-lg',
+        className,
+      )}
+    >
       <SearchIcon className="size-4" />
       <input
         type="text"
@@ -57,8 +114,9 @@ function SearchBar() {
         value={searchValue}
         onChange={handleChangeSearchText}
         className="text-whiteText w-full bg-transparent text-sm outline-none placeholder:first-letter:uppercase"
+        {...(setShowSearchBarMobile ? { autoFocus: true } : {})}
       />
-      {showClearSearchTextButton ? (
+      {showClearSearchTextButton || setShowSearchBarMobile ? (
         <button
           type="button"
           aria-label="Clear search"

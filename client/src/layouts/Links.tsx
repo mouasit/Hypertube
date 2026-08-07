@@ -48,3 +48,22 @@ export function LinkWithIconSecondary({
     </Link>
   );
 }
+
+export function LinkMobileNav({
+  to,
+  title,
+  icon,
+  className,
+}: {
+  to: string;
+  title: string;
+  icon: JSX.Element;
+  className?: string;
+}) {
+  return (
+    <Link to={to} className="flex items-center gap-4">
+      {icon}
+      <span className={twMerge('first-letter:uppercase', className)}>{title}</span>
+    </Link>
+  );
+}

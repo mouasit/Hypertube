@@ -33,5 +33,8 @@
   "resetPassword": "restablecer contraseña",
   "rememberIt": "¿lo recuerdas?",
   "resetPasswordHint": "ingresa el correo electrónico asociado a tu cuenta y te enviaremos un enlace para restablecer tu contraseña",
-  "sendResetLink": "enviar enlace de restablecimiento"
+  "sendResetLink": "enviar enlace de restablecimiento",
+  "editProfile": "editar perfil",
+  "settings": "ajustes",
+  "language": "idioma"
 }

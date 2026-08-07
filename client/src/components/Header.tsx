@@ -2,13 +2,22 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useMatch } from 'react-router-dom';
 import { twMerge } from 'tailwind-merge';
-import { ButtonNav } from '../layouts/Buttons';
-import { LinkPrimary } from '../layouts/Links';
-import { ChevDownIcon, CloseIcon, GlobeIcon, LogoutIcon, MenuIcon, SearchIcon } from './Icons';
-import type { Languages } from '../../../common/types/Languages.types';
+import { ButtonLanguageSwitch, ButtonNav } from '../layouts/Buttons';
+import { LinkMobileNav, LinkPrimary } from '../layouts/Links';
+import {
+  ChevDownIcon,
+  CloseIcon,
+  GlobeIcon,
+  LogoutIcon,
+  MenuIcon,
+  SearchIcon,
+  SettingsIcon,
+  UserIcon,
+} from './Icons';
+import type { Language } from '../../../common/types/Languages.types';
 import type { PathMatch } from 'react-router-dom';
 
-const languages: Languages[] = [
+const languages: Language[] = [
   { code: 'en', name: 'English' },
   { code: 'fr', name: 'Français' },
   { code: 'es', name: 'Español' },
@@ -119,7 +128,7 @@ function SearchBar({
   return (
     <div
       className={twMerge(
-        'bg-blackLight border-grayBorder flex h-13 max-w-md flex-1 items-center gap-2.5 rounded-xl border px-4 backdrop-blur-lg',
+        'bg-blackLight border-grayBorder flex h-13 flex-1 items-center gap-2.5 rounded-xl border px-4 backdrop-blur-lg lg:max-w-md',
         className,
       )}
     >
@@ -150,7 +159,7 @@ function LanguagesSwitch() {
   const { i18n } = useTranslation();
   const dropdownRef = useRef<HTMLDivElement | null>(null);
   const [showDropdown, setShowDropdown] = useState<boolean>(false);
-  const currentCodeLanguage: string = i18n.language;
+  const currentLanguageCode: string = i18n.language;
   function handleClickShowDropdown() {
     setShowDropdown(!showDropdown);
   }
@@ -179,7 +188,7 @@ function LanguagesSwitch() {
       >
         <div className="flex items-center gap-1 md:gap-2">
           <GlobeIcon className="size-4 md:size-5" />
-          <span className="text-whiteText text-xs uppercase md:text-sm">{currentCodeLanguage}</span>
+          <span className="text-whiteText text-xs uppercase md:text-sm">{currentLanguageCode}</span>
         </div>
         <ChevDownIcon className={`size-3 md:size-4 ${showDropdown ? 'rotate-180' : 'rotate-0'}`} />
       </button>
@@ -194,12 +203,12 @@ function LanguagesSwitch() {
               onClick={handleClickSwitchLanguage}
             >
               <span
-                className={`${currentCodeLanguage === language.code ? 'text-whiteText' : 'text-grayText'} `}
+                className={`${currentLanguageCode === language.code ? 'text-whiteText' : 'text-grayText'} `}
               >
                 {language.name}
               </span>
               <span
-                className={`uppercase ${currentCodeLanguage === language.code ? 'text-orangePrimary' : 'text-grayText'}`}
+                className={`uppercase ${currentLanguageCode === language.code ? 'text-orangePrimary' : 'text-grayText'}`}
               >
                 {language.code}
               </span>
@@ -212,6 +221,7 @@ function LanguagesSwitch() {
 }
 
 function MobileMenu() {
+  const { t } = useTranslation();
   useEffect(() => {
     document.body.style.overflow = 'hidden';
 
@@ -225,7 +235,19 @@ function MobileMenu() {
         <UserCard />
       </div>
       <div className="border-grayBorder border-t py-4">
-        <UserCard />
+        <LinkMobileNav to="/" title={t('editProfile')} icon={<UserIcon className="size-5" />} />
+      </div>
+      <div className="border-grayBorder border-t py-4">
+        <LinkMobileNav to="/" title={t('settings')} icon={<SettingsIcon className="size-5" />} />
+      </div>
+      <div className="border-grayBorder border-t pt-4">
+        <div className="mb-3 flex items-center gap-2.5">
+          <GlobeIcon className="size-4" />
+          <span className="text-grayText font-geistMono text-xs tracking-[.15rem] uppercase">
+            {t('language')}
+          </span>
+        </div>
+        <LanguagesMobileSwitch />
       </div>
     </div>
   );
@@ -243,6 +265,27 @@ function UserCard() {
         <span className="capitalize">mustapha ouassit</span>
         <span className="text-grayText font-geistMono text-sm">@mouassit</span>
       </div>
+    </div>
+  );
+}
+
+function LanguagesMobileSwitch() {
+  const { i18n } = useTranslation();
+  const currentLanguageCode: string = i18n.language;
+
+  function handleClickSwitchLanguage(event: React.MouseEvent<HTMLButtonElement>) {
+    const languageCode: string = event.currentTarget.value;
+    i18n.changeLanguage(languageCode);
+  }
+  return (
+    <div className="flex items-center gap-2">
+      {languages.map((language) => (
+        <ButtonLanguageSwitch
+          language={language}
+          onClick={handleClickSwitchLanguage}
+          isActive={currentLanguageCode === language.code}
+        />
+      ))}
     </div>
   );
 }

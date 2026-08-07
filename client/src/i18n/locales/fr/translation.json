@@ -33,5 +33,8 @@
   "resetPassword": "réinitialiser le mot de passe",
   "rememberIt": "vous vous en souvenez ?",
   "resetPasswordHint": "entrez l'e-mail associé à votre compte et nous vous enverrons un lien pour réinitialiser votre mot de passe",
-  "sendResetLink": "envoyer le lien de réinitialisation"
+  "sendResetLink": "envoyer le lien de réinitialisation",
+  "editProfile": "modifier le profil",
+  "settings": "paramètres",
+  "language": "langue"
 }

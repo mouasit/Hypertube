@@ -15,7 +15,7 @@ export function LinkPrimary({
     <Link
       to={to}
       className={twMerge(
-        'bg-whitePrimary text-blackText flex h-13 w-full cursor-pointer items-center justify-center rounded-xl px-3 font-semibold',
+        'bg-whitePrimary text-blackText flex h-13 w-full items-center justify-center rounded-xl px-3 font-semibold',
         className,
       )}
     >
@@ -39,7 +39,7 @@ export function LinkWithIconSecondary({
     <Link
       to={to}
       className={twMerge(
-        'bg-blackLight border-grayBorder flex h-13 w-full cursor-pointer items-center justify-center gap-4 rounded-xl border px-3',
+        'bg-blackLight border-grayBorder flex h-13 w-full items-center justify-center gap-4 rounded-xl border px-3',
         className,
       )}
     >

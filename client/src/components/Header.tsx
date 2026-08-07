@@ -78,8 +78,12 @@ function AuthenticatedUserHeaderLayouts({
   return (
     <>
       <SearchBar className="hidden" />
-      <div className="hidden items-center gap-3 lg:block">
+      <div className="hidden items-center gap-3 lg:flex">
         <LanguagesSwitch />
+        <button type="button" className="rounded-full">
+          <UserImage shortName="mo" className="size-13" />
+        </button>
+        <ButtonNav icon={<LogoutIcon className="size-5" />} className="size-13" />
       </div>
       {showMobileNav ? (
         <ButtonNav
@@ -138,14 +142,14 @@ function SearchBar({
         placeholder={t('searchPlaceHolder')}
         value={searchValue}
         onChange={handleChangeSearchText}
-        className="text-whiteText w-full bg-transparent text-sm outline-none placeholder:first-letter:uppercase"
+        className="text-whiteText w-full bg-transparent text-sm placeholder:first-letter:uppercase"
         {...(setShowMobileSearchBar ? { autoFocus: true } : {})}
       />
       {showClearSearchTextButton || setShowMobileSearchBar ? (
         <button
           type="button"
           aria-label="Clear search"
-          className="text-grayText hover:text-whiteText flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-full bg-white/10 hover:bg-white/20"
+          className="text-grayText hover:text-whiteText flex size-5 shrink-0 items-center justify-center rounded-full bg-white/10 hover:bg-white/20"
           onClick={handleClickClearSearchText}
         >
           <CloseIcon className="size-3.5" />
@@ -183,7 +187,7 @@ function LanguagesSwitch() {
     <div className="relative" ref={dropdownRef}>
       <button
         type="button"
-        className="bg-blackLight border-grayBorder flex h-13 w-18 cursor-pointer items-center justify-between gap-1 rounded-xl border px-2 md:w-24 md:px-3"
+        className="bg-blackLight border-grayBorder flex h-13 w-18 items-center justify-between gap-1 rounded-xl border px-2 md:w-24 md:px-3"
         onClick={handleClickShowDropdown}
       >
         <div className="flex items-center gap-1 md:gap-2">
@@ -199,7 +203,7 @@ function LanguagesSwitch() {
               key={language.code}
               type="button"
               value={language.code}
-              className="text-grayText flex w-full cursor-pointer items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-left text-xs hover:bg-white/10"
+              className="text-grayText flex w-full items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-left text-xs hover:bg-white/10"
               onClick={handleClickSwitchLanguage}
             >
               <span
@@ -256,11 +260,7 @@ function MobileMenu() {
 function UserCard() {
   return (
     <div className="flex items-center gap-4">
-      <div className="border-grayBorder rounded-full border-2">
-        <div className="font-geistMono text-blackDark flex size-14 items-center justify-center rounded-full bg-[linear-gradient(140deg,#F6B16B,#D23E57)] text-lg font-bold uppercase">
-          mo
-        </div>
-      </div>
+      <UserImage shortName="mo" />
       <div className="flex flex-col">
         <span className="capitalize">mustapha ouassit</span>
         <span className="text-grayText font-geistMono text-sm">@mouassit</span>
@@ -286,6 +286,21 @@ function LanguagesMobileSwitch() {
           isActive={currentLanguageCode === language.code}
         />
       ))}
+    </div>
+  );
+}
+
+function UserImage({ shortName, className }: { shortName: string; className?: string }) {
+  return (
+    <div className="border-grayBorder rounded-full border-2">
+      <div
+        className={twMerge(
+          'font-geistMono text-blackDark flex size-14 items-center justify-center rounded-full bg-[linear-gradient(140deg,#F6B16B,#D23E57)] text-lg font-bold uppercase',
+          className,
+        )}
+      >
+        {shortName}
+      </div>
     </div>
   );
 }

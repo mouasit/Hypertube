@@ -27,7 +27,7 @@ export function ButtonWithIconPrimary({
     <button
       type={type || 'button'}
       className={twMerge(
-        'bg-whitePrimary text-blackText flex h-13 w-full cursor-pointer items-center justify-center gap-3 rounded-xl px-3 font-semibold',
+        'bg-whitePrimary text-blackText flex h-13 w-full items-center justify-center gap-3 rounded-xl px-3 font-semibold',
         className,
       )}
       onClick={handleClickButton}
@@ -56,7 +56,7 @@ export function ButtonNav({
     <button
       type="button"
       className={twMerge(
-        'bg-blackLight border-grayBorder flex size-10 cursor-pointer items-center justify-center rounded-full border',
+        'bg-blackLight border-grayBorder flex size-10 items-center justify-center rounded-full border',
         className,
       )}
       onClick={handleClickButton}
@@ -83,7 +83,7 @@ export function ButtonLanguageSwitch({
   return (
     <button
       type="button"
-      className={`flex h-13 w-full cursor-pointer items-center justify-between gap-1 rounded-xl border px-3 ${isActive ? 'bg-orangePrimary/15 border-orangePrimary' : 'bg-blackLight border-grayBorder'}`}
+      className={`flex h-13 w-full items-center justify-between gap-1 rounded-xl border px-3 ${isActive ? 'bg-orangePrimary/15 border-orangePrimary' : 'bg-blackLight border-grayBorder'}`}
       onClick={handleClickButton}
       value={language.code}
     >

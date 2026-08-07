@@ -30,7 +30,7 @@ export function Input({
         <label className="text-whiteText/80 text-xs first-letter:uppercase">{label}</label>
         <input
           type="text"
-          className={`placeholder:text-grayDark bg-blackLight flex h-13 w-full items-center gap-3 rounded-xl border px-4 outline-none placeholder:text-sm placeholder:first-letter:uppercase ${showErroMessage ? 'border-redPrimary' : 'border-grayBorder'}`}
+          className={`placeholder:text-grayDark bg-blackLight flex h-13 w-full items-center gap-3 rounded-xl border px-4 placeholder:text-sm placeholder:first-letter:uppercase ${showErroMessage ? 'border-redPrimary' : 'border-grayBorder'}`}
           placeholder={placeholder}
           value={value}
           onChange={handleChangeInputValue}
@@ -75,7 +75,7 @@ export function InputWithIcon({
           {icon}
           <input
             type="text"
-            className="placeholder:text-grayDark w-full outline-none placeholder:text-sm placeholder:first-letter:uppercase"
+            className="placeholder:text-grayDark w-full placeholder:text-sm placeholder:first-letter:uppercase"
             placeholder={placeholder}
             value={value}
             onChange={handleChangeInputValue}
@@ -136,11 +136,11 @@ export function InputPassword({
         >
           <input
             type={showPassword ? 'text' : 'password'}
-            className="placeholder:text-grayDark w-full outline-none placeholder:text-sm placeholder:first-letter:uppercase"
+            className="placeholder:text-grayDark w-full placeholder:text-sm placeholder:first-letter:uppercase"
             placeholder={placeholder}
             onChange={handleChangeInputValue}
           />
-          <button type="button" className="cursor-pointer" onClick={handleClickShowPassword}>
+          <button type="button" className="" onClick={handleClickShowPassword}>
             {showPassword ? <EyeOffIcon className="size-4" /> : <EyeIcon className="size-4" />}
           </button>
         </div>
@@ -202,11 +202,11 @@ export function InputPasswordWithIcon({
           {icon}
           <input
             type={showPassword ? 'text' : 'password'}
-            className="placeholder:text-grayDark w-full outline-none placeholder:text-sm placeholder:first-letter:uppercase"
+            className="placeholder:text-grayDark w-full placeholder:text-sm placeholder:first-letter:uppercase"
             placeholder={placeholder}
             onChange={handleChangeInputValue}
           />
-          <button type="button" className="cursor-pointer" onClick={handleClickShowPassword}>
+          <button type="button" className="" onClick={handleClickShowPassword}>
             {showPassword ? <EyeOffIcon className="size-4" /> : <EyeIcon className="size-4" />}
           </button>
         </div>

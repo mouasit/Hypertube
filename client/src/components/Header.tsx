@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useMatch } from 'react-router-dom';
 import { twMerge } from 'tailwind-merge';
-import { ButtonLanguageSwitch, ButtonNav } from '../layouts/Buttons';
-import { LinkMobileNav, LinkPrimary } from '../layouts/Links';
+import { ButtonNav, LanguageSwitchButton } from '../layouts/Buttons';
+import { LinkPrimary, UserMenuItem } from '../layouts/Links';
+import { controlBorderRadius, controlHeight } from '../ui.constants';
 import {
   ChevDownIcon,
   CloseIcon,
@@ -52,7 +53,7 @@ function GuestUserHeaderLayouts() {
 
   return (
     <div className="flex items-center gap-3">
-      <LanguagesSwitch />
+      <LanguageSwitchDropdown />
       {showSigInButton ? (
         <LinkPrimary to="/login" title={t('sign in')} className="w-22 md:w-32" />
       ) : null}
@@ -79,10 +80,8 @@ function AuthenticatedUserHeaderLayouts({
     <>
       <SearchBar className="hidden" />
       <div className="hidden items-center gap-3 lg:flex">
-        <LanguagesSwitch />
-        <button type="button" className="rounded-full">
-          <UserImage shortName="mo" className="size-13" />
-        </button>
+        <LanguageSwitchDropdown />
+        <UserDropdown />
         <ButtonNav icon={<LogoutIcon className="size-5" />} className="size-13" />
       </div>
       {showMobileNav ? (
@@ -132,7 +131,7 @@ function SearchBar({
   return (
     <div
       className={twMerge(
-        'bg-blackLight border-grayBorder flex h-13 flex-1 items-center gap-2.5 rounded-xl border px-4 backdrop-blur-lg lg:max-w-md',
+        `bg-blackLight border-grayBorder flex ${controlHeight} flex-1 items-center gap-2.5 ${controlBorderRadius} border px-4 backdrop-blur-lg lg:max-w-md`,
         className,
       )}
     >
@@ -159,7 +158,7 @@ function SearchBar({
   );
 }
 
-function LanguagesSwitch() {
+function LanguageSwitchDropdown() {
   const { i18n } = useTranslation();
   const dropdownRef = useRef<HTMLDivElement | null>(null);
   const [showDropdown, setShowDropdown] = useState<boolean>(false);
@@ -187,7 +186,7 @@ function LanguagesSwitch() {
     <div className="relative" ref={dropdownRef}>
       <button
         type="button"
-        className="bg-blackLight border-grayBorder flex h-13 w-18 items-center justify-between gap-1 rounded-xl border px-2 md:w-24 md:px-3"
+        className={`bg-blackLight border-grayBorder flex ${controlHeight} w-18 items-center justify-between gap-1 ${controlBorderRadius} border px-2 md:w-24 md:px-3`}
         onClick={handleClickShowDropdown}
       >
         <div className="flex items-center gap-1 md:gap-2">
@@ -197,13 +196,15 @@ function LanguagesSwitch() {
         <ChevDownIcon className={`size-3 md:size-4 ${showDropdown ? 'rotate-180' : 'rotate-0'}`} />
       </button>
       {showDropdown ? (
-        <div className="absolute right-0 z-50 mt-2.5 w-36 rounded-xl border border-white/20 bg-white/10 p-1.5 shadow-2xl backdrop-blur-lg">
+        <div
+          className={`absolute right-0 z-50 mt-2.5 w-36 ${controlBorderRadius} border border-white/20 bg-white/10 p-1.5 shadow-2xl backdrop-blur-lg`}
+        >
           {languages.map((language) => (
             <button
               key={language.code}
               type="button"
               value={language.code}
-              className="text-grayText flex w-full items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-left text-xs hover:bg-white/10"
+              className="text-grayText flex w-full items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-left text-sm hover:bg-white/10"
               onClick={handleClickSwitchLanguage}
             >
               <span
@@ -239,10 +240,10 @@ function MobileMenu() {
         <UserCard />
       </div>
       <div className="border-grayBorder border-t py-4">
-        <LinkMobileNav to="/" title={t('editProfile')} icon={<UserIcon className="size-5" />} />
+        <UserMenuItem to="/" title={t('editProfile')} icon={<UserIcon className="size-5" />} />
       </div>
       <div className="border-grayBorder border-t py-4">
-        <LinkMobileNav to="/" title={t('settings')} icon={<SettingsIcon className="size-5" />} />
+        <UserMenuItem to="/" title={t('settings')} icon={<SettingsIcon className="size-5" />} />
       </div>
       <div className="border-grayBorder border-t pt-4">
         <div className="mb-3 flex items-center gap-2.5">
@@ -280,7 +281,7 @@ function LanguagesMobileSwitch() {
   return (
     <div className="flex items-center gap-2">
       {languages.map((language) => (
-        <ButtonLanguageSwitch
+        <LanguageSwitchButton
           language={language}
           onClick={handleClickSwitchLanguage}
           isActive={currentLanguageCode === language.code}
@@ -301,6 +302,58 @@ function UserImage({ shortName, className }: { shortName: string; className?: st
       >
         {shortName}
       </div>
+    </div>
+  );
+}
+
+function UserDropdown() {
+  const [showDropdown, setShowDropdown] = useState<boolean>(false);
+  const dropdownRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (dropdownRef.current && !event.composedPath().includes(dropdownRef.current)) {
+        setShowDropdown(false);
+      }
+    };
+    document.addEventListener('click', handleClickOutside);
+    return () => document.removeEventListener('click', handleClickOutside);
+  }, []);
+
+  function handleClickDropdown() {
+    setShowDropdown(!showDropdown);
+  }
+  return (
+    <div className="relative" ref={dropdownRef}>
+      <button type="button" className="rounded-full" onClick={handleClickDropdown}>
+        <UserImage shortName="mo" className="size-13" />
+      </button>
+      {showDropdown ? (
+        <div
+          className={`absolute right-0 z-50 mt-2.5 w-80 ${controlBorderRadius} border border-white/20 bg-white/10 py-4 shadow-2xl backdrop-blur-lg`}
+        >
+          <div className="px-4">
+            <UserCard />
+          </div>
+          <div className="mt-4 px-4">
+            <div className="bg-grayBorder h-[0.063rem] w-full" />
+          </div>
+          <div className="mt-4 flex flex-col px-1.5">
+            <UserMenuItem
+              to="/"
+              title="Edit profile"
+              icon={<UserIcon className="size-5" />}
+              className="rounded-md px-4 py-2.5 hover:bg-white/10"
+            />
+            <UserMenuItem
+              to="/"
+              title="Settings"
+              icon={<SettingsIcon className="size-5" />}
+              className="rounded-md px-4 py-2.5 hover:bg-white/10"
+            />
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

@@ -25,9 +25,9 @@ body {
 }
 
 button {
-  @apply;
+  @apply cursor-pointer;
 }
 
 input {
-  @apply;
+  @apply outline-none;
 }

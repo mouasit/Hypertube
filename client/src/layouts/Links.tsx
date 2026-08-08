@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { twMerge } from 'tailwind-merge';
+import { controlBorderRadius, controlHeight } from '../ui.constants';
 import type { JSX } from 'react';
 
 export function LinkPrimary({
@@ -15,7 +16,7 @@ export function LinkPrimary({
     <Link
       to={to}
       className={twMerge(
-        'bg-whitePrimary text-blackText flex h-13 w-full items-center justify-center rounded-xl px-3 font-semibold',
+        `bg-whitePrimary text-blackText flex ${controlHeight} w-full items-center justify-center ${controlBorderRadius} px-3 font-semibold`,
         className,
       )}
     >
@@ -39,7 +40,7 @@ export function LinkWithIconSecondary({
     <Link
       to={to}
       className={twMerge(
-        'bg-blackLight border-grayBorder flex h-13 w-full items-center justify-center gap-4 rounded-xl border px-3',
+        `bg-blackLight border-grayBorder ${controlHeight} flex w-full items-center justify-center gap-4 ${controlBorderRadius} border px-3`,
         className,
       )}
     >
@@ -49,7 +50,7 @@ export function LinkWithIconSecondary({
   );
 }
 
-export function LinkMobileNav({
+export function UserMenuItem({
   to,
   title,
   icon,
@@ -61,9 +62,9 @@ export function LinkMobileNav({
   className?: string;
 }) {
   return (
-    <Link to={to} className="flex items-center gap-4">
+    <Link to={to} className={twMerge('flex items-center gap-4', className)}>
       {icon}
-      <span className={twMerge('first-letter:uppercase', className)}>{title}</span>
+      <span className="text-sm first-letter:uppercase">{title}</span>
     </Link>
   );
 }

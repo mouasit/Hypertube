@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { EyeIcon, EyeOffIcon } from '../components/Icons';
+import { controlBorderRadius, controlHeight } from '../ui.constants';
 import type { JSX } from 'react';
 
 export function Input({
@@ -30,7 +31,7 @@ export function Input({
         <label className="text-whiteText/80 text-xs first-letter:uppercase">{label}</label>
         <input
           type="text"
-          className={`placeholder:text-grayDark bg-blackLight flex h-13 w-full items-center gap-3 rounded-xl border px-4 placeholder:text-sm placeholder:first-letter:uppercase ${showErroMessage ? 'border-redPrimary' : 'border-grayBorder'}`}
+          className={`placeholder:text-grayDark bg-blackLight flex ${controlHeight} w-full items-center gap-3 ${controlBorderRadius} border px-4 placeholder:text-sm placeholder:first-letter:uppercase ${showErroMessage ? 'border-redPrimary' : 'border-grayBorder'}`}
           placeholder={placeholder}
           value={value}
           onChange={handleChangeInputValue}
@@ -70,7 +71,7 @@ export function InputWithIcon({
       <div className="flex flex-col gap-2">
         <label className="text-whiteText/80 text-xs first-letter:uppercase">{label}</label>
         <div
-          className={`bg-blackLight flex h-13 items-center gap-3 rounded-xl border px-4 ${showErroMessage ? 'border-redPrimary' : 'border-grayBorder'}`}
+          className={`bg-blackLight flex ${controlHeight} items-center gap-3 ${controlBorderRadius} border px-4 ${showErroMessage ? 'border-redPrimary' : 'border-grayBorder'}`}
         >
           {icon}
           <input
@@ -132,7 +133,7 @@ export function InputPassword({
           ) : null}
         </div>
         <div
-          className={`bg-blackLight flex h-13 items-center justify-between gap-3 rounded-xl border px-4 ${showErroMessage ? 'border-redPrimary' : 'border-grayBorder'}`}
+          className={`bg-blackLight flex ${controlHeight} items-center justify-between gap-3 ${controlBorderRadius} border px-4 ${showErroMessage ? 'border-redPrimary' : 'border-grayBorder'}`}
         >
           <input
             type={showPassword ? 'text' : 'password'}
@@ -197,7 +198,7 @@ export function InputPasswordWithIcon({
           ) : null}
         </div>
         <div
-          className={`bg-blackLight flex h-13 items-center justify-between gap-3 rounded-xl border px-4 ${showErroMessage ? 'border-redPrimary' : 'border-grayBorder'}`}
+          className={`bg-blackLight flex ${controlHeight} items-center justify-between gap-3 ${controlBorderRadius} border px-4 ${showErroMessage ? 'border-redPrimary' : 'border-grayBorder'}`}
         >
           {icon}
           <input

@@ -1,5 +1,6 @@
 import { twMerge } from 'tailwind-merge';
 import { Language } from '../../../common/types/Languages.types';
+import { controlBorderRadius, controlHeight } from '../ui.constants';
 import type { JSX } from 'react';
 
 export function ButtonWithIconPrimary({
@@ -27,7 +28,7 @@ export function ButtonWithIconPrimary({
     <button
       type={type || 'button'}
       className={twMerge(
-        'bg-whitePrimary text-blackText flex h-13 w-full items-center justify-center gap-3 rounded-xl px-3 font-semibold',
+        `bg-whitePrimary text-blackText ${controlHeight} flex w-full items-center justify-center gap-3 ${controlBorderRadius} px-3 font-semibold`,
         className,
       )}
       onClick={handleClickButton}
@@ -66,7 +67,7 @@ export function ButtonNav({
   );
 }
 
-export function ButtonLanguageSwitch({
+export function LanguageSwitchButton({
   language,
   isActive,
   onClick,
@@ -83,7 +84,7 @@ export function ButtonLanguageSwitch({
   return (
     <button
       type="button"
-      className={`flex h-13 w-full items-center justify-between gap-1 rounded-xl border px-3 ${isActive ? 'bg-orangePrimary/15 border-orangePrimary' : 'bg-blackLight border-grayBorder'}`}
+      className={`flex ${controlHeight} w-full items-center justify-between gap-1 ${controlBorderRadius} border px-3 ${isActive ? 'bg-orangePrimary/15 border-orangePrimary' : 'bg-blackLight border-grayBorder'}`}
       onClick={handleClickButton}
       value={language.code}
     >

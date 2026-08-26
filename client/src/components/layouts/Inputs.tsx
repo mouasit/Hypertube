@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { EyeIcon, EyeOffIcon } from '../components/Icons';
-import { controlBorderRadius, controlHeight } from '../ui.constants';
+import { controlBorderRadius, controlHeight } from '../../ui.constants';
+import { EyeIcon, EyeOffIcon } from '../Icons';
 import type { JSX } from 'react';
 
 export function Input({

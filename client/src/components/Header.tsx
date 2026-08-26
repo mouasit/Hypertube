@@ -2,8 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useMatch } from 'react-router-dom';
 import { twMerge } from 'tailwind-merge';
-import { ButtonNav, LanguageSwitchButton } from '../layouts/Buttons';
-import { LinkPrimary, UserMenuItem } from '../layouts/Links';
 import { controlBorderRadius, controlHeight } from '../ui.constants';
 import {
   ChevDownIcon,
@@ -15,6 +13,8 @@ import {
   SettingsIcon,
   UserIcon,
 } from './Icons';
+import { ButtonNav, LanguageSwitchButton } from './layouts/Buttons';
+import { LinkPrimary, UserMenuItem } from './layouts/Links';
 import type { Language } from '../../../common/types/Languages.types';
 import type { PathMatch } from 'react-router-dom';
 

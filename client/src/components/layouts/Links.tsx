@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { twMerge } from 'tailwind-merge';
-import { controlBorderRadius, controlHeight } from '../ui.constants';
+import { controlBorderRadius, controlHeight } from '../../ui.constants';
 import type { JSX } from 'react';
 
 export function LinkPrimary({

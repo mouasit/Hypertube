@@ -2,9 +2,9 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { ArrowRightIcon, MailIcon } from '../../components/Icons';
+import { ButtonWithIconPrimary } from '../../components/layouts/Buttons';
+import { InputWithIcon } from '../../components/layouts/Inputs';
 import { isValidEmail } from '../../Helpers';
-import { ButtonWithIconPrimary } from '../../layouts/Buttons';
-import { InputWithIcon } from '../../layouts/Inputs';
 
 export default function ForgetPassword() {
   const { t } = useTranslation();

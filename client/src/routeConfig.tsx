@@ -1,5 +1,5 @@
 import { createBrowserRouter } from 'react-router-dom';
-import { RootLayout } from './layouts/RootLayout';
+import { RootLayout } from './components/RootLayout';
 import ForgetPassword from './routes/Auth/ForgetPassword';
 import Login from './routes/Auth/Login';
 import Register from './routes/Auth/Register';

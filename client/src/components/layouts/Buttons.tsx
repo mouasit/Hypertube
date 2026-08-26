@@ -1,6 +1,6 @@
 import { twMerge } from 'tailwind-merge';
-import { Language } from '../../../common/types/Languages.types';
-import { controlBorderRadius, controlHeight } from '../ui.constants';
+import { Language } from '../../../../common/types/Languages.types';
+import { controlBorderRadius, controlHeight } from '../../ui.constants';
 import type { JSX } from 'react';
 
 export function ButtonWithIconPrimary({

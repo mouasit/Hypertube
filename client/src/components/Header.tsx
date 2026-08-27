@@ -78,7 +78,7 @@ function AuthenticatedUserHeaderLayouts({
   }
   return (
     <>
-      <SearchBar className="hidden" />
+      <SearchBar className="hidden lg:flex" />
       <div className="hidden items-center gap-3 lg:flex">
         <LanguageSwitchDropdown />
         <UserDropdown />

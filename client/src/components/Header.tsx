@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useMatch } from 'react-router-dom';
 import { twMerge } from 'tailwind-merge';
-import { controlBorderRadius, controlHeight } from '../ui.constants';
+import { controlBorderRadius, controlHeight, glassShape } from '../ui.constants';
 import {
   ChevDownIcon,
   CloseIcon,
@@ -26,9 +26,12 @@ const languages: Language[] = [
 
 export default function Header() {
   const [showMobileSearchBar, setShowMobileSearchBar] = useState<boolean>(false);
+  const [showMobileNav, setShowMobileNav] = useState<boolean>(false);
   const isUserAuthenticated: boolean = true;
   return (
-    <div className="bg-blackDark fixed top-0 left-0 z-10 flex h-20 w-full items-center justify-between gap-3 px-4 md:px-6">
+    <div
+      className={`fixed top-0 left-0 z-10 flex h-20 w-full items-center justify-between gap-3 px-4 md:px-6 ${showMobileNav ? 'bg-blackDark' : ''}`}
+    >
       {showMobileSearchBar ? (
         <SearchBar setShowMobileSearchBar={setShowMobileSearchBar} className="lg:hidden" />
       ) : (
@@ -37,7 +40,11 @@ export default function Header() {
             <img src="/logo.svg" alt="logo" className="w-[9.54rem]" />
           </Link>
           {isUserAuthenticated ? (
-            <AuthenticatedUserHeaderLayouts setShowMobileSearchBar={setShowMobileSearchBar} />
+            <AuthenticatedUserHeaderLayouts
+              setShowMobileSearchBar={setShowMobileSearchBar}
+              showMobileNav={showMobileNav}
+              setShowMobileNav={setShowMobileNav}
+            />
           ) : (
             <GuestUserHeaderLayouts />
           )}
@@ -62,19 +69,22 @@ function GuestUserHeaderLayouts() {
 }
 
 function AuthenticatedUserHeaderLayouts({
+  showMobileNav,
+  setShowMobileNav,
   setShowMobileSearchBar,
 }: {
   setShowMobileSearchBar: React.Dispatch<React.SetStateAction<boolean>>;
+  showMobileNav: boolean;
+  setShowMobileNav: React.Dispatch<React.SetStateAction<boolean>>;
 }) {
-  const [showMobileNav, setShowMobileNave] = useState<boolean>(false);
   function handleClickSearch() {
     setShowMobileSearchBar(true);
   }
   function handleClickMenu() {
-    setShowMobileNave(true);
+    setShowMobileNav(true);
   }
   function handleClickCloseMenu() {
-    setShowMobileNave(false);
+    setShowMobileNav(false);
   }
   return (
     <>
@@ -131,7 +141,7 @@ function SearchBar({
   return (
     <div
       className={twMerge(
-        `bg-blackLight border-grayBorder flex ${controlHeight} flex-1 items-center gap-2.5 ${controlBorderRadius} border px-4 backdrop-blur-lg lg:max-w-md`,
+        `flex ${controlHeight} flex-1 items-center gap-2.5 ${controlBorderRadius} ${glassShape} px-4 lg:max-w-md`,
         className,
       )}
     >
@@ -186,7 +196,7 @@ function LanguageSwitchDropdown() {
     <div className="relative" ref={dropdownRef}>
       <button
         type="button"
-        className={`bg-blackLight border-grayBorder flex ${controlHeight} w-18 items-center justify-between gap-1 ${controlBorderRadius} border px-2 md:w-24 md:px-3`}
+        className={`flex ${controlHeight} w-18 items-center justify-between gap-1 ${controlBorderRadius} ${glassShape} px-2 md:w-24 md:px-3`}
         onClick={handleClickShowDropdown}
       >
         <div className="flex items-center gap-1 md:gap-2">
@@ -197,7 +207,7 @@ function LanguageSwitchDropdown() {
       </button>
       {showDropdown ? (
         <div
-          className={`absolute right-0 z-50 mt-2.5 w-36 ${controlBorderRadius} border border-white/20 bg-white/10 p-1.5 shadow-2xl backdrop-blur-lg`}
+          className={`absolute right-0 z-50 mt-2.5 w-36 ${controlBorderRadius} ${glassShape} p-1.5`}
         >
           {languages.map((language) => (
             <button
@@ -330,7 +340,7 @@ function UserDropdown() {
       </button>
       {showDropdown ? (
         <div
-          className={`absolute right-0 z-50 mt-2.5 w-80 ${controlBorderRadius} border border-white/20 bg-white/10 py-4 shadow-2xl backdrop-blur-lg`}
+          className={`absolute right-0 z-50 mt-2.5 w-80 ${controlBorderRadius} ${glassShape} py-4`}
         >
           <div className="px-4">
             <UserCard />

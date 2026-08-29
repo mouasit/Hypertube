@@ -1,6 +1,6 @@
 import { twMerge } from 'tailwind-merge';
 import { Language } from '../../../../common/types/Languages.types';
-import { controlBorderRadius, controlHeight } from '../../ui.constants';
+import { controlBorderRadius, controlHeight, glassShape } from '../../ui.constants';
 import type { JSX } from 'react';
 
 export function ButtonWithIconPrimary({
@@ -57,7 +57,7 @@ export function ButtonNav({
     <button
       type="button"
       className={twMerge(
-        'bg-blackLight border-grayBorder flex size-10 items-center justify-center rounded-full border',
+        `flex size-10 items-center justify-center rounded-full ${glassShape}`,
         className,
       )}
       onClick={handleClickButton}

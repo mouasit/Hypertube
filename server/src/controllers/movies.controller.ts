@@ -9,8 +9,25 @@ const TMDB_API_URL = 'https://api.themoviedb.org/3';
 const TMDB_IMAGE_URL = 'https://image.tmdb.org/t/p/w500';
 const TMDB_BACKDROP_URL = 'https://image.tmdb.org/t/p/w1280';
 
+// Retries a fetch a couple of times before giving up, so a one-off network
+// blip (e.g. ETIMEDOUT) doesn't fail the whole request.
+async function fetchWithRetry(
+  url: string,
+  retries = 2,
+  delayMs = 500,
+): Promise<globalThis.Response> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await fetch(url);
+    } catch (error) {
+      if (attempt >= retries) throw error;
+      await new Promise((resolve) => setTimeout(resolve, delayMs));
+    }
+  }
+}
+
 async function getPopularMovieFromYts(): Promise<YtsMovie> {
-  const response = await fetch(`${YTS_API_URL}?sort_by=download_count&limit=1`);
+  const response = await fetchWithRetry(`${YTS_API_URL}?sort_by=download_count&limit=1`);
   const responseJson = await response.json();
   const movie = responseJson.data.movies[0];
   const unparsedMovie = {
@@ -24,7 +41,7 @@ async function getPopularMovieFromYts(): Promise<YtsMovie> {
 }
 
 async function getMovieFromTmdb(imdbCode: string): Promise<TmdbMovie | null> {
-  const response = await fetch(
+  const response = await fetchWithRetry(
     `${TMDB_API_URL}/find/${imdbCode}?external_source=imdb_id&api_key=${process.env.TMDB_API_KEY}`,
   );
   const responseJson = await response.json();
@@ -34,7 +51,7 @@ async function getMovieFromTmdb(imdbCode: string): Promise<TmdbMovie | null> {
     return null;
   }
 
-  const movieCreidtsResponse = await fetch(
+  const movieCreidtsResponse = await fetchWithRetry(
     `${TMDB_API_URL}/movie/${movie.id}?api_key=${process.env.TMDB_API_KEY}&append_to_response=credits`,
   );
   const movieCreidtsResponseJson = await movieCreidtsResponse.json();
@@ -72,6 +89,57 @@ async function getMovieFromTmdb(imdbCode: string): Promise<TmdbMovie | null> {
   return parsedMovie;
 }
 
+async function getNewReleasesMoviesFromYts(limit: number): Promise<YtsMovie[]> {
+  // date_added sorts newest to oldest by default, matching "latest to oldest".
+  // Fetch a larger pool since many recently-added torrents are re-uploads of old movies,
+  // then keep only movies actually released this year.
+  const response = await fetchWithRetry(`${YTS_API_URL}?sort_by=date_added&limit=50`);
+  const responseJson = await response.json();
+  const currentYear = new Date().getFullYear();
+  const movies = responseJson.data.movies.filter(
+    (movie: { year: number }) => movie.year === currentYear,
+  );
+
+  const parsedMovies: YtsMovie[] = [];
+  for (const movie of movies) {
+    if (parsedMovies.length >= limit) break;
+    const unparsedMovie = { imdbCode: movie.imdb_code };
+    const { data: parsedMovie, error } = YtsMovieSchema.safeParse(unparsedMovie);
+    if (error) {
+      console.error(error);
+      continue;
+    }
+    parsedMovies.push(parsedMovie);
+  }
+  return parsedMovies;
+}
+
+export async function getNewReleasesMovies(_: Request, res: Response) {
+  const ytsMoviesInfo: YtsMovie[] | null = await getNewReleasesMoviesFromYts(10).catch((error) => {
+    console.error(error);
+    return null;
+  });
+
+  if (ytsMoviesInfo) {
+    const tmdbmoviesInfo = await Promise.all(
+      ytsMoviesInfo.map(async (ytsMovieInfo) => {
+        const tmdbMovieInfo: TmdbMovie | null = await getMovieFromTmdb(ytsMovieInfo.imdbCode).catch(
+          (error) => {
+            console.error(error);
+            return null;
+          },
+        );
+        return {
+          ...ytsMovieInfo,
+          ...(tmdbMovieInfo && { ...tmdbMovieInfo }),
+        };
+      }),
+    );
+    res.send(tmdbmoviesInfo);
+  }
+  res.status(502).json({ message: 'Failed to reach new releases movies API' });
+}
+
 export async function getPopularMovie(_: Request, res: Response) {
   const ytsMovieInfo: YtsMovie | null = await getPopularMovieFromYts().catch((error) => {
     console.error(error);
@@ -91,5 +159,5 @@ export async function getPopularMovie(_: Request, res: Response) {
       ...(tmdbMovieInfo && { ...tmdbMovieInfo }),
     });
   }
-  res.status(502).json({ message: 'Failed to reach movies API' });
+  res.status(502).json({ message: 'Failed to reach popular movie API' });
 }

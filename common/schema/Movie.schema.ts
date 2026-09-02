@@ -22,7 +22,7 @@ export const TmdbMovieSchema = z.object({
   categories: z.array(z.string()).optional(),
   rating: z.number().optional(),
   productionYear: z.number().optional(),
-  time: z.number(),
+  time: z.number().optional(),
   cast: CastSchema.optional(),
 });
 

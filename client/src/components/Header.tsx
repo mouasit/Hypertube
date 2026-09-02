@@ -27,10 +27,20 @@ const languages: Language[] = [
 export default function Header() {
   const [showMobileSearchBar, setShowMobileSearchBar] = useState<boolean>(false);
   const [showMobileNav, setShowMobileNav] = useState<boolean>(false);
+  const [isScrolled, setIsScrolled] = useState<boolean>(false);
   const isUserAuthenticated: boolean = true;
+
+  useEffect(() => {
+    function handleScrollUpdateHeaderBackground() {
+      setIsScrolled(window.scrollY > 0);
+    }
+    window.addEventListener('scroll', handleScrollUpdateHeaderBackground);
+    return () => window.removeEventListener('scroll', handleScrollUpdateHeaderBackground);
+  }, []);
+
   return (
     <div
-      className={`fixed top-0 left-0 z-10 flex h-20 w-full items-center justify-between gap-3 px-4 md:px-6 ${showMobileNav ? 'bg-blackDark' : ''}`}
+      className={`fixed top-0 left-0 z-10 flex h-20 w-full items-center justify-between gap-3 px-4 md:px-6 ${showMobileNav ? 'bg-blackDark' : isScrolled ? 'bg-white/1 shadow-2xl backdrop-blur-lg' : ''}`}
     >
       {showMobileSearchBar ? (
         <SearchBar setShowMobileSearchBar={setShowMobileSearchBar} className="lg:hidden" />

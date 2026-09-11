@@ -1,7 +1,14 @@
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from '@/components/ui/carousel';
 import { useContext } from 'react';
 import { Movie } from '../../../common/types/Movie.types';
-import { ChevDownIcon, ClockIcon, PlayIcon, StarIcon } from '../components/Icons';
-import { ButtonNav, ButtonWithIconPrimary } from '../components/layouts/Buttons';
+import { ClockIcon, PlayIcon, StarIcon } from '../components/Icons';
+import { ButtonWithIconPrimary } from '../components/layouts/Buttons';
 import { MoviesContext } from '../context/MoviesContextProvider';
 import { controlBorderRadius, glassShape } from '../ui.constants';
 
@@ -58,26 +65,22 @@ function NewReleasesMoviesSection() {
   const { newReleasesMovies } = useContext(MoviesContext);
   if (newReleasesMovies)
     return (
-      <div className="mt-128 md:mt-155">
+      <Carousel opts={{ watchDrag: false }} className="mt-128 md:mt-155">
         <div className="flex items-center justify-between">
           <h2 className="font-bricolageGrotesque text-2xl">New releases movies</h2>
           <div className="flex items-center gap-2">
-            <ButtonNav
-              icon={<ChevDownIcon className="size-5 rotate-90" />}
-              className="bg-blackLight size-9"
-            />
-            <ButtonNav
-              icon={<ChevDownIcon className="size-5 -rotate-90" />}
-              className="bg-blackLight size-9"
-            />
+            <CarouselPrevious className="bg-blackLight border-grayBorder focus-visible:border-grayBorder static size-9 border shadow-none focus-visible:ring-0 disabled:opacity-100" />
+            <CarouselNext className="bg-blackLight border-grayBorder focus-visible:border-grayBorder static size-9 border shadow-none focus-visible:ring-0 disabled:opacity-40" />
           </div>
         </div>
-        <div className="mt-6 flex items-start gap-5">
+        <CarouselContent className="mt-6 items-start">
           {newReleasesMovies.map((movie) => (
-            <MovieCard key={movie.imdbCode} movie={movie} />
+            <CarouselItem key={movie.imdbCode} className="basis-1/2 sm:basis-1/3 lg:basis-1/5">
+              <MovieCard movie={movie} />
+            </CarouselItem>
           ))}
-        </div>
-      </div>
+        </CarouselContent>
+      </Carousel>
     );
 }
 
@@ -85,13 +88,13 @@ function MovieCard({ movie }: { movie: Movie }) {
   return (
     <button
       type="button"
-      className={`border-grayBorder bg-blackLight group flex w-85 shrink-0 flex-col border transition hover:h-87 hover:scale-105 ${controlBorderRadius} overflow-hidden`}
+      className={`hover:bg-blackLight border-grayBorder group flex w-full flex-col overflow-hidden transition hover:h-87 hover:rounded-xl hover:border`}
     >
       <div className="relative flex h-45 items-center justify-center">
         <img
           src={movie.backdropImageUrl ?? movie.thumbUrl}
           alt="movie"
-          className="size-full object-cover"
+          className={`bg-blackLight size-full object-cover ${controlBorderRadius} border-grayBorder border group-hover:rounded-none group-hover:border-none`}
         />
         <div className="bg-whitePrimary absolute hidden size-10 items-center justify-center rounded-full group-hover:flex">
           <PlayIcon className="text-blackDark absolute size-5" />
@@ -101,15 +104,19 @@ function MovieCard({ movie }: { movie: Movie }) {
         <div className="flex items-center gap-2">
           <span className="text-sm capitalize">{movie.name}</span>
           {movie.rating !== undefined ? (
-            <div className="flex items-center gap-2">
-              <StarIcon className="text-yellowRating size-2" />
+            <div className="flex items-center gap-1">
+              <StarIcon className="text-yellowRating size-3" />
               <span className="text-yellowRating">{movie.rating.toFixed(1)}</span>
             </div>
           ) : null}
         </div>
         <div className="flex items-center gap-2">
-          <span className="font-geistMono">{movie.productionYear}</span>
-          <div className="bg-grayText size-0.5 rounded-full" />
+          {movie.productionYear ? (
+            <>
+              <span className="font-geistMono">{movie.productionYear}</span>
+              <div className="bg-grayText size-0.5 rounded-full" />
+            </>
+          ) : null}
           {movie.categories ? (
             <span className="text-grayText uppercase">{movie.categories[0]}</span>
           ) : null}
@@ -127,6 +134,23 @@ function MovieCard({ movie }: { movie: Movie }) {
           <p className="text-grayText h-16 overflow-hidden text-left">{movie.description}</p>
         ) : null}
       </div>
+      <div className="mt-4 flex flex-col gap-4 text-xs group-hover:hidden">
+        <span className="text-left text-sm capitalize">{movie.name}</span>
+        <div className="flex items-center gap-2">
+          {movie.productionYear ? (
+            <>
+              <span className="font-geistMono text-grayText">{movie.productionYear}</span>
+              <div className="bg-grayText size-0.5 rounded-full" />
+            </>
+          ) : null}
+          {movie.rating !== undefined ? (
+            <div className="flex items-center gap-1">
+              <StarIcon className="text-yellowRating size-3" />
+              <span className="text-yellowRating">{movie.rating.toFixed(1)}</span>
+            </div>
+          ) : null}
+        </div>
+      </div>
     </button>
   );
 }
@@ -138,5 +162,7 @@ function MovieTag({ title }: { title: string }) {
 function formatMovieTime(minutes: number): string {
   const hours = Math.floor(minutes / 60);
   const remainingMinutes = minutes % 60;
+  if (hours === 0) return `${remainingMinutes}m`;
+  if (remainingMinutes === 0) return `${hours}h`;
   return `${hours}h ${remainingMinutes}m`;
 }

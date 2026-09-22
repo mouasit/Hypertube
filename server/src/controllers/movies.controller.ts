@@ -1,8 +1,11 @@
 import { Request, Response } from 'express';
-import { TmdbMovieSchema, YtsMovieSchema } from '../../../common/schema/Movie.schema';
-import { Movie, TmdbMovie, YtsMovie } from '../../../common/types/Movie.types';
-
-type CrewMemberFromApi = { name: string; profile_path: string | null };
+import z from 'zod';
+import {
+  TmdbMovieCreditsSchema,
+  TmdbMovieWithoutCreditsSchema,
+  YtsMovieSchema,
+} from '../../../common/schema/Movie.schema';
+import { Cast, Movie, TmdbMovie, YtsMovie } from '../../../common/types/Movie.types';
 
 const YTS_API_URL = 'https://movies-api.accel.li/api/v2/list_movies.json';
 const TMDB_API_URL = 'https://api.themoviedb.org/3';
@@ -29,89 +32,83 @@ async function fetchWithRetry(
 async function getPopularMovieFromYts(): Promise<YtsMovie> {
   const response = await fetchWithRetry(`${YTS_API_URL}?sort_by=download_count&limit=1`);
   const responseJson = await response.json();
-  const movie = responseJson.data.movies[0];
-  const unparsedMovie = {
-    imdbCode: movie.imdb_code,
-    // torrents: movie.torrents,
-  };
-
+  const unparsedMovie = responseJson.data.movies[0];
   const { data: parsedMovie, error } = YtsMovieSchema.safeParse(unparsedMovie);
   if (error) throw error;
   return parsedMovie;
 }
 
 async function getMovieFromTmdb(imdbCode: string): Promise<TmdbMovie | null> {
-  const response = await fetchWithRetry(
+  const movieWithoutCreditsResponse = await fetchWithRetry(
     `${TMDB_API_URL}/find/${imdbCode}?external_source=imdb_id&api_key=${process.env.TMDB_API_KEY}`,
   );
-  const responseJson = await response.json();
-  const movie = responseJson.movie_results[0];
+  const movieWithoutCreditsJson = await movieWithoutCreditsResponse.json();
+  const unparsedMovieWithoutCredits = movieWithoutCreditsJson.movie_results[0];
 
-  if (!movie) {
-    return null;
-  }
+  if (!unparsedMovieWithoutCredits) return null;
+
+  const { data: parsedMovieWithoutCredits, error: errorMovieWithoutCredits } =
+    TmdbMovieWithoutCreditsSchema.safeParse(unparsedMovieWithoutCredits);
+  if (errorMovieWithoutCredits) throw errorMovieWithoutCredits;
 
   const movieCreidtsResponse = await fetchWithRetry(
-    `${TMDB_API_URL}/movie/${movie.id}?api_key=${process.env.TMDB_API_KEY}&append_to_response=credits`,
+    `${TMDB_API_URL}/movie/${parsedMovieWithoutCredits.id}?api_key=${process.env.TMDB_API_KEY}&append_to_response=credits`,
   );
-  const movieCreidtsResponseJson = await movieCreidtsResponse.json();
+  const unparsedMovieCredits = await movieCreidtsResponse.json();
+  // const unparsedCast = {
+  //   actors: movieCreidtsResponseJson.credits.cast.slice(0, 5).map((person: CrewMemberFromApi) => ({
+  //     name: person.name,
+  //     profileImageUrl: person.profile_path ? `${TMDB_IMAGE_URL}${person.profile_path}` : null,
+  //   })),
+  //   directors: movieCreidtsResponseJson.credits.crew
+  //     .filter((member: { job: string }) => member.job === 'Director')
+  //     .map((person: CrewMemberFromApi) => ({
+  //       name: person.name,
+  //       profileImageUrl: person.profile_path ? `${TMDB_IMAGE_URL}${person.profile_path}` : null,
+  //     })),
+  // };
+  // const unparsedCategories = movieCreidtsResponseJson.genres.map(
+  //   (genre: { name: string }) => genre.name,
+  // );
 
-  const unparsedCast = {
-    actors: movieCreidtsResponseJson.credits.cast.slice(0, 5).map((person: CrewMemberFromApi) => ({
-      name: person.name,
-      profileImageUrl: person.profile_path ? `${TMDB_IMAGE_URL}${person.profile_path}` : null,
-    })),
-    directors: movieCreidtsResponseJson.credits.crew
-      .filter((member: { job: string }) => member.job === 'Director')
-      .map((person: CrewMemberFromApi) => ({
-        name: person.name,
-        profileImageUrl: person.profile_path ? `${TMDB_IMAGE_URL}${person.profile_path}` : null,
-      })),
+  // const unparsedMovie = {
+  //   name: movie.title,
+  //   description: movieCreidtsResponseJson.overview,
+  //   thumbUrl: movie.poster_path ? `${TMDB_IMAGE_URL}${movie.poster_path}` : null,
+  //   backdropImageUrl: movie.backdrop_path ? `${TMDB_BACKDROP_URL}${movie.backdrop_path}` : null,
+  //   rating: movie.vote_average,
+  //   productionYear: movie.release_date ? Number(movie.release_date.slice(0, 4)) : null,
+  //   time: movieCreidtsResponseJson.runtime,
+  //   categories: unparsedCategories,
+  //   cast: unparsedCast,
+  // };
+
+  const { data: parsedMovieCredits, error: errorMovieCredits } =
+    TmdbMovieCreditsSchema.safeParse(unparsedMovieCredits);
+  if (errorMovieCredits) console.error(errorMovieCredits);
+  const movie: TmdbMovie = {
+    ...parsedMovieWithoutCredits,
+    ...(parsedMovieCredits && {
+      credits: parsedMovieCredits,
+    }),
   };
-  const unparsedCategories = movieCreidtsResponseJson.genres.map(
-    (genre: { name: string }) => genre.name,
-  );
-
-  const unparsedMovie = {
-    name: movie.title,
-    description: movieCreidtsResponseJson.overview,
-    thumbUrl: movie.poster_path ? `${TMDB_IMAGE_URL}${movie.poster_path}` : null,
-    backdropImageUrl: movie.backdrop_path ? `${TMDB_BACKDROP_URL}${movie.backdrop_path}` : null,
-    rating: movie.vote_average,
-    productionYear: movie.release_date ? Number(movie.release_date.slice(0, 4)) : null,
-    time: movieCreidtsResponseJson.runtime,
-    categories: unparsedCategories,
-    cast: unparsedCast,
-  };
-
-  const { data: parsedMovie, error } = TmdbMovieSchema.safeParse(unparsedMovie);
-  if (error) throw error;
-  return parsedMovie;
+  return movie;
 }
 
 async function getNewReleasesMoviesFromYts(limit: number): Promise<YtsMovie[]> {
-  // date_added sorts newest to oldest by default, matching "latest to oldest".
-  // Fetch a larger pool since many recently-added torrents are re-uploads of old movies,
-  // then keep only movies actually released this year.
   const response = await fetchWithRetry(`${YTS_API_URL}?sort_by=date_added&limit=50`);
   const responseJson = await response.json();
+  const unparsedMovies = responseJson.data.movies;
+  const { data: parsedMovies, error } = z.array(YtsMovieSchema).safeParse(unparsedMovies);
+  if (error) throw error;
   const currentYear = new Date().getFullYear();
-  const movies = responseJson.data.movies.filter(
-    (movie: { year: number }) => movie.year === currentYear,
-  );
 
-  const parsedMovies: YtsMovie[] = [];
-  for (const movie of movies) {
-    if (parsedMovies.length >= limit) break;
-    const unparsedMovie = { imdbCode: movie.imdb_code };
-    const { data: parsedMovie, error } = YtsMovieSchema.safeParse(unparsedMovie);
-    if (error) {
-      console.error(error);
-      continue;
-    }
-    parsedMovies.push(parsedMovie);
+  const moviesReleasedInCurrentYear: YtsMovie[] = [];
+  for (const parsedMovie of parsedMovies) {
+    if (moviesReleasedInCurrentYear.length >= limit) break;
+    if (parsedMovie.year === currentYear) moviesReleasedInCurrentYear.push(parsedMovie);
   }
-  return parsedMovies;
+  return moviesReleasedInCurrentYear;
 }
 
 export async function getNewReleasesMovies(_: Request, res: Response) {
@@ -121,23 +118,21 @@ export async function getNewReleasesMovies(_: Request, res: Response) {
   });
 
   if (ytsMoviesInfo) {
-    const tmdbmoviesInfo = await Promise.all(
+    const newReleasesMovies: Movie[] = await Promise.all(
       ytsMoviesInfo.map(async (ytsMovieInfo) => {
-        const tmdbMovieInfo: TmdbMovie | null = await getMovieFromTmdb(ytsMovieInfo.imdbCode).catch(
-          (error) => {
-            console.error(error);
-            return null;
-          },
-        );
-        return {
-          ...ytsMovieInfo,
-          ...(tmdbMovieInfo && { ...tmdbMovieInfo }),
-        };
+        const tmdbMovieInfo: TmdbMovie | null = await getMovieFromTmdb(
+          ytsMovieInfo.imdb_code,
+        ).catch((error) => {
+          console.error(error);
+          return null;
+        });
+        const newReleasesMovie: Movie = getMappedPopularMovie({ ytsMovieInfo, tmdbMovieInfo });
+        return newReleasesMovie;
       }),
     );
-    res.send(tmdbmoviesInfo);
+    return res.send(newReleasesMovies);
   }
-  res.status(502).json({ message: 'Failed to reach new releases movies API' });
+  return res.status(502).json({ message: 'Failed to reach new releases movies API' });
 }
 
 export async function getPopularMovie(_: Request, res: Response) {
@@ -146,18 +141,82 @@ export async function getPopularMovie(_: Request, res: Response) {
     return null;
   });
   if (ytsMovieInfo) {
-    const tmdbMovieInfo: TmdbMovie | null = await getMovieFromTmdb(ytsMovieInfo.imdbCode).catch(
+    const tmdbMovieInfo: TmdbMovie | null = await getMovieFromTmdb(ytsMovieInfo.imdb_code).catch(
       (error) => {
         console.error(error);
         return null;
       },
     );
     if (!tmdbMovieInfo)
-      console.error(`Movie imdb_code: ${ytsMovieInfo.imdbCode} not found on TMDB`);
-    return res.send({
-      ...ytsMovieInfo,
-      ...(tmdbMovieInfo && { ...tmdbMovieInfo }),
-    });
+      console.error(`Movie imdb_code: ${ytsMovieInfo.imdb_code} not found on TMDB`);
+    const popularMovie: Movie = getMappedPopularMovie({ ytsMovieInfo, tmdbMovieInfo });
+    return res.send(popularMovie);
   }
-  res.status(502).json({ message: 'Failed to reach popular movie API' });
+  return res.status(502).json({ message: 'Failed to reach popular movie API' });
+}
+
+function getMappedPopularMovie({
+  ytsMovieInfo,
+  tmdbMovieInfo,
+}: {
+  ytsMovieInfo: YtsMovie;
+  tmdbMovieInfo: TmdbMovie | null;
+}): Movie {
+  const description: string | undefined | null =
+    tmdbMovieInfo?.credits?.overview || ytsMovieInfo.summary;
+  const thumbUrl: string | undefined = tmdbMovieInfo?.poster_path
+    ? `${TMDB_IMAGE_URL}${tmdbMovieInfo.poster_path}`
+    : ytsMovieInfo.large_cover_image
+      ? `${TMDB_IMAGE_URL}${ytsMovieInfo.large_cover_image}`
+      : undefined;
+  const backdropImageUrl: string | undefined = tmdbMovieInfo?.backdrop_path
+    ? `${TMDB_BACKDROP_URL}${tmdbMovieInfo.backdrop_path}`
+    : ytsMovieInfo.large_cover_image
+      ? `${TMDB_BACKDROP_URL}${ytsMovieInfo.large_cover_image}`
+      : undefined;
+  const rating: number | undefined | null = tmdbMovieInfo?.vote_average || ytsMovieInfo.rating;
+  const productionYear: number | undefined | null = tmdbMovieInfo?.release_date
+    ? Number(tmdbMovieInfo.release_date.slice(0, 4))
+    : ytsMovieInfo.year;
+  const time: number | undefined | null = tmdbMovieInfo?.credits?.runtime || ytsMovieInfo.runtime;
+  const categories: string[] | undefined | null = tmdbMovieInfo?.credits?.genres
+    ? tmdbMovieInfo?.credits?.genres
+        .map((genre) => {
+          if (genre.name) return genre.name;
+        })
+        .filter((genre) => genre !== undefined)
+    : ytsMovieInfo.genres;
+
+  const cast: Cast | undefined = tmdbMovieInfo?.credits?.credits
+    ? {
+        actors: tmdbMovieInfo.credits.credits.cast?.slice(0, 5).map((person) => ({
+          name: person.name || undefined,
+          profileImageUrl: person.profile_path
+            ? `${TMDB_IMAGE_URL}${person.profile_path}`
+            : undefined,
+        })),
+        directors: tmdbMovieInfo.credits.credits.crew
+          ?.filter((member) => member.job === 'Director')
+          .map((person) => ({
+            name: person.name || undefined,
+            profileImageUrl: person.profile_path
+              ? `${TMDB_IMAGE_URL}${person.profile_path}`
+              : undefined,
+          })),
+      }
+    : undefined;
+
+  const popularMovie: Movie = {
+    imdbCode: ytsMovieInfo.imdb_code,
+    name: ytsMovieInfo.title,
+    ...(description && { description }),
+    ...(thumbUrl && { thumbUrl }),
+    ...(backdropImageUrl && { backdropImageUrl }),
+    ...(rating !== undefined && rating !== null && { rating }),
+    ...(productionYear && { productionYear }),
+    ...(time && { time }),
+    ...(categories?.length && { categories }),
+    ...(cast && { cast }),
+  };
+  return popularMovie;
 }

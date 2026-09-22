@@ -13,18 +13,20 @@ export const MoviesContext = createContext<{
 export function MoviesContextProvider({ children }: { children: React.ReactNode }) {
   const [popularMovie, setPopularMovie] = useState<Movie | null>(null);
   const [newReleasesMovies, setNewReleasesMovies] = useState<Movie[] | null>(null);
+  async function fetchMovies() {
+    const fetchedPopularMovie: Movie | null = await getPopularMovie().catch((error) => {
+      console.error(error);
+      return null;
+    });
+    setPopularMovie(fetchedPopularMovie);
+    const fetchedNewReleasesMovies: Movie[] | null = await getNewReleasesMovies().catch((error) => {
+      console.error(error);
+      return null;
+    });
+    setNewReleasesMovies(fetchedNewReleasesMovies);
+  }
   useEffect(() => {
-    getPopularMovie()
-      .then((movie) => setPopularMovie(movie))
-      .catch((error) => {
-        console.error(error);
-      });
-
-    getNewReleasesMovies()
-      .then((movies) => setNewReleasesMovies(movies))
-      .catch((error) => {
-        console.error(error);
-      });
+    fetchMovies();
   }, []);
   return (
     <MoviesContext.Provider value={{ popularMovie, newReleasesMovies }}>

@@ -6,6 +6,7 @@ import {
   CarouselPrevious,
 } from '@/components/ui/carousel';
 import { useContext } from 'react';
+import { twMerge } from 'tailwind-merge';
 import { Movie } from '../../../common/types/Movie.types';
 import { ClockIcon, PlayIcon, StarIcon } from '../components/Icons';
 import { ButtonWithIconPrimary } from '../components/layouts/Buttons';
@@ -65,12 +66,12 @@ function NewReleasesMoviesSection() {
   const { newReleasesMovies } = useContext(MoviesContext);
   if (newReleasesMovies)
     return (
-      <Carousel opts={{ watchDrag: false }} className="mt-128 md:mt-155">
+      <Carousel opts={{ watchDrag: false, loop: true }} className="mt-145 md:mt-150">
         <div className="flex items-center justify-between">
           <h2 className="font-bricolageGrotesque text-2xl">New releases movies</h2>
           <div className="flex items-center gap-2">
-            <CarouselPrevious className="bg-blackLight border-grayBorder focus-visible:border-grayBorder static size-9 border shadow-none focus-visible:ring-0 disabled:opacity-100" />
-            <CarouselNext className="bg-blackLight border-grayBorder focus-visible:border-grayBorder static size-9 border shadow-none focus-visible:ring-0 disabled:opacity-40" />
+            <CarouselPrevious className="bg-blackLight border-grayBorder focus-visible:border-grayBorder static size-9 border shadow-none focus-visible:ring-0" />
+            <CarouselNext className="bg-blackLight border-grayBorder focus-visible:border-grayBorder static size-9 border shadow-none focus-visible:ring-0" />
           </div>
         </div>
         <CarouselContent className="mt-6 items-start">
@@ -84,11 +85,14 @@ function NewReleasesMoviesSection() {
     );
 }
 
-function MovieCard({ movie }: { movie: Movie }) {
+function MovieCard({ movie, className }: { movie: Movie; className?: string }) {
   return (
     <button
       type="button"
-      className={`hover:bg-blackLight border-grayBorder group flex w-full flex-col overflow-hidden transition hover:h-87 hover:rounded-xl hover:border`}
+      className={twMerge(
+        'hover:bg-blackLight border-grayBorder group flex w-full flex-col overflow-hidden transition hover:h-87 hover:rounded-xl hover:border',
+        className,
+      )}
     >
       <div className="relative flex h-45 items-center justify-center">
         <img
@@ -138,16 +142,16 @@ function MovieCard({ movie }: { movie: Movie }) {
         <span className="text-left text-sm capitalize">{movie.name}</span>
         <div className="flex items-center gap-2">
           {movie.productionYear ? (
-            <>
-              <span className="font-geistMono text-grayText">{movie.productionYear}</span>
-              <div className="bg-grayText size-0.5 rounded-full" />
-            </>
+            <span className="font-geistMono text-grayText">{movie.productionYear}</span>
           ) : null}
           {movie.rating !== undefined ? (
-            <div className="flex items-center gap-1">
-              <StarIcon className="text-yellowRating size-3" />
-              <span className="text-yellowRating">{movie.rating.toFixed(1)}</span>
-            </div>
+            <>
+              <div className="bg-grayText size-0.5 rounded-full" />
+              <div className="flex items-center gap-1">
+                <StarIcon className="text-yellowRating size-3" />
+                <span className="text-yellowRating">{movie.rating.toFixed(1)}</span>
+              </div>
+            </>
           ) : null}
         </div>
       </div>

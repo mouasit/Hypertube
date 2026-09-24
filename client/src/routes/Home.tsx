@@ -1,3 +1,4 @@
+import { getAllMovies } from '@/Api';
 import {
   Carousel,
   CarouselContent,
@@ -5,7 +6,7 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from '@/components/ui/carousel';
-import { useContext } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import { twMerge } from 'tailwind-merge';
 import { Movie } from '../../../common/types/Movie.types';
 import { ClockIcon, PlayIcon, StarIcon } from '../components/Icons';
@@ -13,11 +14,14 @@ import { ButtonWithIconPrimary } from '../components/layouts/Buttons';
 import { MoviesContext } from '../context/MoviesContextProvider';
 import { controlBorderRadius, glassShape } from '../ui.constants';
 
+const MOVIES_PER_PAGE = 10;
+
 export function Home() {
   return (
     <>
       <HeroSection />
       <NewReleasesMoviesSection />
+      <AllMovies />
     </>
   );
 }
@@ -66,7 +70,10 @@ function NewReleasesMoviesSection() {
   const { newReleasesMovies } = useContext(MoviesContext);
   if (newReleasesMovies)
     return (
-      <Carousel opts={{ watchDrag: false, loop: true }} className="mt-145 md:mt-150">
+      <Carousel
+        opts={{ watchDrag: false, loop: true, align: 'start' }}
+        className="mt-145 md:mt-150"
+      >
         <div className="flex items-center justify-between">
           <h2 className="font-bricolageGrotesque text-2xl">New releases movies</h2>
           <div className="flex items-center gap-2">
@@ -76,12 +83,88 @@ function NewReleasesMoviesSection() {
         </div>
         <CarouselContent className="mt-6 items-start">
           {newReleasesMovies.map((movie) => (
-            <CarouselItem key={movie.imdbCode} className="basis-1/2 sm:basis-1/3 lg:basis-1/5">
-              <MovieCard movie={movie} />
+            <CarouselItem key={movie.imdbCode} className="basis-1/2 sm:basis-1/3 lg:basis-1/4">
+              <MovieCard movie={movie} className="h-87 hover:scale-105" />
             </CarouselItem>
           ))}
         </CarouselContent>
       </Carousel>
+    );
+}
+
+function AllMovies() {
+  const { newReleasesMovies } = useContext(MoviesContext);
+  const loadMoreRef = useRef<HTMLDivElement | null>(null);
+  const [allMovies, setAllMovies] = useState<Movie[] | null>(null);
+  const [isLoadingMovies, setIsLoadingMovies] = useState<boolean>(false);
+  const [hasMoreMovies, setHasMoreMovies] = useState(true);
+  const [pageNumber, setPageNumber] = useState<number>(1);
+  const filteredAllMovies: Movie[] | null = allMovies
+    ? newReleasesMovies
+      ? allMovies.filter((movie) => {
+          return !newReleasesMovies.some(
+            (newReleaseMovie) => newReleaseMovie.imdbCode === movie.imdbCode,
+          );
+        })
+      : allMovies
+    : null;
+  useEffect(() => {
+    setIsLoadingMovies(true);
+    getAllMovies({ pageNumber })
+      .then((movies) => {
+        if (movies.length < MOVIES_PER_PAGE) setHasMoreMovies(false);
+
+        setAllMovies((currentMovies) => {
+          const loadedMovies: Movie[] = currentMovies ?? [];
+          const loadedImdbCodes = new Set(loadedMovies.map((movie) => movie.imdbCode));
+          return [
+            ...loadedMovies,
+            ...movies.filter((movie) => !loadedImdbCodes.has(movie.imdbCode)),
+          ];
+        });
+      })
+      .catch((error) => {
+        console.error(error);
+        return null;
+      })
+      .finally(() => setIsLoadingMovies(false));
+  }, [pageNumber]);
+  useEffect(() => {
+    if (!filteredAllMovies || !hasMoreMovies) return;
+    const observer = new IntersectionObserver((entries) => {
+      if (entries[0].isIntersecting && !isLoadingMovies) {
+        setPageNumber((currentPage) => currentPage + 1);
+      }
+    });
+
+    if (loadMoreRef.current) {
+      observer.observe(loadMoreRef.current);
+    }
+
+    return () => {
+      observer.disconnect();
+    };
+  }, [filteredAllMovies, isLoadingMovies, hasMoreMovies]);
+  if (filteredAllMovies)
+    return (
+      <div className="mt-13">
+        <div className="flex items-center justify-between">
+          <h2 className="font-bricolageGrotesque text-2xl">All movies</h2>
+          <div>Filter</div>
+        </div>
+        <div className="mt-6 flex flex-wrap gap-4">
+          {filteredAllMovies.map((movie) => (
+            <div key={movie.imdbCode} className="relative h-64 w-[24.1%]">
+              <MovieCard
+                movie={movie}
+                className="absolute inset-0 hover:z-10 hover:h-87 hover:scale-105"
+              />
+            </div>
+          ))}
+        </div>
+        <div ref={loadMoreRef} />
+        {isLoadingMovies ? <SkeletonLoading /> : null}
+      </div>
     );
 }
 
@@ -90,7 +173,7 @@ function MovieCard({ movie, className }: { movie: Movie; className?: string }) {
     <button
       type="button"
       className={twMerge(
-        'hover:bg-blackLight border-grayBorder group flex w-full flex-col overflow-hidden transition hover:h-87 hover:rounded-xl hover:border',
+        'hover:bg-blackLight border-grayBorder group flex w-full flex-col overflow-hidden transition hover:rounded-xl hover:border',
         className,
       )}
     >
@@ -156,6 +239,20 @@ function MovieCard({ movie, className }: { movie: Movie; className?: string }) {
         </div>
       </div>
     </button>
+  );
+}
+
+function SkeletonLoading() {
+  const cards = Array.from({ length: 4 });
+  return (
+    <div className="mt-4 flex items-center gap-4">
+      {cards.map((_, index) => (
+        <div
+          key={index}
+          className={`h-45 w-[24.1%] animate-pulse bg-gray-600 ${controlBorderRadius}`}
+        />
+      ))}
+    </div>
   );
 }
 

@@ -1,8 +1,13 @@
 import { Router } from 'express';
-import { getNewReleasesMovies, getPopularMovie } from '../controllers/movies.controller';
+import {
+  getAllMovies,
+  getNewReleasesMovies,
+  getPopularMovie,
+} from '../controllers/movies.controller';
 
 const router = Router();
 router.get('/popular', getPopularMovie);
 router.get('/newReleases', getNewReleasesMovies);
+router.get('/all', getAllMovies);
 
 export default router;

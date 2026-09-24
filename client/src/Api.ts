@@ -19,3 +19,11 @@ export async function getNewReleasesMovies(): Promise<Movie[]> {
   if (error) throw error;
   return parsedNewReleasesMovies;
 }
+
+export async function getAllMovies({ pageNumber }: { pageNumber: number }): Promise<Movie[]> {
+  const response = await fetch(`${serverHost}/movies/all?page=${pageNumber}`);
+  const responseJson = await response.json();
+  const { data: parsedAllMovies, error } = z.array(MovieSchema).safeParse(responseJson);
+  if (error) throw error;
+  return parsedAllMovies;
+}

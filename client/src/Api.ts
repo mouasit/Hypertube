@@ -1,5 +1,6 @@
 import z from 'zod';
 import { MovieSchema } from '../../common/schema/Movie.schema';
+import { AllMoviesFilters } from '../../common/types/Filter.types';
 import { Movie } from '../../common/types/Movie.types';
 
 const serverHost: string = 'http://localhost:3000';
@@ -20,18 +21,22 @@ export async function getNewReleasesMovies(): Promise<Movie[]> {
   return parsedNewReleasesMovies;
 }
 
-export async function getAllMovies({ pageNumber }: { pageNumber: number }): Promise<Movie[]> {
-  const response = await fetch(`${serverHost}/movies/all?page=${pageNumber}`);
+export async function getAllMovies({
+  pageNumber,
+  filters,
+}: {
+  pageNumber: number;
+  filters: AllMoviesFilters;
+}): Promise<Movie[]> {
+  const searchParams = new URLSearchParams({
+    page: String(pageNumber),
+    category: filters.category,
+    year: filters.year,
+    rating: filters.rating,
+  });
+  const response = await fetch(`${serverHost}/movies/all?${searchParams}`);
   const responseJson = await response.json();
   const { data: parsedAllMovies, error } = z.array(MovieSchema).safeParse(responseJson);
   if (error) throw error;
   return parsedAllMovies;
-}
-
-export async function getCategories(): Promise<string[]> {
-  const response = await fetch(`${serverHost}/movies/categories`);
-  const responseJson = await response.json();
-  const { data: parsedCategories, error } = z.array(z.string()).safeParse(responseJson);
-  if (error) throw error;
-  return parsedCategories;
 }

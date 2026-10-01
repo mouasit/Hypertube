@@ -1,4 +1,4 @@
-import { getAllMovies, getCategories } from '@/Api';
+import { getAllMovies } from '@/Api';
 import {
   Carousel,
   CarouselContent,
@@ -8,7 +8,7 @@ import {
 } from '@/components/ui/carousel';
 import { useContext, useEffect, useRef, useState } from 'react';
 import { twMerge } from 'tailwind-merge';
-import { Filter } from '../../../common/types/Filter.types';
+import { AllMoviesFilters, Filter, FilterId } from '../../../common/types/Filter.types';
 import { Movie } from '../../../common/types/Movie.types';
 import { ChevDownIcon, ClockIcon, PlayIcon, StarIcon } from '../components/Icons';
 import { ButtonWithIconPrimary } from '../components/layouts/Buttons';
@@ -18,6 +18,34 @@ import { controlBorderRadius, glassShape } from '../ui.constants';
 const MOVIES_PER_PAGE = 10;
 const OLDEST_MOVIE_YEAR = 1900;
 const MAX_RATING = 9;
+const CATEGORIES: string[] = [
+  'Action',
+  'Adventure',
+  'Animation',
+  'Biography',
+  'Comedy',
+  'Crime',
+  'Documentary',
+  'Drama',
+  'Family',
+  'Fantasy',
+  'Film-Noir',
+  'Game-Show',
+  'History',
+  'Horror',
+  'Music',
+  'Musical',
+  'Mystery',
+  'News',
+  'Reality-TV',
+  'Romance',
+  'Sci-Fi',
+  'Sport',
+  'Talk-Show',
+  'Thriller',
+  'War',
+  'Western',
+];
 
 export function Home() {
   const { newReleasesMovies } = useContext(MoviesContext);
@@ -101,55 +129,44 @@ function AllMovies() {
   const loadMoreRef = useRef<HTMLDivElement | null>(null);
   const [allMovies, setAllMovies] = useState<Movie[] | null>(null);
   const [isLoadingMovies, setIsLoadingMovies] = useState<boolean>(false);
+  const currentYear: number = new Date().getFullYear();
   const defaultFilters: Filter[] = [
     {
       id: 'genre',
-      options: [{ name: 'all', selected: true }],
+      options: [
+        { name: 'all', selected: true },
+        ...CATEGORIES.map((category) => ({ name: category, selected: false })),
+      ],
     },
     {
       id: 'year',
-      options: [{ name: 'all', selected: true }],
+      options: [
+        { name: 'all', selected: true },
+        ...Array.from({ length: currentYear - OLDEST_MOVIE_YEAR + 1 }, (_, index) => ({
+          name: currentYear - index,
+          selected: false,
+        })),
+      ],
     },
     {
       id: 'rating',
-      options: [{ name: 'all', selected: true }],
+      options: [
+        { name: 'all', selected: true },
+        ...Array.from({ length: MAX_RATING }, (_, index) => ({
+          name: MAX_RATING - index,
+          selected: false,
+        })),
+      ],
     },
   ];
   const [filters, setFilters] = useState<Filter[]>(defaultFilters);
   const [hasMoreMovies, setHasMoreMovies] = useState(true);
   const [pageNumber, setPageNumber] = useState<number>(1);
-
-  useEffect(() => {
-    getCategories()
-      .then((categories) => {
-        const currentYear: number = new Date().getFullYear();
-        const years: number[] = Array.from(
-          { length: currentYear - OLDEST_MOVIE_YEAR + 1 },
-          (_, index) => currentYear - index,
-        );
-        const ratings: number[] = Array.from(
-          { length: MAX_RATING },
-          (_, index) => MAX_RATING - index,
-        );
-        const optionsByFilterId: Record<Filter['id'], (string | number)[]> = {
-          genre: categories,
-          year: years,
-          rating: ratings,
-        };
-        setFilters((currentFilters) =>
-          currentFilters.map((filter) => ({
-            id: filter.id,
-            options: [
-              ...filter.options.filter((option) => option.name === 'all'),
-              ...optionsByFilterId[filter.id].map((name) => ({ name, selected: false })),
-            ],
-          })),
-        );
-      })
-      .catch((error) => {
-        console.error(error);
-      });
-  }, []);
+  const selectedFilters: AllMoviesFilters = {
+    category: getSelectedOptionName({ filters, filterId: 'genre' }),
+    year: getSelectedOptionName({ filters, filterId: 'year' }),
+    rating: getSelectedOptionName({ filters, filterId: 'rating' }),
+  };
 
   const moviesNotInNewReleasesMovies: Movie[] = allMovies
     ? newReleasesMovies
@@ -164,7 +181,7 @@ function AllMovies() {
 
   useEffect(() => {
     setIsLoadingMovies(true);
-    getAllMovies({ pageNumber })
+    getAllMovies({ pageNumber, filters: selectedFilters })
       .then((movies) => {
         if (movies.length < MOVIES_PER_PAGE) setHasMoreMovies(false);
         const currentAllMovies: Movie[] = allMovies || [];
@@ -411,4 +428,17 @@ function formatMovieTime(minutes: number): string {
   if (hours === 0) return `${remainingMinutes}m`;
   if (remainingMinutes === 0) return `${hours}h`;
   return `${hours}h ${remainingMinutes}m`;
+}
+
+function getSelectedOptionName({
+  filters,
+  filterId,
+}: {
+  filters: Filter[];
+  filterId: FilterId;
+}): string {
+  return String(
+    filters.find((filter) => filter.id === filterId)?.options.find((option) => option.selected)
+      ?.name ?? 'all',
+  );
 }

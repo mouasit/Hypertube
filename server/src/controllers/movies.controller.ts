@@ -1,12 +1,13 @@
 import { Request, Response } from 'express';
 import z from 'zod';
-import { TmdbGenresSchema } from '../../../common/schema/Filter.schema';
+import { AllMoviesFiltersFormDbSchema } from '../../../common/schema/Filter.schema';
 import {
   TmdbMovieCreditsSchema,
   TmdbMovieWithoutCreditsSchema,
   YtsMovieSchema,
 } from '../../../common/schema/Movie.schema';
 import { Cast, Movie, TmdbMovie, YtsMovie } from '../../../common/types/Movie.types';
+import type { AllMoviesFilters } from '../../../common/types/Filter.types';
 
 const YTS_API_URL = 'https://movies-api.accel.li/api/v2/list_movies.json';
 const TMDB_API_URL = 'https://api.themoviedb.org/3';
@@ -67,10 +68,22 @@ async function getNewReleasesMoviesFromYts(limit: number): Promise<YtsMovie[]> {
   return moviesReleasedInCurrentYear;
 }
 
-async function getAllMoviesFromYts(limit: number, page: number): Promise<YtsMovie[]> {
-  const response = await fetch(
-    `${YTS_API_URL}?sort_by=year&order_by=desc&limit=${limit}&page=${page}`,
-  );
+async function getAllMoviesFromYts(
+  limit: number,
+  page: number,
+  filters: AllMoviesFilters,
+): Promise<YtsMovie[]> {
+  const searchParams = new URLSearchParams({
+    sort_by: 'year',
+    order_by: 'desc',
+    limit: String(limit),
+    page: String(page),
+  });
+  if (filters.category !== 'all') searchParams.set('genre', filters.category);
+  if (filters.year !== 'all') searchParams.set('query_term', filters.year);
+  if (filters.rating !== 'all') searchParams.set('minimum_rating', filters.rating);
+
+  const response = await fetch(`${YTS_API_URL}?${searchParams}`);
   const responseJson = await response.json();
   const unparsedMovies = responseJson.data.movies;
   const { data: parsedMovies, error } = z.array(YtsMovieSchema).safeParse(unparsedMovies);
@@ -104,10 +117,15 @@ export async function getNewReleasesMovies(_: Request, res: Response) {
 
 export async function getAllMovies(req: Request, res: Response) {
   const page = Math.max(1, Math.floor(Number(req.query.page)) || 1);
-  const ytsMoviesInfo: YtsMovie[] | null = await getAllMoviesFromYts(10, page).catch((error) => {
-    console.error(error);
-    return null;
-  });
+  const { data: filters, error } = AllMoviesFiltersFormDbSchema.safeParse(req.query);
+  if (error) return res.status(400).json({ message: 'Invalid filters' });
+
+  const ytsMoviesInfo: YtsMovie[] | null = await getAllMoviesFromYts(10, page, filters).catch(
+    (error) => {
+      console.error(error);
+      return null;
+    },
+  );
 
   if (ytsMoviesInfo) return res.send(await getMoviesWithTmdbInfo(ytsMoviesInfo));
   return res.status(502).json({ message: 'Failed to reach all movies API' });
@@ -131,25 +149,6 @@ export async function getPopularMovie(_: Request, res: Response) {
     return res.send(popularMovie);
   }
   return res.status(502).json({ message: 'Failed to reach popular movie API' });
-}
-
-async function getCategoriesFromTmdb(): Promise<string[]> {
-  const response = await fetch(
-    `${TMDB_API_URL}/genre/movie/list?language=en&api_key=${process.env.TMDB_API_KEY}`,
-  );
-  const responseJson = await response.json();
-  const { data: parsedGenres, error } = TmdbGenresSchema.safeParse(responseJson);
-  if (error) throw error;
-  return parsedGenres.genres.map((genre) => genre.name);
-}
-
-export async function getCategories(_: Request, res: Response) {
-  const categories: string[] | null = await getCategoriesFromTmdb().catch((error) => {
-    console.error(error);
-    return null;
-  });
-  if (categories) return res.send(categories);
-  return res.status(502).json({ message: 'Failed to reach categories API' });
 }
 
 function getMappedPopularMovie({

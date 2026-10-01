@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import z from 'zod';
+import { TmdbGenresSchema } from '../../../common/schema/Filter.schema';
 import {
   TmdbMovieCreditsSchema,
   TmdbMovieWithoutCreditsSchema,
@@ -132,6 +133,25 @@ export async function getPopularMovie(_: Request, res: Response) {
   return res.status(502).json({ message: 'Failed to reach popular movie API' });
 }
 
+async function getCategoriesFromTmdb(): Promise<string[]> {
+  const response = await fetch(
+    `${TMDB_API_URL}/genre/movie/list?language=en&api_key=${process.env.TMDB_API_KEY}`,
+  );
+  const responseJson = await response.json();
+  const { data: parsedGenres, error } = TmdbGenresSchema.safeParse(responseJson);
+  if (error) throw error;
+  return parsedGenres.genres.map((genre) => genre.name);
+}
+
+export async function getCategories(_: Request, res: Response) {
+  const categories: string[] | null = await getCategoriesFromTmdb().catch((error) => {
+    console.error(error);
+    return null;
+  });
+  if (categories) return res.send(categories);
+  return res.status(502).json({ message: 'Failed to reach categories API' });
+}
+
 function getMappedPopularMovie({
   ytsMovieInfo,
   tmdbMovieInfo,
@@ -151,19 +171,6 @@ function getMappedPopularMovie({
     : ytsMovieInfo.large_cover_image
       ? `${TMDB_BACKDROP_URL}${ytsMovieInfo.large_cover_image}`
       : undefined;
-  const rating: number | undefined | null = tmdbMovieInfo?.vote_average || ytsMovieInfo.rating;
-  const productionYear: number | undefined | null = tmdbMovieInfo?.release_date
-    ? Number(tmdbMovieInfo.release_date.slice(0, 4))
-    : ytsMovieInfo.year;
-  const time: number | undefined | null = tmdbMovieInfo?.credits?.runtime || ytsMovieInfo.runtime;
-  const categories: string[] | undefined | null = tmdbMovieInfo?.credits?.genres
-    ? tmdbMovieInfo?.credits?.genres
-        .map((genre) => {
-          if (genre.name) return genre.name;
-        })
-        .filter((genre) => genre !== undefined)
-    : ytsMovieInfo.genres;
-
   const cast: Cast | undefined = tmdbMovieInfo?.credits?.credits
     ? {
         actors: tmdbMovieInfo.credits.credits.cast?.slice(0, 5).map((person) => ({
@@ -189,10 +196,11 @@ function getMappedPopularMovie({
     ...(description && { description }),
     ...(thumbUrl && { thumbUrl }),
     ...(backdropImageUrl && { backdropImageUrl }),
-    ...(rating !== undefined && rating !== null && { rating }),
-    ...(productionYear && { productionYear }),
-    ...(time && { time }),
-    ...(categories?.length && { categories }),
+    ...(ytsMovieInfo.rating !== undefined &&
+      ytsMovieInfo.rating !== null && { rating: ytsMovieInfo.rating }),
+    ...(ytsMovieInfo.year && { productionYear: ytsMovieInfo.year }),
+    ...(ytsMovieInfo.runtime && { time: ytsMovieInfo.runtime }),
+    ...(ytsMovieInfo.genres?.length && { categories: ytsMovieInfo.genres }),
     ...(cast && { cast }),
   };
   return popularMovie;

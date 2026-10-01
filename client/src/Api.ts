@@ -27,3 +27,11 @@ export async function getAllMovies({ pageNumber }: { pageNumber: number }): Prom
   if (error) throw error;
   return parsedAllMovies;
 }
+
+export async function getCategories(): Promise<string[]> {
+  const response = await fetch(`${serverHost}/movies/categories`);
+  const responseJson = await response.json();
+  const { data: parsedCategories, error } = z.array(z.string()).safeParse(responseJson);
+  if (error) throw error;
+  return parsedCategories;
+}

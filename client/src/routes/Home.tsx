@@ -168,7 +168,7 @@ function AllMovies() {
     rating: getSelectedOptionName({ filters, filterId: 'rating' }),
   };
 
-  const moviesNotInNewReleasesMovies: Movie[] = allMovies
+  const moviesNotInNewReleasesMovies: Movie[] | null = allMovies
     ? newReleasesMovies
       ? allMovies.filter(
           (movie) =>
@@ -180,8 +180,9 @@ function AllMovies() {
     : [];
 
   useEffect(() => {
+    const controller = new AbortController();
     setIsLoadingMovies(true);
-    getAllMovies({ pageNumber, filters: selectedFilters })
+    getAllMovies({ pageNumber, filters: selectedFilters, signal: controller.signal })
       .then((movies) => {
         if (movies.length < MOVIES_PER_PAGE) setHasMoreMovies(false);
         const currentAllMovies: Movie[] = allMovies || [];
@@ -193,11 +194,16 @@ function AllMovies() {
         setAllMovies(updatedAllMovies);
       })
       .catch((error) => {
+        if (error.name === 'AbortError') return;
         console.error(error);
-        return null;
       })
-      .finally(() => setIsLoadingMovies(false));
-  }, [pageNumber]);
+      .finally(() => {
+        if (!controller.signal.aborted) setIsLoadingMovies(false);
+      });
+    return () => {
+      controller.abort();
+    };
+  }, [pageNumber, filters]);
   useEffect(() => {
     if (!allMovies || !hasMoreMovies) return;
     const observer = new IntersectionObserver((entries) => {
@@ -228,6 +234,9 @@ function AllMovies() {
                 filter={filter}
                 filters={filters}
                 setFilters={setFilters}
+                setAllMovies={setAllMovies}
+                setPageNumber={setPageNumber}
+                setHasMoreMovies={setHasMoreMovies}
               />
             ))}
           </div>
@@ -326,10 +335,16 @@ function FilterItem({
   filter,
   filters,
   setFilters,
+  setAllMovies,
+  setPageNumber,
+  setHasMoreMovies,
 }: {
   filter: Filter;
   filters: Filter[];
   setFilters: React.Dispatch<React.SetStateAction<Filter[]>>;
+  setAllMovies: React.Dispatch<React.SetStateAction<Movie[] | null>>;
+  setPageNumber: React.Dispatch<React.SetStateAction<number>>;
+  setHasMoreMovies: React.Dispatch<React.SetStateAction<boolean>>;
 }) {
   const [showOptions, setShowOptions] = useState<boolean>(false);
   const dropdownRef = useRef<HTMLDivElement | null>(null);
@@ -352,6 +367,9 @@ function FilterItem({
         };
       return currentFilter;
     });
+    setAllMovies(null);
+    setPageNumber(1);
+    setHasMoreMovies(true);
     setFilters(updatedFilterWithSelectedCurrentOption);
     setShowOptions(false);
   }

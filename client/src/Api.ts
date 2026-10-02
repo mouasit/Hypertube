@@ -24,9 +24,11 @@ export async function getNewReleasesMovies(): Promise<Movie[]> {
 export async function getAllMovies({
   pageNumber,
   filters,
+  signal,
 }: {
   pageNumber: number;
   filters: AllMoviesFilters;
+  signal: AbortSignal;
 }): Promise<Movie[]> {
   const searchParams = new URLSearchParams({
     page: String(pageNumber),
@@ -34,7 +36,9 @@ export async function getAllMovies({
     year: filters.year,
     rating: filters.rating,
   });
-  const response = await fetch(`${serverHost}/movies/all?${searchParams}`);
+  const response = await fetch(`${serverHost}/movies/all?${searchParams}`, {
+    signal,
+  });
   const responseJson = await response.json();
   const { data: parsedAllMovies, error } = z.array(MovieSchema).safeParse(responseJson);
   if (error) throw error;

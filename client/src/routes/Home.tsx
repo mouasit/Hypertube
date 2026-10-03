@@ -284,9 +284,9 @@ function MovieCard({ movie, className }: { movie: Movie; className?: string }) {
       </div>
       <div className="hidden flex-col gap-4 px-4 pt-4 text-xs group-hover:flex">
         <div className="flex items-center gap-2">
-          <span className="text-sm capitalize">{movie.name}</span>
+          <span className="truncate text-sm capitalize">{movie.name}</span>
           {movie.rating !== undefined ? (
-            <div className="flex items-center gap-1">
+            <div className="flex shrink-0 items-center gap-1">
               <StarIcon className="text-yellowRating size-3" />
               <span className="text-yellowRating">{movie.rating.toFixed(1)}</span>
             </div>
@@ -317,7 +317,7 @@ function MovieCard({ movie, className }: { movie: Movie; className?: string }) {
         ) : null}
       </div>
       <div className="mt-4 flex flex-col gap-4 text-xs group-hover:hidden">
-        <span className="text-left text-sm capitalize">{movie.name}</span>
+        <span className="truncate text-left text-sm capitalize">{movie.name}</span>
         <div className="flex items-center gap-2">
           {movie.productionYear ? (
             <span className="font-geistMono text-grayText">{movie.productionYear}</span>

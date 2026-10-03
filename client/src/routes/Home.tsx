@@ -313,7 +313,7 @@ function MovieCard({ movie, className }: { movie: Movie; className?: string }) {
           ) : null}
         </div>
         {movie.description ? (
-          <p className="text-grayText h-16 overflow-hidden text-left">{movie.description}</p>
+          <p className="text-grayText line-clamp-4 h-16 text-left">{movie.description}</p>
         ) : null}
       </div>
       <div className="mt-4 flex flex-col gap-4 text-xs group-hover:hidden">

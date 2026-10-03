@@ -115,7 +115,10 @@ function NewReleasesMoviesSection() {
         </div>
         <CarouselContent className="mt-6 items-start">
           {newReleasesMovies.map((movie) => (
-            <CarouselItem key={movie.imdbCode} className="basis-1/2 sm:basis-1/3 lg:basis-1/4">
+            <CarouselItem
+              key={movie.imdbCode}
+              className="basis-1/2 sm:basis-1/3 lg:basis-1/4 xl:basis-1/5 2xl:basis-1/6"
+            >
               <MovieCard movie={movie} className="h-87 hover:scale-105" />
             </CarouselItem>
           ))}
@@ -223,10 +226,10 @@ function AllMovies() {
   if (moviesNotInNewReleasesMovies)
     return (
       <div className="mt-13">
-        <div className="flex items-center justify-between">
+        <div className="sm:felx-row flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
           <h2 className="font-bricolageGrotesque text-2xl">All movies</h2>
           <div
-            className={`bg-blackLight ${controlBorderRadius} border-grayBorder flex gap-2 border p-1 text-xs`}
+            className={`bg-blackLight ${controlBorderRadius} border-grayBorder flex w-full justify-between gap-2 border p-1 text-xs sm:w-auto`}
           >
             {filters.map((filter) => (
               <FilterItem
@@ -241,9 +244,12 @@ function AllMovies() {
             ))}
           </div>
         </div>
-        <div className="mt-6 flex flex-wrap gap-4">
+        <div className="mt-6 flex flex-wrap gap-x-[4%] gap-y-4 sm:gap-x-[2.7%] lg:gap-x-[1.7%] xl:gap-x-[1.3%] 2xl:gap-x-[0.9%]">
           {moviesNotInNewReleasesMovies.map((movie) => (
-            <div key={movie.imdbCode} className="relative h-64 w-[24.1%]">
+            <div
+              key={movie.imdbCode}
+              className="relative h-64 w-[48%] sm:w-[31.5%] lg:w-[23.7%] xl:w-[18.9%] 2xl:w-[15.9%]"
+            >
               <MovieCard
                 movie={movie}
                 className="absolute inset-0 hover:z-10 hover:h-87 hover:scale-105"
@@ -423,13 +429,13 @@ function FilterItem({
 }
 
 function SkeletonLoading() {
-  const cards = Array.from({ length: 4 });
+  const cards = Array.from({ length: 6 });
   return (
-    <div className="mt-4 flex items-center gap-4">
+    <div className="mt-4 flex items-center justify-between gap-x-[4%] gap-y-4 overflow-hidden sm:gap-x-[2.7%] lg:gap-x-[1.7%] xl:gap-x-[1.3%] 2xl:gap-x-[0.9%]">
       {cards.map((_, index) => (
         <div
           key={index}
-          className={`h-45 w-[24.1%] animate-pulse bg-gray-600 ${controlBorderRadius}`}
+          className={`h-45 w-[48%] shrink-0 animate-pulse bg-gray-600 sm:w-[31.5%] lg:w-[23.7%] xl:w-[18.9%] 2xl:w-[15.9%] ${controlBorderRadius}`}
         />
       ))}
     </div>

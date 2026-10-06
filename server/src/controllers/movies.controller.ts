@@ -1,13 +1,13 @@
 import { Request, Response } from 'express';
 import z from 'zod';
-import { AllMoviesFiltersFormDbSchema } from '../../../common/schema/Filter.schema';
+import { AllMoviesCriteriaFormDbSchema } from '../../../common/schema/Criteria.schema';
 import {
   TmdbMovieCreditsSchema,
   TmdbMovieWithoutCreditsSchema,
   YtsMovieSchema,
 } from '../../../common/schema/Movie.schema';
 import { Cast, Movie, TmdbMovie, YtsMovie } from '../../../common/types/Movie.types';
-import type { AllMoviesFilters } from '../../../common/types/Filter.types';
+import type { AllMoviesCriteria } from '../../../common/types/Criteria.types';
 
 const YTS_API_URL = 'https://movies-api.accel.li/api/v2/list_movies.json';
 const TMDB_API_URL = 'https://api.themoviedb.org/3';
@@ -68,20 +68,24 @@ async function getNewReleasesMoviesFromYts(limit: number): Promise<YtsMovie[]> {
   return moviesReleasedInCurrentYear;
 }
 
-async function getAllMoviesFromYts(
-  limit: number,
-  page: number,
-  filters: AllMoviesFilters,
-): Promise<YtsMovie[]> {
+async function getAllMoviesFromYts({
+  limit,
+  page,
+  criteria,
+}: {
+  limit: number;
+  page: number;
+  criteria: AllMoviesCriteria;
+}): Promise<YtsMovie[]> {
   const searchParams = new URLSearchParams({
-    sort_by: 'year',
+    sort_by: 'date_added',
     order_by: 'desc',
     limit: String(limit),
     page: String(page),
   });
-  if (filters.category !== 'all') searchParams.set('genre', filters.category);
-  if (filters.year !== 'all') searchParams.set('query_term', filters.year);
-  if (filters.rating !== 'all') searchParams.set('minimum_rating', filters.rating);
+  if (criteria.category !== 'all') searchParams.set('genre', criteria.category);
+  if (criteria.year !== 'all') searchParams.set('query_term', criteria.year);
+  if (criteria.rating !== 'all') searchParams.set('minimum_rating', criteria.rating);
 
   const response = await fetch(`${YTS_API_URL}?${searchParams}`);
   const responseJson = await response.json();
@@ -117,15 +121,17 @@ export async function getNewReleasesMovies(_: Request, res: Response) {
 
 export async function getAllMovies(req: Request, res: Response) {
   const page = Math.max(1, Math.floor(Number(req.query.page)) || 1);
-  const { data: filters, error } = AllMoviesFiltersFormDbSchema.safeParse(req.query);
-  if (error) return res.status(400).json({ message: 'Invalid filters' });
+  const { data: criteria, error } = AllMoviesCriteriaFormDbSchema.safeParse(req.query);
+  if (error) return res.status(400).json({ message: 'Invalid criteria' });
 
-  const ytsMoviesInfo: YtsMovie[] | null = await getAllMoviesFromYts(10, page, filters).catch(
-    (error) => {
-      console.error(error);
-      return null;
-    },
-  );
+  const ytsMoviesInfo: YtsMovie[] | null = await getAllMoviesFromYts({
+    limit: 30,
+    page,
+    criteria,
+  }).catch((error) => {
+    console.error(error);
+    return null;
+  });
 
   if (ytsMoviesInfo) return res.send(await getMoviesWithTmdbInfo(ytsMoviesInfo));
   return res.status(502).json({ message: 'Failed to reach all movies API' });

@@ -8,16 +8,17 @@ import {
 } from '@/components/ui/carousel';
 import { useContext, useEffect, useRef, useState } from 'react';
 import { twMerge } from 'tailwind-merge';
-import { AllMoviesFilters, Filter, FilterId } from '../../../common/types/Filter.types';
+import { AllMoviesCriteria, Criterion, CriterionId } from '../../../common/types/Criteria.types';
 import { Movie } from '../../../common/types/Movie.types';
 import { ChevDownIcon, ClockIcon, PlayIcon, StarIcon } from '../components/Icons';
 import { ButtonWithIconPrimary } from '../components/layouts/Buttons';
 import { MoviesContext } from '../context/MoviesContextProvider';
 import { controlBorderRadius, glassShape } from '../ui.constants';
 
-const MOVIES_PER_PAGE = 10;
+const MOVIES_PER_PAGE = 30;
 const OLDEST_MOVIE_YEAR = 1900;
 const MAX_RATING = 9;
+const SORT_OPTIONS: string[] = ['Recently added', 'Year', 'Title (A-Z)', 'Rating'];
 const CATEGORIES: string[] = [
   'Action',
   'Adventure',
@@ -133,7 +134,14 @@ function AllMovies() {
   const [allMovies, setAllMovies] = useState<Movie[] | null>(null);
   const [isLoadingMovies, setIsLoadingMovies] = useState<boolean>(false);
   const currentYear: number = new Date().getFullYear();
-  const defaultFilters: Filter[] = [
+  const defaultCriteria: Criterion[] = [
+    {
+      id: 'sort',
+      options: SORT_OPTIONS.map((sortOption, index) => ({
+        name: sortOption,
+        selected: index === 0,
+      })),
+    },
     {
       id: 'genre',
       options: [
@@ -162,13 +170,13 @@ function AllMovies() {
       ],
     },
   ];
-  const [filters, setFilters] = useState<Filter[]>(defaultFilters);
+  const [criteria, setCriteria] = useState<Criterion[]>(defaultCriteria);
   const [hasMoreMovies, setHasMoreMovies] = useState(true);
   const [pageNumber, setPageNumber] = useState<number>(1);
-  const selectedFilters: AllMoviesFilters = {
-    category: getSelectedOptionName({ filters, filterId: 'genre' }),
-    year: getSelectedOptionName({ filters, filterId: 'year' }),
-    rating: getSelectedOptionName({ filters, filterId: 'rating' }),
+  const selectedCriteria: AllMoviesCriteria = {
+    category: getSelectedOptionName({ criteria, criterionId: 'genre' }),
+    year: getSelectedOptionName({ criteria, criterionId: 'year' }),
+    rating: getSelectedOptionName({ criteria, criterionId: 'rating' }),
   };
 
   const moviesNotInNewReleasesMovies: Movie[] | null = allMovies
@@ -185,13 +193,13 @@ function AllMovies() {
   useEffect(() => {
     const controller = new AbortController();
     setIsLoadingMovies(true);
-    getAllMovies({ pageNumber, filters: selectedFilters, signal: controller.signal })
+    getAllMovies({ pageNumber, criteria: selectedCriteria, signal: controller.signal })
       .then((movies) => {
         if (movies.length < MOVIES_PER_PAGE) setHasMoreMovies(false);
         const moviesOfSelectedYear: Movie[] =
-          selectedFilters.year === 'all'
+          selectedCriteria.year === 'all'
             ? movies
-            : movies.filter((movie) => movie.productionYear === Number(selectedFilters.year));
+            : movies.filter((movie) => movie.productionYear === Number(selectedCriteria.year));
         const currentAllMovies: Movie[] = allMovies || [];
         const currentAllMoviesImdbCodes: string[] = currentAllMovies.map((movie) => movie.imdbCode);
         const updatedAllMovies: Movie[] = [
@@ -212,7 +220,7 @@ function AllMovies() {
     return () => {
       controller.abort();
     };
-  }, [pageNumber, filters]);
+  }, [pageNumber, criteria]);
   useEffect(() => {
     if (!allMovies || !hasMoreMovies) return;
     const observer = new IntersectionObserver((entries) => {
@@ -237,12 +245,12 @@ function AllMovies() {
           <div
             className={`bg-blackLight ${controlBorderRadius} border-grayBorder flex w-full justify-between gap-2 border p-1 text-xs sm:w-auto`}
           >
-            {filters.map((filter) => (
-              <FilterItem
-                key={filter.id}
-                filter={filter}
-                filters={filters}
-                setFilters={setFilters}
+            {criteria.map((criterion) => (
+              <CriterionItem
+                key={criterion.id}
+                criterion={criterion}
+                criteria={criteria}
+                setCriteria={setCriteria}
                 setAllMovies={setAllMovies}
                 setPageNumber={setPageNumber}
                 setHasMoreMovies={setHasMoreMovies}
@@ -343,46 +351,48 @@ function MovieCard({ movie, className }: { movie: Movie; className?: string }) {
   );
 }
 
-function FilterItem({
-  filter,
-  filters,
-  setFilters,
+function CriterionItem({
+  criterion,
+  criteria,
+  setCriteria,
   setAllMovies,
   setPageNumber,
   setHasMoreMovies,
 }: {
-  filter: Filter;
-  filters: Filter[];
-  setFilters: React.Dispatch<React.SetStateAction<Filter[]>>;
+  criterion: Criterion;
+  criteria: Criterion[];
+  setCriteria: React.Dispatch<React.SetStateAction<Criterion[]>>;
   setAllMovies: React.Dispatch<React.SetStateAction<Movie[] | null>>;
   setPageNumber: React.Dispatch<React.SetStateAction<number>>;
   setHasMoreMovies: React.Dispatch<React.SetStateAction<boolean>>;
 }) {
   const [showOptions, setShowOptions] = useState<boolean>(false);
   const dropdownRef = useRef<HTMLDivElement | null>(null);
-  function handleClickFilterItem() {
+  function handleClickCriterionItem() {
     setShowOptions(!showOptions);
   }
 
-  function handleClickFilterOption(event: React.MouseEvent<HTMLButtonElement>) {
+  function handleClickCriterionOption(event: React.MouseEvent<HTMLButtonElement>) {
     const selectedOption: string = event.currentTarget.value;
-    const updatedFilterWithSelectedCurrentOption: Filter[] = filters.map((currentFilter) => {
-      if (currentFilter.id === filter.id)
-        return {
-          id: currentFilter.id,
-          options: currentFilter.options.map((option) => {
-            return {
-              name: option.name,
-              selected: String(option.name) === selectedOption,
-            };
-          }),
-        };
-      return currentFilter;
-    });
+    const updatedCriteriaWithSelectedCurrentOption: Criterion[] = criteria.map(
+      (currentCriterion) => {
+        if (currentCriterion.id === criterion.id)
+          return {
+            id: currentCriterion.id,
+            options: currentCriterion.options.map((option) => {
+              return {
+                name: option.name,
+                selected: String(option.name) === selectedOption,
+              };
+            }),
+          };
+        return currentCriterion;
+      },
+    );
     setAllMovies(null);
     setPageNumber(1);
     setHasMoreMovies(true);
-    setFilters(updatedFilterWithSelectedCurrentOption);
+    setCriteria(updatedCriteriaWithSelectedCurrentOption);
     setShowOptions(false);
   }
   useEffect(() => {
@@ -400,27 +410,27 @@ function FilterItem({
       <button
         type="button"
         className={`flex items-center p-3 ${controlBorderRadius} hover:bg-[#FFFFFF12] ${showOptions ? 'bg-[#FFFFFF12]' : ''}`}
-        onClick={handleClickFilterItem}
+        onClick={handleClickCriterionItem}
       >
         <div className="flex items-center gap-2">
-          <span className="text-grayText first-letter:uppercase">{filter.id}</span>
+          <span className="text-grayText first-letter:uppercase">{criterion.id}</span>
           <span className="first-letter:uppercase">
-            {filter.options.find((option) => option.selected)?.name}
+            {criterion.options.find((option) => option.selected)?.name}
           </span>
         </div>
         <ChevDownIcon className={`ml-2 size-4 ${showOptions ? 'rotate-180' : ''}`} />
       </button>
       {showOptions ? (
         <div
-          className={`absolute ${filter.id === 'rating' ? 'right-0' : 'left-0'} z-50 mt-2.5 w-36 ${controlBorderRadius} ${glassShape} flex max-h-85 flex-col overflow-auto p-1`}
+          className={`absolute ${criterion.id === 'rating' ? 'right-0' : 'left-0'} z-50 mt-2.5 w-36 ${controlBorderRadius} ${glassShape} flex max-h-85 flex-col overflow-auto p-1`}
         >
-          {filter.options.map((option) => (
+          {criterion.options.map((option) => (
             <button
               key={option.name}
               type="button"
               className={`flex items-center gap-2 p-3 text-left hover:bg-[#FFFFFF14] ${controlBorderRadius}`}
               value={option.name}
-              onClick={handleClickFilterOption}
+              onClick={handleClickCriterionOption}
             >
               {option.selected ? (
                 <div className="bg-orangePrimary border-grayBorder size-1 rounded-full" />
@@ -461,14 +471,15 @@ function formatMovieTime(minutes: number): string {
 }
 
 function getSelectedOptionName({
-  filters,
-  filterId,
+  criteria,
+  criterionId,
 }: {
-  filters: Filter[];
-  filterId: FilterId;
+  criteria: Criterion[];
+  criterionId: CriterionId;
 }): string {
   return String(
-    filters.find((filter) => filter.id === filterId)?.options.find((option) => option.selected)
-      ?.name ?? 'all',
+    criteria
+      .find((criterion) => criterion.id === criterionId)
+      ?.options.find((option) => option.selected)?.name ?? 'all',
   );
 }

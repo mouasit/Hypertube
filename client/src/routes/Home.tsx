@@ -188,11 +188,17 @@ function AllMovies() {
     getAllMovies({ pageNumber, filters: selectedFilters, signal: controller.signal })
       .then((movies) => {
         if (movies.length < MOVIES_PER_PAGE) setHasMoreMovies(false);
+        const moviesOfSelectedYear: Movie[] =
+          selectedFilters.year === 'all'
+            ? movies
+            : movies.filter((movie) => movie.productionYear === Number(selectedFilters.year));
         const currentAllMovies: Movie[] = allMovies || [];
         const currentAllMoviesImdbCodes: string[] = currentAllMovies.map((movie) => movie.imdbCode);
         const updatedAllMovies: Movie[] = [
           ...currentAllMovies,
-          ...movies.filter((movie) => !currentAllMoviesImdbCodes.includes(movie.imdbCode)),
+          ...moviesOfSelectedYear.filter(
+            (movie) => !currentAllMoviesImdbCodes.includes(movie.imdbCode),
+          ),
         ];
         setAllMovies(updatedAllMovies);
       })

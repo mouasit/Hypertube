@@ -374,6 +374,13 @@ function CriterionItem({
 
   function handleClickCriterionOption(event: React.MouseEvent<HTMLButtonElement>) {
     const selectedOption: string = event.currentTarget.value;
+    const currentSelectedOption: string | undefined = criterion.options
+      .find((option) => option.selected)
+      ?.name.toString();
+    if (selectedOption === currentSelectedOption) {
+      setShowOptions(false);
+      return;
+    }
     const updatedCriteriaWithSelectedCurrentOption: Criterion[] = criteria.map(
       (currentCriterion) => {
         if (currentCriterion.id === criterion.id)

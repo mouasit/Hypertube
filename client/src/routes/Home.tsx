@@ -138,23 +138,23 @@ function AllMovies() {
     {
       id: 'sort',
       options: SORT_OPTIONS.map((sortOption, index) => ({
-        name: sortOption,
+        value: sortOption,
         selected: index === 0,
       })),
     },
     {
       id: 'genre',
       options: [
-        { name: 'all', selected: true },
-        ...CATEGORIES.map((category) => ({ name: category, selected: false })),
+        { value: 'all', selected: true },
+        ...CATEGORIES.map((category) => ({ value: category, selected: false })),
       ],
     },
     {
       id: 'year',
       options: [
-        { name: 'all', selected: true },
+        { value: 'all', selected: true },
         ...Array.from({ length: currentYear - OLDEST_MOVIE_YEAR + 1 }, (_, index) => ({
-          name: currentYear - index,
+          value: currentYear - index,
           selected: false,
         })),
       ],
@@ -162,9 +162,9 @@ function AllMovies() {
     {
       id: 'rating',
       options: [
-        { name: 'all', selected: true },
+        { value: 'all', selected: true },
         ...Array.from({ length: MAX_RATING }, (_, index) => ({
-          name: MAX_RATING - index,
+          value: MAX_RATING - index,
           selected: false,
         })),
       ],
@@ -376,7 +376,7 @@ function CriterionItem({
     const selectedOption: string = event.currentTarget.value;
     const currentSelectedOption: string | undefined = criterion.options
       .find((option) => option.selected)
-      ?.name.toString();
+      ?.value.toString();
     if (selectedOption === currentSelectedOption) {
       setShowOptions(false);
       return;
@@ -388,8 +388,8 @@ function CriterionItem({
             id: currentCriterion.id,
             options: currentCriterion.options.map((option) => {
               return {
-                name: option.name,
-                selected: String(option.name) === selectedOption,
+                value: option.value,
+                selected: String(option.value) === selectedOption,
               };
             }),
           };
@@ -422,7 +422,7 @@ function CriterionItem({
         <div className="flex items-center gap-2">
           <span className="text-grayText first-letter:uppercase">{criterion.id}</span>
           <span className="first-letter:uppercase">
-            {criterion.options.find((option) => option.selected)?.name}
+            {criterion.options.find((option) => option.selected)?.value}
           </span>
         </div>
         <ChevDownIcon className={`ml-2 size-4 ${showOptions ? 'rotate-180' : ''}`} />
@@ -433,16 +433,16 @@ function CriterionItem({
         >
           {criterion.options.map((option) => (
             <button
-              key={option.name}
+              key={option.value}
               type="button"
               className={`flex items-center gap-2 p-3 text-left hover:bg-[#FFFFFF14] ${controlBorderRadius}`}
-              value={option.name}
+              value={option.value}
               onClick={handleClickCriterionOption}
             >
               {option.selected ? (
                 <div className="bg-orangePrimary border-grayBorder size-1 rounded-full" />
               ) : null}
-              <span className="first-letter:uppercase">{option.name}</span>
+              <span className="first-letter:uppercase">{option.value}</span>
             </button>
           ))}
         </div>
@@ -487,6 +487,6 @@ function getSelectedOptionName({
   return String(
     criteria
       .find((criterion) => criterion.id === criterionId)
-      ?.options.find((option) => option.selected)?.name ?? 'all',
+      ?.options.find((option) => option.selected)?.value ?? 'all',
   );
 }

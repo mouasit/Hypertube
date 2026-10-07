@@ -104,7 +104,7 @@ async function getMoviesWithTmdbInfo(ytsMoviesInfo: YtsMovie[]): Promise<Movie[]
           return null;
         },
       );
-      return getMappedPopularMovie({ ytsMovieInfo, tmdbMovieInfo });
+      return getMappedMovieInfo({ ytsMovieInfo, tmdbMovieInfo });
     }),
   );
 }
@@ -151,13 +151,13 @@ export async function getPopularMovie(_: Request, res: Response) {
     );
     if (!tmdbMovieInfo)
       console.error(`Movie imdb_code: ${ytsMovieInfo.imdb_code} not found on TMDB`);
-    const popularMovie: Movie = getMappedPopularMovie({ ytsMovieInfo, tmdbMovieInfo });
+    const popularMovie: Movie = getMappedMovieInfo({ ytsMovieInfo, tmdbMovieInfo });
     return res.send(popularMovie);
   }
   return res.status(502).json({ message: 'Failed to reach popular movie API' });
 }
 
-function getMappedPopularMovie({
+function getMappedMovieInfo({
   ytsMovieInfo,
   tmdbMovieInfo,
 }: {

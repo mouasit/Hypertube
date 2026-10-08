@@ -1,13 +1,13 @@
 import { Request, Response } from 'express';
 import z from 'zod';
-import { AllMoviesCriteriaFormDbSchema } from '../../../common/schema/Criteria.schema';
+import { CriteriaParamsToDbSchema } from '../../../common/schema/Criteria.schema';
 import {
   TmdbMovieCreditsSchema,
   TmdbMovieWithoutCreditsSchema,
   YtsMovieSchema,
 } from '../../../common/schema/Movie.schema';
 import { Cast, Movie, TmdbMovie, YtsMovie } from '../../../common/types/Movie.types';
-import type { AllMoviesCriteria } from '../../../common/types/Criteria.types';
+import type { CriteriaParamsToDb } from '../../../common/types/Criteria.types';
 
 const YTS_API_URL = 'https://movies-api.accel.li/api/v2/list_movies.json';
 const TMDB_API_URL = 'https://api.themoviedb.org/3';
@@ -75,11 +75,20 @@ async function getAllMoviesFromYts({
 }: {
   limit: number;
   page: number;
-  criteria: AllMoviesCriteria;
+  criteria: CriteriaParamsToDb;
 }): Promise<YtsMovie[]> {
+  const sortParam: string =
+    criteria.sort === 'recentlyAdded'
+      ? 'date_added'
+      : criteria.sort === 'titleAZ'
+        ? 'title'
+        : criteria.sort === 'rating'
+          ? 'rating'
+          : 'year';
+  const orderParam: string = criteria.sort === 'titleAZ' ? 'asc' : 'desc';
   const searchParams = new URLSearchParams({
-    sort_by: 'date_added',
-    order_by: 'desc',
+    sort_by: sortParam,
+    order_by: orderParam,
     limit: String(limit),
     page: String(page),
   });
@@ -121,7 +130,7 @@ export async function getNewReleasesMovies(_: Request, res: Response) {
 
 export async function getAllMovies(req: Request, res: Response) {
   const page = Math.max(1, Math.floor(Number(req.query.page)) || 1);
-  const { data: criteria, error } = AllMoviesCriteriaFormDbSchema.safeParse(req.query);
+  const { data: criteria, error } = CriteriaParamsToDbSchema.safeParse(req.query);
   if (error) return res.status(400).json({ message: 'Invalid criteria' });
 
   const ytsMoviesInfo: YtsMovie[] | null = await getAllMoviesFromYts({

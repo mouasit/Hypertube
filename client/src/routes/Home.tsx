@@ -9,7 +9,13 @@ import {
 import { useContext, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { twMerge } from 'tailwind-merge';
-import { AllMoviesCriteria, Criterion, CriterionId } from '../../../common/types/Criteria.types';
+import { CriterionSortSchema } from '../../../common/schema/Criteria.schema';
+import {
+  CriteriaParamsToDb,
+  Criterion,
+  CriterionId,
+  CriterionSort,
+} from '../../../common/types/Criteria.types';
 import { Movie } from '../../../common/types/Movie.types';
 import { ChevDownIcon, ClockIcon, PlayIcon, StarIcon } from '../components/Icons';
 import { ButtonWithIconPrimary } from '../components/layouts/Buttons';
@@ -19,7 +25,6 @@ import { controlBorderRadius, glassShape } from '../ui.constants';
 const MOVIES_PER_PAGE = 30;
 const OLDEST_MOVIE_YEAR = 1900;
 const MAX_RATING = 9;
-const SORT_OPTIONS: string[] = ['recentlyAdded', 'year', 'titleAZ', 'rating'];
 const CATEGORIES: string[] = [
   'Action',
   'Adventure',
@@ -144,10 +149,11 @@ function AllMovies() {
   const [allMovies, setAllMovies] = useState<Movie[] | null>(null);
   const [isLoadingMovies, setIsLoadingMovies] = useState<boolean>(false);
   const currentYear: number = new Date().getFullYear();
+  const sortOptions: CriterionSort[] = CriterionSortSchema.options;
   const defaultCriteria: Criterion[] = [
     {
       id: 'sort',
-      options: SORT_OPTIONS.map((sortOption, index) => ({
+      options: sortOptions.map((sortOption, index) => ({
         value: sortOption,
         selected: index === 0,
       })),
@@ -183,10 +189,11 @@ function AllMovies() {
   const [criteria, setCriteria] = useState<Criterion[]>(defaultCriteria);
   const [hasMoreMovies, setHasMoreMovies] = useState(true);
   const [pageNumber, setPageNumber] = useState<number>(1);
-  const selectedCriteria: AllMoviesCriteria = {
-    category: getSelectedOptionName({ criteria, criterionId: 'genre' }),
-    year: getSelectedOptionName({ criteria, criterionId: 'year' }),
-    rating: getSelectedOptionName({ criteria, criterionId: 'rating' }),
+  const selectedCriteria: CriteriaParamsToDb = {
+    sort: getSelectedSortOptionValue({ criteria }),
+    category: getSelectedFilterOptionValue({ criteria, criterionId: 'genre' }),
+    year: getSelectedFilterOptionValue({ criteria, criterionId: 'year' }),
+    rating: getSelectedFilterOptionValue({ criteria, criterionId: 'rating' }),
   };
 
   const moviesNotInNewReleasesMovies: Movie[] | null = allMovies
@@ -466,7 +473,10 @@ function CriterionItem({
               {option.selected ? (
                 <div className="bg-orangePrimary border-grayBorder size-1 rounded-full" />
               ) : null}
-              <span className="first-letter:uppercase">{getOptionLabel(option.value)}</span>
+              <span className="first-letter:uppercase">
+                {getOptionLabel(option.value)}
+                {criterion.id === 'rating' && option.value !== 'all' ? '+' : null}
+              </span>
             </button>
           ))}
         </div>
@@ -501,7 +511,7 @@ function formatMovieTime(minutes: number): string {
   return `${hours}h ${remainingMinutes}m`;
 }
 
-function getSelectedOptionName({
+function getSelectedFilterOptionValue({
   criteria,
   criterionId,
 }: {
@@ -513,4 +523,15 @@ function getSelectedOptionName({
       .find((criterion) => criterion.id === criterionId)
       ?.options.find((option) => option.selected)?.value ?? 'all',
   );
+}
+
+function getSelectedSortOptionValue({ criteria }: { criteria: Criterion[] }): CriterionSort {
+  const unparsedSelectedSortOptionValue = criteria
+    .find((criterion) => criterion.id === 'sort')
+    ?.options.find((option) => option.selected)?.value;
+
+  const { data: parsedSelectedSortOptionValue } = CriterionSortSchema.safeParse(
+    unparsedSelectedSortOptionValue,
+  );
+  return parsedSelectedSortOptionValue || 'recentlyAdded';
 }

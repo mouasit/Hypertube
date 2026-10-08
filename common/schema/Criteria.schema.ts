@@ -1,7 +1,10 @@
 import z from 'zod';
 
-export const AllMoviesCriteriaFormDbSchema = z.object({
-  category: z.union([z.literal('all'), z.string().min(1)]).default('all'),
-  year: z.union([z.literal('all'), z.string().regex(/^\d{4}$/)]).default('all'),
-  rating: z.union([z.literal('all'), z.string().regex(/^\d$/)]).default('all'),
+export const CriterionSortSchema = z.enum(['recentlyAdded', 'year', 'titleAZ', 'rating']);
+
+export const CriteriaParamsToDbSchema = z.object({
+  sort: CriterionSortSchema,
+  category: z.union([z.literal('all'), z.string()]),
+  year: z.union([z.literal('all'), z.string()]),
+  rating: z.union([z.literal('all'), z.string()]),
 });

@@ -1,6 +1,6 @@
 import z from 'zod';
 import { MovieSchema } from '../../common/schema/Movie.schema';
-import { AllMoviesCriteria } from '../../common/types/Criteria.types';
+import { CriteriaParamsToDb } from '../../common/types/Criteria.types';
 import { Movie } from '../../common/types/Movie.types';
 
 const serverHost: string = 'http://localhost:3000';
@@ -27,11 +27,12 @@ export async function getAllMovies({
   signal,
 }: {
   pageNumber: number;
-  criteria: AllMoviesCriteria;
+  criteria: CriteriaParamsToDb;
   signal: AbortSignal;
 }): Promise<Movie[]> {
   const searchParams = new URLSearchParams({
     page: String(pageNumber),
+    sort: criteria.sort,
     category: criteria.category,
     year: criteria.year,
     rating: criteria.rating,

@@ -1,10 +1,11 @@
 import z from 'zod';
-import { AllMoviesCriteriaFormDbSchema } from '../schema/Criteria.schema';
+import { CriteriaParamsToDbSchema, CriterionSortSchema } from '../schema/Criteria.schema';
 
+export type CriterionSort = z.infer<typeof CriterionSortSchema>;
+export type CriteriaParamsToDb = z.infer<typeof CriteriaParamsToDbSchema>;
 export type CriterionId = 'sort' | 'genre' | 'year' | 'rating';
-export type CriterionOption = { value: string | number; selected: boolean };
+export type CriterionOption = { value: string | CriterionSort | number; selected: boolean };
 export type Criterion = {
   id: CriterionId;
   options: CriterionOption[];
 };
-export type AllMoviesCriteria = z.infer<typeof AllMoviesCriteriaFormDbSchema>;

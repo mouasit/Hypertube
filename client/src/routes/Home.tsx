@@ -118,7 +118,12 @@ function NewReleasesMoviesSection() {
   if (newReleasesMovies)
     return (
       <Carousel
-        opts={{ watchDrag: false, loop: true, align: 'start' }}
+        opts={{
+          watchDrag: true,
+          loop: true,
+          align: 'start',
+          breakpoints: { '(min-width: 1024px)': { watchDrag: false } },
+        }}
         className="mt-145 md:mt-150"
       >
         <div className="flex items-center justify-between">
@@ -257,7 +262,7 @@ function AllMovies() {
   if (moviesNotInNewReleasesMovies)
     return (
       <div className="mt-13">
-        <div className="sm:felx-row flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+        <div className="sm:felx-row flex flex-col justify-between gap-3 md:flex-row md:items-center">
           <h2 className="font-bricolageGrotesque text-2xl">{t('allMovies')}</h2>
           <div
             className={`bg-blackLight ${controlBorderRadius} border-grayBorder flex w-full justify-between gap-2 border p-1 text-xs sm:w-auto`}

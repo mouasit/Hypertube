@@ -1,5 +1,6 @@
 import z from 'zod';
 import { MovieSchema } from '../../common/schema/Movie.schema';
+import { CriteriaParamsToDb } from '../../common/types/Criteria.types';
 import { Movie } from '../../common/types/Movie.types';
 
 const serverHost: string = 'http://localhost:3000';
@@ -20,8 +21,25 @@ export async function getNewReleasesMovies(): Promise<Movie[]> {
   return parsedNewReleasesMovies;
 }
 
-export async function getAllMovies({ pageNumber }: { pageNumber: number }): Promise<Movie[]> {
-  const response = await fetch(`${serverHost}/movies/all?page=${pageNumber}`);
+export async function getAllMovies({
+  pageNumber,
+  criteria,
+  signal,
+}: {
+  pageNumber: number;
+  criteria: CriteriaParamsToDb;
+  signal: AbortSignal;
+}): Promise<Movie[]> {
+  const searchParams = new URLSearchParams({
+    page: String(pageNumber),
+    sort: criteria.sort,
+    category: criteria.category,
+    year: criteria.year,
+    rating: criteria.rating,
+  });
+  const response = await fetch(`${serverHost}/movies/all?${searchParams}`, {
+    signal,
+  });
   const responseJson = await response.json();
   const { data: parsedAllMovies, error } = z.array(MovieSchema).safeParse(responseJson);
   if (error) throw error;

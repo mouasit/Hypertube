@@ -1,11 +1,13 @@
 import { Request, Response } from 'express';
 import z from 'zod';
+import { CriteriaParamsToDbSchema } from '../../../common/schema/Criteria.schema';
 import {
   TmdbMovieCreditsSchema,
   TmdbMovieWithoutCreditsSchema,
   YtsMovieSchema,
 } from '../../../common/schema/Movie.schema';
 import { Cast, Movie, TmdbMovie, YtsMovie } from '../../../common/types/Movie.types';
+import type { CriteriaParamsToDb } from '../../../common/types/Criteria.types';
 
 const YTS_API_URL = 'https://movies-api.accel.li/api/v2/list_movies.json';
 const TMDB_API_URL = 'https://api.themoviedb.org/3';
@@ -66,10 +68,35 @@ async function getNewReleasesMoviesFromYts(limit: number): Promise<YtsMovie[]> {
   return moviesReleasedInCurrentYear;
 }
 
-async function getAllMoviesFromYts(limit: number, page: number): Promise<YtsMovie[]> {
-  const response = await fetch(
-    `${YTS_API_URL}?sort_by=year&order_by=desc&limit=${limit}&page=${page}`,
-  );
+async function getAllMoviesFromYts({
+  limit,
+  page,
+  criteria,
+}: {
+  limit: number;
+  page: number;
+  criteria: CriteriaParamsToDb;
+}): Promise<YtsMovie[]> {
+  const sortParam: string =
+    criteria.sort === 'recentlyAdded'
+      ? 'date_added'
+      : criteria.sort === 'titleAZ'
+        ? 'title'
+        : criteria.sort === 'rating'
+          ? 'rating'
+          : 'year';
+  const orderParam: string = criteria.sort === 'titleAZ' ? 'asc' : 'desc';
+  const searchParams = new URLSearchParams({
+    sort_by: sortParam,
+    order_by: orderParam,
+    limit: String(limit),
+    page: String(page),
+  });
+  if (criteria.category !== 'all') searchParams.set('genre', criteria.category);
+  if (criteria.year !== 'all') searchParams.set('query_term', criteria.year);
+  if (criteria.rating !== 'all') searchParams.set('minimum_rating', criteria.rating);
+
+  const response = await fetch(`${YTS_API_URL}?${searchParams}`);
   const responseJson = await response.json();
   const unparsedMovies = responseJson.data.movies;
   const { data: parsedMovies, error } = z.array(YtsMovieSchema).safeParse(unparsedMovies);
@@ -86,7 +113,7 @@ async function getMoviesWithTmdbInfo(ytsMoviesInfo: YtsMovie[]): Promise<Movie[]
           return null;
         },
       );
-      return getMappedPopularMovie({ ytsMovieInfo, tmdbMovieInfo });
+      return getMappedMovieInfo({ ytsMovieInfo, tmdbMovieInfo });
     }),
   );
 }
@@ -103,7 +130,14 @@ export async function getNewReleasesMovies(_: Request, res: Response) {
 
 export async function getAllMovies(req: Request, res: Response) {
   const page = Math.max(1, Math.floor(Number(req.query.page)) || 1);
-  const ytsMoviesInfo: YtsMovie[] | null = await getAllMoviesFromYts(10, page).catch((error) => {
+  const { data: criteria, error } = CriteriaParamsToDbSchema.safeParse(req.query);
+  if (error) return res.status(400).json({ message: 'Invalid criteria' });
+
+  const ytsMoviesInfo: YtsMovie[] | null = await getAllMoviesFromYts({
+    limit: 30,
+    page,
+    criteria,
+  }).catch((error) => {
     console.error(error);
     return null;
   });
@@ -126,13 +160,13 @@ export async function getPopularMovie(_: Request, res: Response) {
     );
     if (!tmdbMovieInfo)
       console.error(`Movie imdb_code: ${ytsMovieInfo.imdb_code} not found on TMDB`);
-    const popularMovie: Movie = getMappedPopularMovie({ ytsMovieInfo, tmdbMovieInfo });
+    const popularMovie: Movie = getMappedMovieInfo({ ytsMovieInfo, tmdbMovieInfo });
     return res.send(popularMovie);
   }
   return res.status(502).json({ message: 'Failed to reach popular movie API' });
 }
 
-function getMappedPopularMovie({
+function getMappedMovieInfo({
   ytsMovieInfo,
   tmdbMovieInfo,
 }: {
@@ -151,19 +185,6 @@ function getMappedPopularMovie({
     : ytsMovieInfo.large_cover_image
       ? `${TMDB_BACKDROP_URL}${ytsMovieInfo.large_cover_image}`
       : undefined;
-  const rating: number | undefined | null = tmdbMovieInfo?.vote_average || ytsMovieInfo.rating;
-  const productionYear: number | undefined | null = tmdbMovieInfo?.release_date
-    ? Number(tmdbMovieInfo.release_date.slice(0, 4))
-    : ytsMovieInfo.year;
-  const time: number | undefined | null = tmdbMovieInfo?.credits?.runtime || ytsMovieInfo.runtime;
-  const categories: string[] | undefined | null = tmdbMovieInfo?.credits?.genres
-    ? tmdbMovieInfo?.credits?.genres
-        .map((genre) => {
-          if (genre.name) return genre.name;
-        })
-        .filter((genre) => genre !== undefined)
-    : ytsMovieInfo.genres;
-
   const cast: Cast | undefined = tmdbMovieInfo?.credits?.credits
     ? {
         actors: tmdbMovieInfo.credits.credits.cast?.slice(0, 5).map((person) => ({
@@ -189,10 +210,11 @@ function getMappedPopularMovie({
     ...(description && { description }),
     ...(thumbUrl && { thumbUrl }),
     ...(backdropImageUrl && { backdropImageUrl }),
-    ...(rating !== undefined && rating !== null && { rating }),
-    ...(productionYear && { productionYear }),
-    ...(time && { time }),
-    ...(categories?.length && { categories }),
+    ...(ytsMovieInfo.rating !== undefined &&
+      ytsMovieInfo.rating !== null && { rating: ytsMovieInfo.rating }),
+    ...(ytsMovieInfo.year && { productionYear: ytsMovieInfo.year }),
+    ...(ytsMovieInfo.runtime && { time: ytsMovieInfo.runtime }),
+    ...(ytsMovieInfo.genres?.length && { categories: ytsMovieInfo.genres }),
     ...(cast && { cast }),
   };
   return popularMovie;

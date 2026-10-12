@@ -32,16 +32,7 @@ export const TmdbMovieCreditsSchema = z.object({
         .nullish(),
     })
     .nullish(),
-  runtime: z.number().nullish(),
   overview: z.string().nullish(),
-  genres: z
-    .array(
-      z.object({
-        id: z.number().nullish(),
-        name: z.string().nullish(),
-      }),
-    )
-    .nullish(),
 });
 
 export const YtsMovieSchema = z.object({
@@ -59,8 +50,6 @@ export const TmdbMovieWithoutCreditsSchema = z.object({
   id: z.number(),
   poster_path: z.string().nullish(),
   backdrop_path: z.string().nullish(),
-  vote_average: z.number().nullish(),
-  release_date: z.string().nullish(),
 });
 
 export const TmdbMovieSchema = TmdbMovieWithoutCreditsSchema.extend({

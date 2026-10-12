@@ -8,10 +8,10 @@ import {
   LockIcon,
   UserIcon,
 } from '../../components/Icons';
+import { ButtonWithIconPrimary } from '../../components/layouts/Buttons';
+import { InputPasswordWithIcon, InputWithIcon } from '../../components/layouts/Inputs';
+import { LinkWithIconSecondary } from '../../components/layouts/Links';
 import { isValidPassword, isValidUsername } from '../../Helpers';
-import { ButtonWithIconPrimary } from '../../layouts/Buttons';
-import { InputPasswordWithIcon, InputWithIcon } from '../../layouts/Inputs';
-import { LinkWithIconSecondary } from '../../layouts/Links';
 
 export default function Login() {
   const { t } = useTranslation();

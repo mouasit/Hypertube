@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { SearchContext } from '@/context/SearchContextProvider';
+import { useContext, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useMatch } from 'react-router-dom';
 import { twMerge } from 'tailwind-merge';
@@ -129,9 +130,9 @@ function SearchBar({
   className?: string;
   setShowMobileSearchBar?: React.Dispatch<React.SetStateAction<boolean>>;
 }) {
+  const { searchValue, setSearchValue } = useContext(SearchContext);
   const { t } = useTranslation();
   const [showClearSearchTextButton, setShowClearSearchTextButton] = useState<boolean>(false);
-  const [searchValue, setSearchValue] = useState<string>('');
 
   function handleChangeSearchText(event: React.ChangeEvent<HTMLInputElement>) {
     const searchText: string = event.target.value;
@@ -141,12 +142,9 @@ function SearchBar({
   }
 
   function handleClickClearSearchText() {
-    if (setShowMobileSearchBar) {
-      setShowMobileSearchBar(false);
-    } else {
-      setSearchValue('');
-      setShowClearSearchTextButton(false);
-    }
+    setSearchValue('');
+    if (setShowMobileSearchBar) setShowMobileSearchBar(false);
+    else setShowClearSearchTextButton(false);
   }
   return (
     <div

@@ -6,6 +6,7 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from '@/components/ui/carousel';
+import { SearchContext } from '@/context/SearchContextProvider';
 import { useContext, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { twMerge } from 'tailwind-merge';
@@ -56,6 +57,8 @@ const CATEGORIES: string[] = [
 
 export function Home() {
   const { newReleasesMovies } = useContext(MoviesContext);
+  const { searchValue } = useContext(SearchContext);
+  if (searchValue.length) return <SearchView searchValue={searchValue} />;
   return (
     <>
       <HeroSection />
@@ -539,4 +542,8 @@ function getSelectedSortOptionValue({ criteria }: { criteria: Criterion[] }): Cr
     unparsedSelectedSortOptionValue,
   );
   return parsedSelectedSortOptionValue || 'recentlyAdded';
+}
+
+export function SearchView({ searchValue }: { searchValue: string }) {
+  return <div>{searchValue}</div>;
 }

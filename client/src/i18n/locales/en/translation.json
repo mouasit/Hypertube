@@ -33,5 +33,8 @@
   "resetPassword": "reset password",
   "rememberIt": "remember it?",
   "resetPasswordHint": "enter the email linked to your account and we'll send you a link to reset your password",
-  "sendResetLink": "send reset link"
+  "sendResetLink": "send reset link",
+  "editProfile": "edit profile",
+  "settings": "settings",
+  "language": "language"
 }

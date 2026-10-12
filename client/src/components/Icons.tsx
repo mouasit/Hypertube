@@ -321,3 +321,20 @@ export function PlayIcon({ className }: { className?: string }) {
     </svg>
   );
 }
+
+export function ClockIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      stroke="currentColor"
+      className={twMerge('text-grayText size-6 shrink-0', className)}
+    >
+      <circle cx="12" cy="12" r="10" />
+      <polyline points="12 6 12 12 16 14" />
+    </svg>
+  );
+}

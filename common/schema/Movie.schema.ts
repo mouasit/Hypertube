@@ -1,29 +1,81 @@
 import z from 'zod';
 
-export const CastPersonSchema = z.object({
+const CastPersonSchema = z.object({
   name: z.string().optional(),
   profileImageUrl: z.string().optional(),
 });
 
 export const CastSchema = z.object({
-  actors: z.array(CastPersonSchema),
-  directors: z.array(CastPersonSchema),
+  actors: z.array(CastPersonSchema).optional(),
+  directors: z.array(CastPersonSchema).optional(),
+});
+
+export const TmdbMovieCreditsSchema = z.object({
+  credits: z
+    .object({
+      cast: z
+        .array(
+          z.object({
+            name: z.string().nullish(),
+            profile_path: z.string().nullish(),
+          }),
+        )
+        .nullish(),
+      crew: z
+        .array(
+          z.object({
+            job: z.string().nullish(),
+            name: z.string().nullish(),
+            profile_path: z.string().nullable().nullish(),
+          }),
+        )
+        .nullish(),
+    })
+    .nullish(),
+  runtime: z.number().nullish(),
+  overview: z.string().nullish(),
+  genres: z
+    .array(
+      z.object({
+        id: z.number().nullish(),
+        name: z.string().nullish(),
+      }),
+    )
+    .nullish(),
 });
 
 export const YtsMovieSchema = z.object({
-  imdbCode: z.string(),
+  imdb_code: z.string(),
+  title: z.string(),
+  year: z.number().nullish(),
+  rating: z.number().nullish(),
+  genres: z.array(z.string()).nullish(),
+  summary: z.string().nullish(),
+  runtime: z.number().nullish(),
+  large_cover_image: z.string(),
 });
 
-export const TmdbMovieSchema = z.object({
-  name: z.string().optional(),
+export const TmdbMovieWithoutCreditsSchema = z.object({
+  id: z.number(),
+  poster_path: z.string().nullish(),
+  backdrop_path: z.string().nullish(),
+  vote_average: z.number().nullish(),
+  release_date: z.string().nullish(),
+});
+
+export const TmdbMovieSchema = TmdbMovieWithoutCreditsSchema.extend({
+  credits: TmdbMovieCreditsSchema.nullish(),
+});
+
+export const MovieSchema = z.object({
+  imdbCode: z.string(),
+  name: z.string(),
   description: z.string().optional(),
   thumbUrl: z.string().optional(),
   backdropImageUrl: z.string().optional(),
-  categories: z.array(z.string()).optional(),
   rating: z.number().optional(),
   productionYear: z.number().optional(),
-  time: z.number(),
+  time: z.number().optional(),
+  categories: z.array(z.string()).optional(),
   cast: CastSchema.optional(),
 });
-
-export const MovieSchema = YtsMovieSchema.extend(TmdbMovieSchema.shape);

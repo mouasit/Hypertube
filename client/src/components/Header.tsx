@@ -29,15 +29,26 @@ export default function Header() {
   const [showMobileSearchBar, setShowMobileSearchBar] = useState<boolean>(false);
   const [showMobileNav, setShowMobileNav] = useState<boolean>(false);
   const [isScrolled, setIsScrolled] = useState<boolean>(false);
+  const { searchValue } = useContext(SearchContext);
+  const isSearchViewOpen: boolean = searchValue.length > 0;
   const isUserAuthenticated: boolean = true;
 
   useEffect(() => {
-    function handleScrollUpdateHeaderBackground() {
-      setIsScrolled(window.scrollY > 0);
+    function handleScrollUpdateHeaderBackground(event: Event) {
+      if (event.target === document) setIsScrolled(window.scrollY > 0);
+      else if (
+        event.target instanceof HTMLElement &&
+        event.target.hasAttribute('data-scroll-container')
+      )
+        setIsScrolled(event.target.scrollTop > 0);
     }
-    window.addEventListener('scroll', handleScrollUpdateHeaderBackground);
-    return () => window.removeEventListener('scroll', handleScrollUpdateHeaderBackground);
+    window.addEventListener('scroll', handleScrollUpdateHeaderBackground, true);
+    return () => window.removeEventListener('scroll', handleScrollUpdateHeaderBackground, true);
   }, []);
+
+  useEffect(() => {
+    setIsScrolled(!isSearchViewOpen && window.scrollY > 0);
+  }, [isSearchViewOpen]);
 
   return (
     <div

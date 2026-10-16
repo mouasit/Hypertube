@@ -171,7 +171,10 @@ export function SearchResultsView({ searchValue }: { searchValue: string }) {
     return () => clearTimeout(timeout);
   }, [searchValue]);
   return (
-    <div className="bg-blackDark fixed inset-0 overflow-auto px-4 pt-21 md:px-6 md:pt-25">
+    <div
+      data-scroll-container
+      className="bg-blackDark fixed inset-0 overflow-auto px-4 pt-21 md:px-6 md:pt-25"
+    >
       {debouncedSearchValue ? (
         <AllMovies searchValue={debouncedSearchValue} />
       ) : (

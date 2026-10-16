@@ -25,6 +25,7 @@ import { controlBorderRadius, glassShape } from '../ui.constants';
 
 const MOVIES_PER_PAGE = 30;
 const OLDEST_MOVIE_YEAR = 1900;
+const SEARCH_DEBOUNCE_DELAY_MS = 500;
 const MAX_RATING = 9;
 const CATEGORIES: string[] = [
   'Action',
@@ -154,6 +155,7 @@ function NewReleasesMoviesSection() {
     );
 }
 export function SearchResultsView({ searchValue }: { searchValue: string }) {
+  const [debouncedSearchValue, setDebouncedSearchValue] = useState<string>('');
   useEffect(() => {
     document.body.style.overflow = 'hidden';
 
@@ -161,9 +163,20 @@ export function SearchResultsView({ searchValue }: { searchValue: string }) {
       document.body.style.overflow = '';
     };
   }, []);
+  useEffect(() => {
+    const timeout = setTimeout(
+      () => setDebouncedSearchValue(searchValue),
+      SEARCH_DEBOUNCE_DELAY_MS,
+    );
+    return () => clearTimeout(timeout);
+  }, [searchValue]);
   return (
     <div className="bg-blackDark fixed inset-0 overflow-auto px-4 pt-21 md:px-6 md:pt-25">
-      <AllMovies searchValue={searchValue} />
+      {debouncedSearchValue ? (
+        <AllMovies searchValue={debouncedSearchValue} />
+      ) : (
+        <SkeletonLoadingWithCriteria />
+      )}
     </div>
   );
 }
@@ -533,10 +546,48 @@ function CriterionItem({
   );
 }
 
-function SkeletonLoading() {
+function SkeletonLoadingWithCriteria() {
+  const { t } = useTranslation();
+  const defaultCriteriaLabels: { id: CriterionId; value: string }[] = [
+    { id: 'sort', value: t(`sortOptions.${CriterionSortSchema.options[0]}`) },
+    { id: 'genre', value: t('all') },
+    { id: 'year', value: t('all') },
+    { id: 'rating', value: t('all') },
+  ];
+  return (
+    <div className="mt-13">
+      <div
+        className={`bg-blackLight ${controlBorderRadius} border-grayBorder flex w-full justify-between gap-2 border p-1 text-xs sm:w-fit`}
+      >
+        {defaultCriteriaLabels.map((criterion) => (
+          <button
+            key={criterion.id}
+            type="button"
+            disabled
+            className={`flex cursor-default items-center p-3 ${controlBorderRadius}`}
+          >
+            <div className="flex items-center gap-2">
+              <span className="text-grayText first-letter:uppercase">{t(criterion.id)}</span>
+              <span className="first-letter:uppercase">{criterion.value}</span>
+            </div>
+            <ChevDownIcon className="ml-2 size-4" />
+          </button>
+        ))}
+      </div>
+      <SkeletonLoading className="mt-10" />
+    </div>
+  );
+}
+
+function SkeletonLoading({ className }: { className?: string }) {
   const cards = Array.from({ length: 6 });
   return (
-    <div className="mt-4 flex items-center justify-between gap-x-[4%] gap-y-4 overflow-hidden sm:gap-x-[2.7%] lg:gap-x-[1.7%] xl:gap-x-[1.3%] 2xl:gap-x-[0.9%]">
+    <div
+      className={twMerge(
+        'mt-4 flex items-center justify-between gap-x-[4%] gap-y-4 overflow-hidden sm:gap-x-[2.7%] lg:gap-x-[1.7%] xl:gap-x-[1.3%] 2xl:gap-x-[0.9%]',
+        className,
+      )}
+    >
       {cards.map((_, index) => (
         <div
           key={index}

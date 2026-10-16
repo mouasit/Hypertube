@@ -58,12 +58,16 @@ const CATEGORIES: string[] = [
 export function Home() {
   const { newReleasesMovies } = useContext(MoviesContext);
   const { searchValue } = useContext(SearchContext);
-  if (searchValue.length) return <SearchView searchValue={searchValue} />;
+  const { t } = useTranslation();
+
   return (
     <>
       <HeroSection />
       <NewReleasesMoviesSection />
-      {newReleasesMovies ? <AllMovies /> : null}
+      {newReleasesMovies ? (
+        <AllMovies sectionTitle={t('allMovies')} newReleasesMovies={newReleasesMovies} />
+      ) : null}
+      {searchValue.length ? <SearchResultsView searchValue={searchValue} /> : null}
     </>
   );
 }
@@ -149,10 +153,30 @@ function NewReleasesMoviesSection() {
       </Carousel>
     );
 }
+export function SearchResultsView({ searchValue }: { searchValue: string }) {
+  useEffect(() => {
+    document.body.style.overflow = 'hidden';
 
-function AllMovies() {
-  const { t } = useTranslation();
-  const { newReleasesMovies } = useContext(MoviesContext);
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, []);
+  return (
+    <div className="bg-blackDark fixed inset-0 overflow-auto px-4 pt-21 md:px-6 md:pt-25">
+      <AllMovies searchValue={searchValue} />
+    </div>
+  );
+}
+
+function AllMovies({
+  sectionTitle,
+  newReleasesMovies,
+  searchValue,
+}: {
+  sectionTitle?: string;
+  newReleasesMovies?: Movie[];
+  searchValue?: string;
+}) {
   const loadMoreRef = useRef<HTMLDivElement | null>(null);
   const [allMovies, setAllMovies] = useState<Movie[] | null>(null);
   const [isLoadingMovies, setIsLoadingMovies] = useState<boolean>(false);
@@ -202,6 +226,9 @@ function AllMovies() {
     category: getSelectedFilterOptionValue({ criteria, criterionId: 'genre' }),
     year: getSelectedFilterOptionValue({ criteria, criterionId: 'year' }),
     rating: getSelectedFilterOptionValue({ criteria, criterionId: 'rating' }),
+    ...(searchValue && {
+      searchedMovieName: searchValue,
+    }),
   };
 
   const moviesNotInNewReleasesMovies: Movie[] | null = allMovies
@@ -225,15 +252,18 @@ function AllMovies() {
           selectedCriteria.year === 'all'
             ? movies
             : movies.filter((movie) => movie.productionYear === Number(selectedCriteria.year));
-        const currentAllMovies: Movie[] = allMovies || [];
-        const currentAllMoviesImdbCodes: string[] = currentAllMovies.map((movie) => movie.imdbCode);
-        const updatedAllMovies: Movie[] = [
-          ...currentAllMovies,
-          ...moviesOfSelectedYear.filter(
-            (movie) => !currentAllMoviesImdbCodes.includes(movie.imdbCode),
-          ),
-        ];
-        setAllMovies(updatedAllMovies);
+        setAllMovies((previousAllMovies) => {
+          const currentAllMovies: Movie[] = previousAllMovies || [];
+          const currentAllMoviesImdbCodes: string[] = currentAllMovies.map(
+            (movie) => movie.imdbCode,
+          );
+          return [
+            ...currentAllMovies,
+            ...moviesOfSelectedYear.filter(
+              (movie) => !currentAllMoviesImdbCodes.includes(movie.imdbCode),
+            ),
+          ];
+        });
       })
       .catch((error) => {
         if (error.name === 'AbortError') return;
@@ -245,7 +275,15 @@ function AllMovies() {
     return () => {
       controller.abort();
     };
-  }, [pageNumber, criteria]);
+  }, [pageNumber, criteria, searchValue]);
+  useEffect(() => {
+    if (searchValue?.length) {
+      setAllMovies(null);
+      setPageNumber(1);
+      setHasMoreMovies(true);
+    }
+  }, [searchValue]);
+
   useEffect(() => {
     if (!allMovies || !hasMoreMovies) return;
     const observer = new IntersectionObserver((entries) => {
@@ -266,7 +304,9 @@ function AllMovies() {
     return (
       <div className="mt-13">
         <div className="sm:felx-row flex flex-col justify-between gap-3 md:flex-row md:items-center">
-          <h2 className="font-bricolageGrotesque text-2xl">{t('allMovies')}</h2>
+          {sectionTitle ? (
+            <h2 className="font-bricolageGrotesque text-2xl">{sectionTitle}</h2>
+          ) : null}
           <div
             className={`bg-blackLight ${controlBorderRadius} border-grayBorder flex w-full justify-between gap-2 border p-1 text-xs sm:w-auto`}
           >
@@ -542,8 +582,4 @@ function getSelectedSortOptionValue({ criteria }: { criteria: Criterion[] }): Cr
     unparsedSelectedSortOptionValue,
   );
   return parsedSelectedSortOptionValue || 'recentlyAdded';
-}
-
-export function SearchView({ searchValue }: { searchValue: string }) {
-  return <div>{searchValue}</div>;
 }

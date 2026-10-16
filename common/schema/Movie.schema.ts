@@ -68,3 +68,7 @@ export const MovieSchema = z.object({
   categories: z.array(z.string()).optional(),
   cast: CastSchema.optional(),
 });
+
+export const ApiErrorSchema = z.object({
+  message: z.string(),
+});

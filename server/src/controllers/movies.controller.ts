@@ -93,12 +93,21 @@ async function getAllMoviesFromYts({
     page: String(page),
   });
   if (criteria.category !== 'all') searchParams.set('genre', criteria.category);
-  if (criteria.year !== 'all') searchParams.set('query_term', criteria.year);
+  const queryTerm: string = [
+    criteria.searchedMovieName,
+    criteria.year !== 'all' ? criteria.year : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+  if (queryTerm) searchParams.set('query_term', queryTerm);
   if (criteria.rating !== 'all') searchParams.set('minimum_rating', criteria.rating);
 
   const response = await fetch(`${YTS_API_URL}?${searchParams}`);
   const responseJson = await response.json();
-  const unparsedMovies = responseJson.data.movies;
+  let unparsedMovies = responseJson.data.movies;
+
+  if (!unparsedMovies && criteria.searchedMovieName !== undefined) unparsedMovies = [];
+
   const { data: parsedMovies, error } = z.array(YtsMovieSchema).safeParse(unparsedMovies);
   if (error) throw error;
   return parsedMovies;

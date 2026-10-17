@@ -58,23 +58,22 @@ export default function Header() {
     <div
       className={`fixed top-0 left-0 z-20 flex h-20 w-full items-center justify-between gap-3 px-4 md:px-6 ${showMobileNav ? 'bg-blackDark' : isScrolled ? 'bg-white/1 shadow-2xl backdrop-blur-lg' : ''}`}
     >
-      {showMobileSearchBar ? (
-        <SearchBar setShowMobileSearchBar={setShowMobileSearchBar} className="lg:hidden" />
+      <Link
+        to="/"
+        className={`shrink-0 ${showMobileSearchBar ? 'hidden' : ''} lg:block`}
+        onClick={handleClickLogoCloseSearchView}
+      >
+        <img src="/logo.svg" alt="logo" className="w-[9.54rem]" />
+      </Link>
+      {isUserAuthenticated ? (
+        <AuthenticatedUserHeaderLayouts
+          showMobileSearchBar={showMobileSearchBar}
+          setShowMobileSearchBar={setShowMobileSearchBar}
+          showMobileNav={showMobileNav}
+          setShowMobileNav={setShowMobileNav}
+        />
       ) : (
-        <>
-          <Link to="/" className="shrink-0" onClick={handleClickLogoCloseSearchView}>
-            <img src="/logo.svg" alt="logo" className="w-[9.54rem]" />
-          </Link>
-          {isUserAuthenticated ? (
-            <AuthenticatedUserHeaderLayouts
-              setShowMobileSearchBar={setShowMobileSearchBar}
-              showMobileNav={showMobileNav}
-              setShowMobileNav={setShowMobileNav}
-            />
-          ) : (
-            <GuestUserHeaderLayouts />
-          )}
-        </>
+        <GuestUserHeaderLayouts />
       )}
     </div>
   );
@@ -97,10 +96,12 @@ function GuestUserHeaderLayouts() {
 function AuthenticatedUserHeaderLayouts({
   showMobileNav,
   setShowMobileNav,
+  showMobileSearchBar,
   setShowMobileSearchBar,
 }: {
   setShowMobileSearchBar: React.Dispatch<React.SetStateAction<boolean>>;
   showMobileNav: boolean;
+  showMobileSearchBar: boolean;
   setShowMobileNav: React.Dispatch<React.SetStateAction<boolean>>;
 }) {
   function handleClickSearch() {
@@ -114,7 +115,7 @@ function AuthenticatedUserHeaderLayouts({
   }
   return (
     <>
-      <SearchBar className="hidden lg:flex" />
+      <SearchBar className={`hidden ${showMobileSearchBar ? 'flex' : ''} lg:flex`} />
       <div className="hidden items-center gap-3 lg:flex">
         <LanguageSwitchDropdown />
         <UserDropdown />
@@ -127,7 +128,7 @@ function AuthenticatedUserHeaderLayouts({
           className="lg:hidden"
         />
       ) : (
-        <div className="flex items-center gap-3 lg:hidden">
+        <div className={`flex items-center ${showMobileSearchBar ? 'hidden' : ''} gap-3 lg:hidden`}>
           <ButtonNav icon={<SearchIcon className="size-5" />} onClick={handleClickSearch} />
           <ButtonNav icon={<MenuIcon className="size-5" />} onClick={handleClickMenu} />
           <ButtonNav icon={<LogoutIcon className="size-5" />} />

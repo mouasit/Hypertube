@@ -56,8 +56,11 @@ export default function Header() {
 
   return (
     <div
-      className={`fixed top-0 left-0 z-20 flex h-20 w-full items-center justify-between gap-3 px-4 md:px-6 ${showMobileNav ? 'bg-blackDark' : isScrolled ? 'bg-white/1 shadow-2xl backdrop-blur-lg' : ''}`}
+      className={`fixed top-0 left-0 z-20 flex h-20 w-full items-center justify-between gap-3 px-4 md:px-6 ${showMobileNav ? 'bg-blackDark' : ''}`}
     >
+      {isScrolled && !showMobileNav ? (
+        <div className="absolute inset-0 -z-10 bg-white/1 shadow-2xl backdrop-blur-lg" />
+      ) : null}
       <Link
         to="/"
         className={`shrink-0 ${showMobileSearchBar ? 'hidden' : ''} lg:block`}

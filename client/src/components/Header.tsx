@@ -29,9 +29,13 @@ export default function Header() {
   const [showMobileSearchBar, setShowMobileSearchBar] = useState<boolean>(false);
   const [showMobileNav, setShowMobileNav] = useState<boolean>(false);
   const [isScrolled, setIsScrolled] = useState<boolean>(false);
-  const { searchValue } = useContext(SearchContext);
+  const { searchValue, setSearchValue } = useContext(SearchContext);
   const isSearchViewOpen: boolean = searchValue.length > 0;
   const isUserAuthenticated: boolean = true;
+
+  function handleClickLogoCloseSearchView() {
+    setSearchValue('');
+  }
 
   useEffect(() => {
     function handleScrollUpdateHeaderBackground(event: Event) {
@@ -58,7 +62,7 @@ export default function Header() {
         <SearchBar setShowMobileSearchBar={setShowMobileSearchBar} className="lg:hidden" />
       ) : (
         <>
-          <Link to="/" className="shrink-0">
+          <Link to="/" className="shrink-0" onClick={handleClickLogoCloseSearchView}>
             <img src="/logo.svg" alt="logo" className="w-[9.54rem]" />
           </Link>
           {isUserAuthenticated ? (
@@ -143,19 +147,15 @@ function SearchBar({
 }) {
   const { searchValue, setSearchValue } = useContext(SearchContext);
   const { t } = useTranslation();
-  const [showClearSearchTextButton, setShowClearSearchTextButton] = useState<boolean>(false);
+  const showClearSearchTextButton: boolean = searchValue.length > 0;
 
   function handleChangeSearchText(event: React.ChangeEvent<HTMLInputElement>) {
-    const searchText: string = event.target.value;
-    setSearchValue(searchText);
-    if (searchText.length > 0) setShowClearSearchTextButton(true);
-    else setShowClearSearchTextButton(false);
+    setSearchValue(event.target.value);
   }
 
   function handleClickClearSearchText() {
     setSearchValue('');
     if (setShowMobileSearchBar) setShowMobileSearchBar(false);
-    else setShowClearSearchTextButton(false);
   }
   return (
     <div

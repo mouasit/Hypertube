@@ -1,4 +1,5 @@
 import { getAllMovies } from '@/Api';
+import Footer from '@/components/Footer';
 import {
   Carousel,
   CarouselContent,
@@ -18,7 +19,7 @@ import {
   CriterionSort,
 } from '../../../common/types/Criteria.types';
 import { Movie } from '../../../common/types/Movie.types';
-import { ChevDownIcon, ClockIcon, PlayIcon, StarIcon } from '../components/Icons';
+import { ChevDownIcon, ClockIcon, PlayIcon, SearchIcon, StarIcon } from '../components/Icons';
 import { ButtonWithIconPrimary } from '../components/layouts/Buttons';
 import { MoviesContext } from '../context/MoviesContextProvider';
 import { controlBorderRadius, glassShape } from '../ui.constants';
@@ -173,13 +174,16 @@ export function SearchResultsView({ searchValue }: { searchValue: string }) {
   return (
     <div
       data-scroll-container
-      className="bg-blackDark fixed inset-0 overflow-auto px-4 pt-21 md:px-6 md:pt-25"
+      className="bg-blackDark fixed inset-0 flex flex-col overflow-auto px-4 pt-21 md:px-6 md:pt-25"
     >
-      {debouncedSearchValue ? (
-        <AllMovies searchValue={debouncedSearchValue} />
-      ) : (
-        <SkeletonLoadingWithCriteria />
-      )}
+      <div className="flex flex-1 flex-col">
+        {debouncedSearchValue ? (
+          <AllMovies searchValue={debouncedSearchValue} />
+        ) : (
+          <SkeletonLoadingWithCriteria />
+        )}
+      </div>
+      <Footer />
     </div>
   );
 }
@@ -246,6 +250,8 @@ function AllMovies({
       searchedMovieName: searchValue,
     }),
   };
+
+  const showNoMovieFoundMessage: boolean = Boolean(searchValue && !isLoadingMovies);
 
   const moviesNotInNewReleasesMovies: Movie[] | null = allMovies
     ? newReleasesMovies
@@ -318,7 +324,7 @@ function AllMovies({
   }, [allMovies, isLoadingMovies, hasMoreMovies]);
   if (moviesNotInNewReleasesMovies)
     return (
-      <div className="mt-13">
+      <div className={`mt-13 ${showNoMovieFoundMessage ? 'flex flex-1 flex-col' : ''}`}>
         <div className="sm:felx-row flex flex-col justify-between gap-3 md:flex-row md:items-center">
           {sectionTitle ? (
             <h2 className="font-bricolageGrotesque text-2xl">{sectionTitle}</h2>
@@ -339,19 +345,36 @@ function AllMovies({
             ))}
           </div>
         </div>
-        <div className="mt-6 flex flex-wrap gap-x-[4%] gap-y-4 sm:gap-x-[2.7%] lg:gap-x-[1.7%] xl:gap-x-[1.3%] 2xl:gap-x-[0.9%]">
-          {moviesNotInNewReleasesMovies.map((movie) => (
-            <div
-              key={movie.imdbCode}
-              className="relative h-64 w-[48%] sm:w-[31.5%] lg:w-[23.7%] xl:w-[18.9%] 2xl:w-[15.9%]"
-            >
-              <MovieCard
-                movie={movie}
-                className="absolute inset-0 hover:z-10 hover:h-87 hover:scale-105"
-              />
+        <div
+          className={`mt-6 flex flex-wrap gap-x-[4%] gap-y-4 sm:gap-x-[2.7%] lg:gap-x-[1.7%] xl:gap-x-[1.3%] 2xl:gap-x-[0.9%] ${showNoMovieFoundMessage ? 'flex-1' : ''}`}
+        >
+          {moviesNotInNewReleasesMovies.length ? (
+            moviesNotInNewReleasesMovies.map((movie) => (
+              <div
+                key={movie.imdbCode}
+                className="relative h-64 w-[48%] sm:w-[31.5%] lg:w-[23.7%] xl:w-[18.9%] 2xl:w-[15.9%]"
+              >
+                <MovieCard
+                  movie={movie}
+                  className="absolute inset-0 hover:z-10 hover:h-87 hover:scale-105"
+                />
+              </div>
+            ))
+          ) : showNoMovieFoundMessage ? (
+            <div className="flex flex-1 flex-col items-center justify-center">
+              <div className="bg-blackLight border-grayBorder flex size-20 items-center justify-center rounded-full border">
+                <SearchIcon className="size-9" />
+              </div>
+              <div className="mt-4 flex flex-col items-center">
+                <span className="font-bricolageGrotesque text-xl">No titles match your search</span>
+                <span className="text-grayText text-xs">
+                  Try a different name, or adjust your filters.
+                </span>
+              </div>
             </div>
-          ))}
+          ) : null}
         </div>
+
         <div ref={loadMoreRef} />
         {isLoadingMovies ? <SkeletonLoading /> : null}
       </div>

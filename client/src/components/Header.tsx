@@ -115,7 +115,11 @@ function AuthenticatedUserHeaderLayouts({
   }
   return (
     <>
-      <SearchBar className={`hidden ${showMobileSearchBar ? 'flex' : ''} lg:flex`} />
+      <SearchBar
+        className={`hidden ${showMobileSearchBar ? 'flex' : ''} lg:flex`}
+        setShowMobileSearchBar={setShowMobileSearchBar}
+        showMobileSearchBar={showMobileSearchBar}
+      />
       <div className="hidden items-center gap-3 lg:flex">
         <LanguageSwitchDropdown />
         <UserDropdown />
@@ -141,14 +145,17 @@ function AuthenticatedUserHeaderLayouts({
 
 function SearchBar({
   className,
+  showMobileSearchBar,
   setShowMobileSearchBar,
 }: {
+  setShowMobileSearchBar: React.Dispatch<React.SetStateAction<boolean>>;
+  showMobileSearchBar: boolean;
   className?: string;
-  setShowMobileSearchBar?: React.Dispatch<React.SetStateAction<boolean>>;
 }) {
   const { searchValue, setSearchValue } = useContext(SearchContext);
+  const inputRef = useRef<HTMLInputElement | null>(null);
   const { t } = useTranslation();
-  const showClearSearchTextButton: boolean = searchValue.length > 0;
+  const showClearSearchTextButton: boolean = searchValue.length > 0 || showMobileSearchBar;
 
   function handleChangeSearchText(event: React.ChangeEvent<HTMLInputElement>) {
     setSearchValue(event.target.value);
@@ -156,8 +163,9 @@ function SearchBar({
 
   function handleClickClearSearchText() {
     setSearchValue('');
-    if (setShowMobileSearchBar) setShowMobileSearchBar(false);
+    setShowMobileSearchBar(false);
   }
+
   return (
     <div
       className={twMerge(
@@ -167,18 +175,18 @@ function SearchBar({
     >
       <SearchIcon className="size-4" />
       <input
+        ref={inputRef}
         type="text"
         placeholder={t('searchPlaceHolder')}
         value={searchValue}
         onChange={handleChangeSearchText}
         className="text-whiteText w-full bg-transparent text-sm placeholder:first-letter:uppercase"
-        {...(setShowMobileSearchBar ? { autoFocus: true } : {})}
       />
-      {showClearSearchTextButton || setShowMobileSearchBar ? (
+      {showClearSearchTextButton ? (
         <button
           type="button"
           aria-label="Clear search"
-          className="text-grayText hover:text-whiteText flex size-5 shrink-0 items-center justify-center rounded-full bg-white/10 hover:bg-white/20"
+          className={`text-grayText hover:text-whiteText flex size-5 shrink-0 items-center justify-center rounded-full bg-white/10 hover:bg-white/20 ${!searchValue.length && showMobileSearchBar ? 'lg:hidden' : ''}`}
           onClick={handleClickClearSearchText}
         >
           <CloseIcon className="size-3.5" />

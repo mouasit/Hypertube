@@ -78,5 +78,7 @@
     "Thriller": "suspense",
     "War": "bélico",
     "Western": "western"
-  }
+  },
+  "noTitlesMatchYourSearch": "Ningún título coincide con tu búsqueda",
+  "noTitlesMatchYourSearchHint": "Prueba con otro nombre o ajusta tus filtros."
 }

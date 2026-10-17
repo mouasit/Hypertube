@@ -78,5 +78,7 @@
     "Thriller": "thriller",
     "War": "guerre",
     "Western": "western"
-  }
+  },
+  "noTitlesMatchYourSearch": "Aucun titre ne correspond à votre recherche",
+  "noTitlesMatchYourSearchHint": "Essayez un autre nom ou modifiez vos filtres."
 }

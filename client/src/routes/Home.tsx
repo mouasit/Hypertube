@@ -174,7 +174,7 @@ export function SearchResultsView({ searchValue }: { searchValue: string }) {
   return (
     <div
       data-scroll-container
-      className="bg-blackDark fixed inset-0 flex flex-col overflow-auto px-4 pt-21 md:px-6 md:pt-25"
+      className="bg-blackDark fixed inset-0 flex flex-col overflow-auto px-4 pt-21 md:px-6"
     >
       <div className="flex flex-1 flex-col">
         {debouncedSearchValue ? (
@@ -197,6 +197,7 @@ function AllMovies({
   newReleasesMovies?: Movie[];
   searchValue?: string;
 }) {
+  const { t } = useTranslation();
   const loadMoreRef = useRef<HTMLDivElement | null>(null);
   const [allMovies, setAllMovies] = useState<Movie[] | null>(null);
   const [isLoadingMovies, setIsLoadingMovies] = useState<boolean>(false);
@@ -325,7 +326,7 @@ function AllMovies({
   if (moviesNotInNewReleasesMovies)
     return (
       <div className={`mt-13 ${showNoMovieFoundMessage ? 'flex flex-1 flex-col' : ''}`}>
-        <div className="sm:felx-row flex flex-col justify-between gap-3 md:flex-row md:items-center">
+        <div className="flex flex-col justify-between gap-3 sm:flex-row md:flex-row md:items-center">
           {sectionTitle ? (
             <h2 className="font-bricolageGrotesque text-2xl">{sectionTitle}</h2>
           ) : null}
@@ -366,10 +367,10 @@ function AllMovies({
                 <SearchIcon className="size-9" />
               </div>
               <div className="mt-4 flex flex-col items-center">
-                <span className="font-bricolageGrotesque text-xl">No titles match your search</span>
-                <span className="text-grayText text-xs">
-                  Try a different name, or adjust your filters.
+                <span className="font-bricolageGrotesque text-xl">
+                  {t('noTitlesMatchYourSearch')}
                 </span>
+                <span className="text-grayText text-xs">{t('noTitlesMatchYourSearchHint')}</span>
               </div>
             </div>
           ) : null}
@@ -581,7 +582,7 @@ function SkeletonLoadingWithCriteria() {
     { id: 'rating', value: t('all') },
   ];
   return (
-    <div className="mt-13">
+    <div className="mt-13 flex flex-col">
       <div
         className={`bg-blackLight ${controlBorderRadius} border-grayBorder flex w-full justify-between gap-2 border p-1 text-xs sm:w-fit`}
       >

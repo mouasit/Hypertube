@@ -80,5 +80,9 @@
     "Western": "western"
   },
   "noTitlesMatchYourSearch": "No titles match your search",
-  "noTitlesMatchYourSearchHint": "Try a different name, or adjust your filters."
+  "noTitlesMatchYourSearchHint": "Try a different name, or adjust your filters.",
+  "updateYourProfileDetails": "update your profile details.",
+  "saveChanges": "save changes",
+  "backToWatchingMovies": "back to watching movies",
+  "manageYourAccountEmail": "manage the email address linked to your account."
 }

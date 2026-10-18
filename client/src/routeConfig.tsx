@@ -6,6 +6,7 @@ import Register from './routes/Auth/Register';
 import EditProfile from './routes/EditProfile';
 import { Home } from './routes/Home';
 import LandinPage from './routes/LandinPage';
+import NotFound from './routes/NotFound';
 import Settings from './routes/Settings';
 
 export const routeConfig = createBrowserRouter([
@@ -44,6 +45,10 @@ export const routeConfig = createBrowserRouter([
       {
         path: '/LandingPage',
         element: <LandinPage />,
+      },
+      {
+        path: '*',
+        element: <NotFound />,
       },
     ],
   },

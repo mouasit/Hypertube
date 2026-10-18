@@ -87,5 +87,8 @@
   "manageYourAccountEmail": "gérez l'adresse e-mail associée à votre compte.",
   "landingTitle": "Les piliers du cinéma.",
   "landingDescription": "Hypertube récupère les restaurations des films qui ont bâti le cinéma directement depuis l'essaim — sans file d'attente, sans publicité. Appuyez sur lecture et les premières images défilent déjà pendant que le reste arrive.",
-  "getStartedFree": "Commencer — c'est gratuit"
+  "getStartedFree": "Commencer — c'est gratuit",
+  "notFound": "introuvable",
+  "pageDoesNotExist": "Cette page n'existe pas.",
+  "homePage": "page d'accueil"
 }

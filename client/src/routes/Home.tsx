@@ -394,7 +394,7 @@ function MovieCard({ movie, className }: { movie: Movie; className?: string }) {
     >
       <div className="relative flex h-45 items-center justify-center">
         <img
-          src={movie.backdropImageUrl ?? movie.thumbUrl}
+          src={movie.thumbUrl ?? movie.backdropImageUrl}
           alt="movie"
           className={`bg-blackLight size-full object-cover ${controlBorderRadius} border-grayBorder border group-hover:rounded-none group-hover:border-none`}
         />

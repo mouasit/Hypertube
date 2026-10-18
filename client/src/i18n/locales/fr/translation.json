@@ -84,5 +84,8 @@
   "updateYourProfileDetails": "mettez à jour les informations de votre profil.",
   "saveChanges": "enregistrer les modifications",
   "backToWatchingMovies": "retour aux films",
-  "manageYourAccountEmail": "gérez l'adresse e-mail associée à votre compte."
+  "manageYourAccountEmail": "gérez l'adresse e-mail associée à votre compte.",
+  "landingTitle": "Les piliers du cinéma.",
+  "landingDescription": "Hypertube récupère les restaurations des films qui ont bâti le cinéma directement depuis l'essaim — sans file d'attente, sans publicité. Appuyez sur lecture et les premières images défilent déjà pendant que le reste arrive.",
+  "getStartedFree": "Commencer — c'est gratuit"
 }

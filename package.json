@@ -4,7 +4,9 @@
   "main": "index.js",
   "scripts": {
     "prettier:check": "prettier . --check",
-    "prettier:write": "prettier . --write"
+    "prettier:write": "prettier . --write",
+    "dev": "concurrently -n server,client \"npm run dev --prefix server\" \"wait-on tcp:3000 && npm start --prefix client\"",
+    "prod": "concurrently -n server,client \"npm run prod --prefix server\" \"wait-on tcp:3000 && npm start --prefix client\""
   },
   "keywords": [],
   "author": "",
@@ -12,9 +14,11 @@
   "description": "",
   "devDependencies": {
     "@ianvs/prettier-plugin-sort-imports": "^4.7.1",
+    "concurrently": "^10.0.6",
     "husky": "^9.1.7",
     "prettier": "^3.8.1",
-    "prettier-plugin-tailwindcss": "^0.8.0"
+    "prettier-plugin-tailwindcss": "^0.8.0",
+    "wait-on": "^9.5.1"
   },
   "dependencies": {
     "zod": "^4.3.6"

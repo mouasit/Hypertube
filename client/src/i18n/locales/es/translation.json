@@ -33,5 +33,14 @@
   "resetPassword": "restablecer contraseña",
   "rememberIt": "¿lo recuerdas?",
   "resetPasswordHint": "ingresa el correo electrónico asociado a tu cuenta y te enviaremos un enlace para restablecer tu contraseña",
-  "sendResetLink": "enviar enlace de restablecimiento"
+  "sendResetLink": "enviar enlace de restablecimiento",
+  "usernameAlreadyTaken": "este nombre de usuario ya está en uso.",
+  "emailAlreadyUsed": "ya existe una cuenta con este correo electrónico.",
+  "validationFailed": "por favor revisa los campos de arriba.",
+  "fieldTooLong": "este valor es demasiado largo.",
+  "passwordTooLong": "la contraseña debe tener como máximo 72 caracteres.",
+  "invalidRequestBody": "no se pudo leer la solicitud, inténtalo de nuevo.",
+  "notImplemented": "esta función aún no está disponible.",
+  "somethingWentWrong": "algo salió mal, por favor inténtalo de nuevo.",
+  "serverUnreachable": "no se puede conectar con el servidor, inténtalo de nuevo."
 }

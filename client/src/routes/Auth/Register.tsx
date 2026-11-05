@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { registerUser } from '../../api/auth';
 import { ArrowRightIcon, FortyTwoIcon, GoogleIcon } from '../../components/Icons';
 import {
   isValidConfirmedPassword,
@@ -13,6 +14,7 @@ import { ButtonWithIconPrimary } from '../../layouts/Buttons';
 import { DownloadImage } from '../../layouts/DownloadImage';
 import { Input, InputPassword } from '../../layouts/Inputs';
 import { LinkWithIconSecondary } from '../../layouts/Links';
+import type { FieldErrors } from '../../../../common/types/Auth.types';
 
 export default function Register() {
   const { t } = useTranslation();
@@ -24,36 +26,73 @@ export default function Register() {
   const [password, setPassword] = useState<string>('');
   const [confirmedPassword, setConfirmedPassword] = useState<string>('');
   const [formTrail, setFormTrail] = useState<boolean>(false);
+  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  // Errors only the server can know about — "username already taken" and the
+  // like. Values are i18n keys, same as the local ones.
+  const [serverFieldErrors, setServerFieldErrors] = useState<FieldErrors>({});
+  const [serverErrorMessage, setServerErrorMessage] = useState<string | null>(null);
+  const navigate = useNavigate();
 
-  const errorFirstNameMessage: string | null = isValidName(firstName, t);
-  const errorLastNameMessage: string | null = isValidName(lastName, t);
-  const errorEmailMessage: string | null = isValidEmail(email, t);
-  const errorUsernameMessage: string | null = isValidUsername(username, t);
-  const errorPasswordMessage: string | null = isValidPassword(password, t);
-  const errorConfirmedPasswordMessage: string | null = isValidConfirmedPassword({
-    password,
-    confirmedPassword,
-    t,
-  });
+  // Any edit invalidates what the server told us about the previous attempt.
+  useEffect(() => {
+    setServerFieldErrors({});
+    setServerErrorMessage(null);
+  }, [firstName, lastName, email, username, password, confirmedPassword]);
 
-  function handleClickRegister() {
+  function translateServerError(field: string): string | null {
+    const errorKey = serverFieldErrors[field];
+    return errorKey ? t(errorKey) : null;
+  }
+
+  const errorFirstNameMessage: string | null =
+    isValidName(firstName, t) ?? translateServerError('firstName');
+  const errorLastNameMessage: string | null =
+    isValidName(lastName, t) ?? translateServerError('lastName');
+  const errorEmailMessage: string | null = isValidEmail(email, t) ?? translateServerError('email');
+  const errorUsernameMessage: string | null =
+    isValidUsername(username, t) ?? translateServerError('username');
+  const errorPasswordMessage: string | null =
+    isValidPassword(password, t) ?? translateServerError('password');
+  const errorConfirmedPasswordMessage: string | null =
+    isValidConfirmedPassword({
+      password,
+      confirmedPassword,
+      t,
+    }) ?? translateServerError('confirmedPassword');
+
+  async function handleClickRegister() {
     setFormTrail(true);
     if (
-      !errorFirstNameMessage &&
-      !errorLastNameMessage &&
-      !errorEmailMessage &&
-      !errorUsernameMessage &&
-      !errorPasswordMessage &&
-      !errorConfirmedPasswordMessage
-    ) {
-      console.info('profileImageBuffer:', profileImageBuffer);
-      console.info('firstName:', firstName);
-      console.info('lastName:', lastName);
-      console.info('email:', email);
-      console.info('username:', username);
-      console.info('password:', password);
-      console.info('confirmedPassword:', confirmedPassword);
+      errorFirstNameMessage ||
+      errorLastNameMessage ||
+      errorEmailMessage ||
+      errorUsernameMessage ||
+      errorPasswordMessage ||
+      errorConfirmedPasswordMessage ||
+      isSubmitting
+    )
+      return;
+
+    setIsSubmitting(true);
+    const result = await registerUser({
+      firstName,
+      lastName,
+      username,
+      email,
+      password,
+      confirmedPassword,
+    });
+    setIsSubmitting(false);
+
+    if (!result.success) {
+      setServerFieldErrors(result.fieldErrors);
+      // A field error is already shown next to its input; only say something
+      // extra when the failure belongs to no field in particular.
+      setServerErrorMessage(Object.keys(result.fieldErrors).length > 0 ? null : t(result.message));
+      return;
     }
+    // TODO: the profile picture in `profileImageBuffer` is not sent yet.
+    navigate('/login');
   }
   return (
     <form className="mx-auto my-8 flex w-full flex-1 flex-col justify-center gap-8 sm:w-100">
@@ -115,10 +154,16 @@ export default function Register() {
           errorMessage={errorConfirmedPasswordMessage}
           formTrail={formTrail}
         />
+        {serverErrorMessage ? (
+          <span className="text-redPrimary text-xs first-letter:uppercase">
+            {serverErrorMessage}
+          </span>
+        ) : null}
         <ButtonWithIconPrimary
           type="submit"
           title={t('createAccount')}
           icon={<ArrowRightIcon className="text-blackText size-4" />}
+          disabled={isSubmitting}
           onClick={handleClickRegister}
         />
       </div>

@@ -33,5 +33,14 @@
   "resetPassword": "réinitialiser le mot de passe",
   "rememberIt": "vous vous en souvenez ?",
   "resetPasswordHint": "entrez l'e-mail associé à votre compte et nous vous enverrons un lien pour réinitialiser votre mot de passe",
-  "sendResetLink": "envoyer le lien de réinitialisation"
+  "sendResetLink": "envoyer le lien de réinitialisation",
+  "usernameAlreadyTaken": "ce nom d'utilisateur est déjà pris.",
+  "emailAlreadyUsed": "un compte utilise déjà cette adresse e-mail.",
+  "validationFailed": "veuillez vérifier les champs ci-dessus.",
+  "fieldTooLong": "cette valeur est trop longue.",
+  "passwordTooLong": "le mot de passe doit contenir au maximum 72 caractères.",
+  "invalidRequestBody": "la requête n'a pas pu être lue, veuillez réessayer.",
+  "notImplemented": "cette fonctionnalité n'est pas encore disponible.",
+  "somethingWentWrong": "une erreur est survenue, veuillez réessayer.",
+  "serverUnreachable": "impossible de joindre le serveur, veuillez réessayer."
 }

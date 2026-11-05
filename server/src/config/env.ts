@@ -1,0 +1,22 @@
+import dotenv from 'dotenv';
+import z from 'zod';
+
+dotenv.config();
+
+const EnvSchema = z.object({
+  PORT: z.coerce.number().default(3000),
+  MONGODB_URI: z.string().min(1),
+  BCRYPT_SALT_ROUNDS: z.coerce.number().min(10).default(12),
+});
+
+const parsedEnv = EnvSchema.safeParse(process.env);
+
+if (!parsedEnv.success) {
+  console.error('❌ Invalid environment. Copy server/.env.example to server/.env and fill it in.');
+  for (const issue of parsedEnv.error.issues) {
+    console.error(`   - ${issue.path.join('.')}: ${issue.message}`);
+  }
+  process.exit(1);
+}
+
+export const env = parsedEnv.data;

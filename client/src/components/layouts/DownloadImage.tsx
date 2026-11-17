@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { CameraIcon, PlusIcon } from '../components/Icons';
+import { CameraIcon, PlusIcon } from '../Icons';
 
 export function DownloadImage({
   imageBuffer,
@@ -62,7 +62,7 @@ export function DownloadImage({
       <div className="relative">
         <button
           type="button"
-          className={`bg-blackLight hover:border-orangePrimary flex size-20 cursor-pointer items-center justify-center overflow-hidden rounded-full border-2 border-dotted ${errorImageMessage ? 'border-redPrimary' : 'border-grayBorder'}`}
+          className={`bg-blackLight hover:border-orangePrimary flex size-20 items-center justify-center overflow-hidden rounded-full border-2 border-dotted ${errorImageMessage ? 'border-redPrimary' : 'border-grayBorder'}`}
           onClick={handleClickUploadImage}
         >
           {imageBuffer ? (

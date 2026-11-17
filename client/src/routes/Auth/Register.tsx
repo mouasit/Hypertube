@@ -3,6 +3,10 @@ import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
 import { registerUser } from '../../api/auth';
 import { ArrowRightIcon, FortyTwoIcon, GoogleIcon } from '../../components/Icons';
+import { ButtonWithIconPrimary } from '../../components/layouts/Buttons';
+import { DownloadImage } from '../../components/layouts/DownloadImage';
+import { Input, InputPassword } from '../../components/layouts/Inputs';
+import { LinkWithIconSecondary } from '../../components/layouts/Links';
 import {
   isValidConfirmedPassword,
   isValidEmail,
@@ -10,10 +14,6 @@ import {
   isValidPassword,
   isValidUsername,
 } from '../../Helpers';
-import { ButtonWithIconPrimary } from '../../layouts/Buttons';
-import { DownloadImage } from '../../layouts/DownloadImage';
-import { Input, InputPassword } from '../../layouts/Inputs';
-import { LinkWithIconSecondary } from '../../layouts/Links';
 import type { FieldErrors } from '../../../../common/types/Auth.types';
 
 export default function Register() {

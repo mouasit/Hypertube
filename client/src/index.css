@@ -1,8 +1,12 @@
 @import url('https://fonts.googleapis.com/css2?family=Geist:wght@300;600;700&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;700&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Geist+Mono:wght@300;400;500;700&display=swap');
 
 @import 'tailwindcss';
+
+@import 'shadcn/tailwind.css';
+
+@custom-variant dark (&:is(.dark *));
 @theme {
   --color-blackDark: #06060a;
   --color-blackLight: #1d1d22;
@@ -14,6 +18,7 @@
   --color-grayBorder: #ffffff1a;
   --color-orangePrimary: #f5ad32;
   --color-redPrimary: #fa6863;
+  --color-yellowRating: #f8b23c;
 
   --font-geist: 'Geist', sans-serif;
   --font-bricolageGrotesque: 'Bricolage Grotesque', sans-serif;
@@ -22,4 +27,12 @@
 
 body {
   @apply bg-blackDark font-geist text-whiteText px-4 md:px-6;
+}
+
+button {
+  @apply cursor-pointer;
+}
+
+input {
+  @apply outline-none;
 }

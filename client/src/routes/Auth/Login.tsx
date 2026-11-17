@@ -8,10 +8,10 @@ import {
   LockIcon,
   UserIcon,
 } from '../../components/Icons';
+import { ButtonWithIconPrimary } from '../../components/layouts/Buttons';
+import { InputPasswordWithIcon, InputWithIcon } from '../../components/layouts/Inputs';
+import { LinkWithIconSecondary } from '../../components/layouts/Links';
 import { isValidPassword, isValidUsername } from '../../Helpers';
-import { ButtonWithIconPrimary } from '../../layouts/Buttons';
-import { InputPasswordWithIcon, InputWithIcon } from '../../layouts/Inputs';
-import { LinkWithIconSecondary } from '../../layouts/Links';
 
 export default function Login() {
   const { t } = useTranslation();
@@ -30,7 +30,7 @@ export default function Login() {
     }
   }
   return (
-    <form className="mx-auto flex w-full flex-1 flex-col justify-center gap-8 sm:w-100">
+    <form className="mx-auto my-8 flex w-full flex-1 flex-col justify-center gap-8 sm:w-100">
       <div className="flex flex-col gap-4">
         <h1 className="font-bricolageGrotesque text-4xl first-letter:uppercase">{t('sign in')}</h1>
         <h2 className="flex items-center gap-1.5 text-sm">

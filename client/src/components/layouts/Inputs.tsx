@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { EyeIcon, EyeOffIcon } from '../components/Icons';
+import { controlBorderRadius, controlHeight } from '../../ui.constants';
+import { EyeIcon, EyeOffIcon } from '../Icons';
 import type { JSX } from 'react';
 
 export function Input({
@@ -30,12 +31,14 @@ export function Input({
         <label className="text-whiteText/80 text-xs first-letter:uppercase">{label}</label>
         <input
           type="text"
-          className={`placeholder:text-grayDark bg-blackLight flex h-13 w-full items-center gap-3 rounded-xl border px-4 outline-none placeholder:text-sm placeholder:first-letter:uppercase ${showErroMessage ? 'border-redPrimary' : 'border-grayBorder'}`}
+          className={`placeholder:text-grayDark bg-blackLight flex ${controlHeight} w-full items-center gap-3 ${controlBorderRadius} border px-4 placeholder:text-sm placeholder:first-letter:uppercase ${showErroMessage ? 'border-redPrimary' : 'border-grayBorder'}`}
           placeholder={placeholder}
           value={value}
           onChange={handleChangeInputValue}
         />
-        {showErroMessage ? <span className="text-redPrimary text-xs">{errorMessage}</span> : null}
+        {showErroMessage ? (
+          <span className="text-redPrimary text-xs first-letter:uppercase">{errorMessage}</span>
+        ) : null}
       </div>
     </div>
   );
@@ -68,18 +71,20 @@ export function InputWithIcon({
       <div className="flex flex-col gap-2">
         <label className="text-whiteText/80 text-xs first-letter:uppercase">{label}</label>
         <div
-          className={`bg-blackLight flex h-13 items-center gap-3 rounded-xl border px-4 ${showErroMessage ? 'border-redPrimary' : 'border-grayBorder'}`}
+          className={`bg-blackLight flex ${controlHeight} items-center gap-3 ${controlBorderRadius} border px-4 ${showErroMessage ? 'border-redPrimary' : 'border-grayBorder'}`}
         >
           {icon}
           <input
             type="text"
-            className="placeholder:text-grayDark w-full outline-none placeholder:text-sm placeholder:first-letter:uppercase"
+            className="placeholder:text-grayDark w-full placeholder:text-sm placeholder:first-letter:uppercase"
             placeholder={placeholder}
             value={value}
             onChange={handleChangeInputValue}
           />
         </div>
-        {showErroMessage ? <span className="text-redPrimary text-xs">{errorMessage}</span> : null}
+        {showErroMessage ? (
+          <span className="text-redPrimary text-xs first-letter:uppercase">{errorMessage}</span>
+        ) : null}
       </div>
     </div>
   );
@@ -128,19 +133,21 @@ export function InputPassword({
           ) : null}
         </div>
         <div
-          className={`bg-blackLight flex h-13 items-center justify-between gap-3 rounded-xl border px-4 ${showErroMessage ? 'border-redPrimary' : 'border-grayBorder'}`}
+          className={`bg-blackLight flex ${controlHeight} items-center justify-between gap-3 ${controlBorderRadius} border px-4 ${showErroMessage ? 'border-redPrimary' : 'border-grayBorder'}`}
         >
           <input
             type={showPassword ? 'text' : 'password'}
-            className="placeholder:text-grayDark w-full outline-none placeholder:text-sm placeholder:first-letter:uppercase"
+            className="placeholder:text-grayDark w-full placeholder:text-sm placeholder:first-letter:uppercase"
             placeholder={placeholder}
             onChange={handleChangeInputValue}
           />
-          <button type="button" className="cursor-pointer" onClick={handleClickShowPassword}>
+          <button type="button" className="" onClick={handleClickShowPassword}>
             {showPassword ? <EyeOffIcon className="size-4" /> : <EyeIcon className="size-4" />}
           </button>
         </div>
-        {showErroMessage ? <span className="text-redPrimary text-xs">{errorMessage}</span> : null}
+        {showErroMessage ? (
+          <span className="text-redPrimary text-xs first-letter:uppercase">{errorMessage}</span>
+        ) : null}
       </div>
     </div>
   );
@@ -191,20 +198,22 @@ export function InputPasswordWithIcon({
           ) : null}
         </div>
         <div
-          className={`bg-blackLight flex h-13 items-center justify-between gap-3 rounded-xl border px-4 ${showErroMessage ? 'border-redPrimary' : 'border-grayBorder'}`}
+          className={`bg-blackLight flex ${controlHeight} items-center justify-between gap-3 ${controlBorderRadius} border px-4 ${showErroMessage ? 'border-redPrimary' : 'border-grayBorder'}`}
         >
           {icon}
           <input
             type={showPassword ? 'text' : 'password'}
-            className="placeholder:text-grayDark w-full outline-none placeholder:text-sm placeholder:first-letter:uppercase"
+            className="placeholder:text-grayDark w-full placeholder:text-sm placeholder:first-letter:uppercase"
             placeholder={placeholder}
             onChange={handleChangeInputValue}
           />
-          <button type="button" className="cursor-pointer" onClick={handleClickShowPassword}>
+          <button type="button" className="" onClick={handleClickShowPassword}>
             {showPassword ? <EyeOffIcon className="size-4" /> : <EyeIcon className="size-4" />}
           </button>
         </div>
-        {showErroMessage ? <span className="text-redPrimary text-xs">{errorMessage}</span> : null}
+        {showErroMessage ? (
+          <span className="text-redPrimary text-xs first-letter:uppercase">{errorMessage}</span>
+        ) : null}
       </div>
     </div>
   );

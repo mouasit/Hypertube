@@ -3,17 +3,17 @@ import { RootLayout } from './components/RootLayout';
 import ForgetPassword from './routes/Auth/ForgetPassword';
 import Login from './routes/Auth/Login';
 import Register from './routes/Auth/Register';
+import EditProfile from './routes/EditProfile';
 import { Home } from './routes/Home';
+import LandinPage from './routes/LandinPage';
+import NotFound from './routes/NotFound';
+import Settings from './routes/Settings';
 
 export const routeConfig = createBrowserRouter([
   {
     path: '/',
     element: <RootLayout />,
     children: [
-      {
-        path: '',
-        element: <Home />,
-      },
       {
         path: '/Login',
         element: <Login />,
@@ -25,6 +25,30 @@ export const routeConfig = createBrowserRouter([
       {
         path: '/ForgetPassword',
         element: <ForgetPassword />,
+      },
+      {
+        path: '/EditProfile',
+        element: <EditProfile />,
+      },
+      {
+        path: '/Settings',
+        element: <Settings />,
+      },
+      {
+        path: '',
+        element: <Home />,
+      },
+      {
+        path: '/Home',
+        element: <Home />,
+      },
+      {
+        path: '/LandingPage',
+        element: <LandinPage />,
+      },
+      {
+        path: '*',
+        element: <NotFound />,
       },
     ],
   },

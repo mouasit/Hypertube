@@ -1,6 +1,8 @@
+import { startTransition } from 'react';
 import { Link } from 'react-router-dom';
 import { twMerge } from 'tailwind-merge';
 import { controlBorderRadius, controlHeight } from '../../ui.constants';
+import { ArrowRightIcon } from '../Icons';
 import type { JSX } from 'react';
 
 export function LinkPrimary({
@@ -55,16 +57,48 @@ export function UserMenuItem({
   title,
   icon,
   className,
+  setShowMenu,
 }: {
   to: string;
   title: string;
   icon: JSX.Element;
   className?: string;
+  setShowMenu: React.Dispatch<React.SetStateAction<boolean>>;
 }) {
+  function handleClickMenuItem() {
+    startTransition(() => setShowMenu(false));
+  }
   return (
-    <Link to={to} className={twMerge('flex items-center gap-4', className)}>
+    <Link
+      to={to}
+      className={twMerge('flex w-full items-center gap-4', className)}
+      onClick={handleClickMenuItem}
+    >
       {icon}
       <span className="text-sm first-letter:uppercase">{title}</span>
+    </Link>
+  );
+}
+
+export function LinkBack({
+  title,
+  to,
+  className,
+}: {
+  title: string;
+  to: string;
+  className?: string;
+}) {
+  return (
+    <Link
+      to={to}
+      className={twMerge(
+        'text-grayText hover:text-whitePrimary group flex items-center gap-2 text-sm',
+        className,
+      )}
+    >
+      <ArrowRightIcon className="group-hover:text-whitePrimary size-4 rotate-180" />
+      <span className="first-letter:uppercase">{title}</span>
     </Link>
   );
 }

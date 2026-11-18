@@ -1,6 +1,18 @@
 import app from './app';
+import { connectDB } from './config/db';
+import { env } from './config/env';
 
-const PORT = 3000;
-app.listen(PORT, () => {
-  console.log(`🚀 Server running on http://localhost:${PORT}`);
-});
+async function startServer() {
+  try {
+    await connectDB();
+  } catch (error) {
+    console.error('❌ Could not connect to MongoDB:', error);
+    process.exit(1);
+  }
+
+  app.listen(env.PORT, () => {
+    console.log(`🚀 Server running on http://localhost:${env.PORT}`);
+  });
+}
+
+startServer();

@@ -41,12 +41,14 @@ export function ButtonWithIconPrimary({
   icon,
   className,
   type,
+  disabled,
   onClick,
 }: {
   title: string;
   icon: JSX.Element;
   className?: string;
   type?: 'button' | 'submit';
+  disabled?: boolean;
   onClick?: (event: React.MouseEvent<HTMLButtonElement>) => void | {};
 }) {
   function handleClickButton(event: React.MouseEvent<HTMLButtonElement>) {
@@ -60,8 +62,9 @@ export function ButtonWithIconPrimary({
   return (
     <button
       type={type || 'button'}
+      disabled={disabled}
       className={twMerge(
-        `bg-whitePrimary text-blackText ${controlHeight} flex w-full items-center justify-center gap-3 ${controlBorderRadius} px-3 font-semibold`,
+        `bg-whitePrimary text-blackText ${controlHeight} flex w-full items-center justify-center gap-3 ${controlBorderRadius} cursor-pointer px-3 font-semibold disabled:cursor-not-allowed disabled:opacity-60`,
         className,
       )}
       onClick={handleClickButton}

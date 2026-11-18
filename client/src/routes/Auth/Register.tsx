@@ -27,13 +27,10 @@ export default function Register() {
   const [confirmedPassword, setConfirmedPassword] = useState<string>('');
   const [formTrail, setFormTrail] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
-  // Errors only the server can know about — "username already taken" and the
-  // like. Values are i18n keys, same as the local ones.
   const [serverFieldErrors, setServerFieldErrors] = useState<FieldErrors>({});
   const [serverErrorMessage, setServerErrorMessage] = useState<string | null>(null);
   const navigate = useNavigate();
 
-  // Any edit invalidates what the server told us about the previous attempt.
   useEffect(() => {
     setServerFieldErrors({});
     setServerErrorMessage(null);
@@ -86,8 +83,6 @@ export default function Register() {
 
     if (!result.success) {
       setServerFieldErrors(result.fieldErrors);
-      // A field error is already shown next to its input; only say something
-      // extra when the failure belongs to no field in particular.
       setServerErrorMessage(Object.keys(result.fieldErrors).length > 0 ? null : t(result.message));
       return;
     }

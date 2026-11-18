@@ -3,8 +3,6 @@ import { connectDB } from './config/db';
 import { env } from './config/env';
 
 async function startServer() {
-  // Connecting first means the server never accepts a request it cannot serve:
-  // a bad URI fails loudly at boot instead of as a 500 on someone's register.
   try {
     await connectDB();
   } catch (error) {

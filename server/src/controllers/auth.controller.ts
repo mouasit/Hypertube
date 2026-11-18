@@ -4,7 +4,6 @@ import { RegisterSchema } from '../../../common/schema/Auth.schema';
 import { FieldErrors, PublicUser } from '../../../common/types/Auth.types';
 import { UserDocument, UserModel } from '../models/User.model';
 
-/** Keeps the first failing rule per field, already shaped for the form. */
 function toFieldErrors(error: ZodError): FieldErrors {
   const fieldErrors: FieldErrors = {};
   for (const issue of error.issues) {
@@ -14,12 +13,6 @@ function toFieldErrors(error: ZodError): FieldErrors {
   return fieldErrors;
 }
 
-/**
- * A unique index rejects a duplicate with a raw Mongo error, not a friendly
- * one. Translating it here is what turns a 500 into "username already taken"
- * under the right input. Relying on the index instead of a prior `findOne`
- * also closes the race between two people registering the same name at once.
- */
 function toDuplicateFieldErrors(error: unknown): FieldErrors | null {
   const mongoError = error as { code?: number; keyPattern?: Record<string, unknown> };
   if (mongoError?.code !== 11000 || !mongoError.keyPattern) return null;
@@ -43,8 +36,6 @@ function toPublicUser(user: UserDocument): PublicUser {
 }
 
 export const register = async (req: Request, res: Response) => {
-  // The form already validated this, but the form is only a suggestion —
-  // anything can POST here, so the same schema runs again for real.
   const parsedBody = RegisterSchema.safeParse(req.body);
   if (!parsedBody.success) {
     return res.status(400).json({
@@ -56,7 +47,6 @@ export const register = async (req: Request, res: Response) => {
   const { firstName, lastName, username, email, password } = parsedBody.data;
 
   try {
-    // `password` is the plain one here; the model's pre-save hook hashes it.
     const user = await UserModel.create({ firstName, lastName, username, email, password });
     return res.status(201).json({ user: toPublicUser(user) });
   } catch (error) {
@@ -89,7 +79,5 @@ export function authorization42(_req: Request, res: Response) {
 export function authorizated42(req: Request, res: Response) {
   const { code } = req.query;
   console.log('code:', code);
-  // Still a stub, but it has to answer: a handler that returns without touching
-  // `res` leaves the browser hanging until it times out.
   res.send('Authorization code received');
 }

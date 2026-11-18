@@ -17,14 +17,7 @@ app.use('/auth', authRoutes);
 app.use('/movies', moviesRoutes);
 // app.use('/api', authMiddleware);
 
-/**
- * Last in the chain, and the only place a four-argument signature means
- * "error handler" to Express. Without it, a body that is not valid JSON gets
- * Express's own HTML page — stack trace and file paths included — which the
- * client cannot parse and would report as "server unreachable".
- */
 app.use((error: unknown, _req: Request, res: Response, _next: NextFunction) => {
-  // What `express.json()` throws when the body is not parseable.
   if (error instanceof SyntaxError && 'body' in error) {
     return res.status(400).json({ message: 'invalidRequestBody' });
   }

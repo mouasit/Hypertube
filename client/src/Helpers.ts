@@ -6,10 +6,6 @@ export function isEmpty(str: string): boolean {
   return str.trim() === '';
 }
 
-/**
- * Runs one field of the shared schema and translates the first failing rule.
- * The schema stores i18n keys as messages, so `t` turns them into sentences.
- */
 function checkField(schema: ZodType<unknown>, value: string, t: TFunction): string | null {
   const result = schema.safeParse(value);
   if (result.success) return null;

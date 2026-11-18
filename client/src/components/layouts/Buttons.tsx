@@ -3,6 +3,39 @@ import { Language } from '../../../../common/types/Languages.types';
 import { controlBorderRadius, controlHeight, glassShape } from '../../ui.constants';
 import type { JSX } from 'react';
 
+export function ButtonPrimary({
+  title,
+  className,
+  type,
+  onClick,
+}: {
+  title: string;
+  className?: string;
+  type?: 'button' | 'submit';
+  onClick?: (event: React.MouseEvent<HTMLButtonElement>) => void | {};
+}) {
+  function handleClickButton(event: React.MouseEvent<HTMLButtonElement>) {
+    if (onClick) {
+      if (type === 'submit') {
+        event.preventDefault();
+      }
+      onClick(event);
+    }
+  }
+  return (
+    <button
+      type={type || 'button'}
+      className={twMerge(
+        `bg-whitePrimary text-blackText ${controlHeight} flex w-full items-center justify-center gap-3 ${controlBorderRadius} px-3 font-semibold`,
+        className,
+      )}
+      onClick={handleClickButton}
+    >
+      <span className="first-letter:uppercase">{title}</span>
+    </button>
+  );
+}
+
 export function ButtonWithIconPrimary({
   title,
   icon,

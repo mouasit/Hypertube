@@ -1,4 +1,5 @@
 import { getAllMovies } from '@/Api';
+import Footer from '@/components/Footer';
 import {
   Carousel,
   CarouselContent,
@@ -6,6 +7,7 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from '@/components/ui/carousel';
+import { SearchContext } from '@/context/SearchContextProvider';
 import { useContext, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { twMerge } from 'tailwind-merge';
@@ -17,13 +19,14 @@ import {
   CriterionSort,
 } from '../../../common/types/Criteria.types';
 import { Movie } from '../../../common/types/Movie.types';
-import { ChevDownIcon, ClockIcon, PlayIcon, StarIcon } from '../components/Icons';
+import { ChevDownIcon, ClockIcon, PlayIcon, SearchIcon, StarIcon } from '../components/Icons';
 import { ButtonWithIconPrimary } from '../components/layouts/Buttons';
 import { MoviesContext } from '../context/MoviesContextProvider';
 import { controlBorderRadius, glassShape } from '../ui.constants';
 
 const MOVIES_PER_PAGE = 30;
 const OLDEST_MOVIE_YEAR = 1900;
+const SEARCH_DEBOUNCE_DELAY_MS = 500;
 const MAX_RATING = 9;
 const CATEGORIES: string[] = [
   'Action',
@@ -56,11 +59,17 @@ const CATEGORIES: string[] = [
 
 export function Home() {
   const { newReleasesMovies } = useContext(MoviesContext);
+  const { searchValue } = useContext(SearchContext);
+  const { t } = useTranslation();
+
   return (
     <>
       <HeroSection />
       <NewReleasesMoviesSection />
-      {newReleasesMovies ? <AllMovies /> : null}
+      {newReleasesMovies ? (
+        <AllMovies sectionTitle={t('allMovies')} newReleasesMovies={newReleasesMovies} />
+      ) : null}
+      {searchValue.length ? <SearchResultsView searchValue={searchValue} /> : null}
     </>
   );
 }
@@ -146,10 +155,49 @@ function NewReleasesMoviesSection() {
       </Carousel>
     );
 }
+export function SearchResultsView({ searchValue }: { searchValue: string }) {
+  const [debouncedSearchValue, setDebouncedSearchValue] = useState<string>('');
+  useEffect(() => {
+    document.body.style.overflow = 'hidden';
 
-function AllMovies() {
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, []);
+  useEffect(() => {
+    const timeout = setTimeout(
+      () => setDebouncedSearchValue(searchValue),
+      SEARCH_DEBOUNCE_DELAY_MS,
+    );
+    return () => clearTimeout(timeout);
+  }, [searchValue]);
+  return (
+    <div
+      data-scroll-container
+      className="bg-blackDark fixed inset-0 flex flex-col overflow-auto px-4 pt-21 md:px-6"
+    >
+      <div className="flex flex-1 flex-col">
+        {debouncedSearchValue ? (
+          <AllMovies searchValue={debouncedSearchValue} />
+        ) : (
+          <SkeletonLoadingWithCriteria />
+        )}
+      </div>
+      <Footer />
+    </div>
+  );
+}
+
+function AllMovies({
+  sectionTitle,
+  newReleasesMovies,
+  searchValue,
+}: {
+  sectionTitle?: string;
+  newReleasesMovies?: Movie[];
+  searchValue?: string;
+}) {
   const { t } = useTranslation();
-  const { newReleasesMovies } = useContext(MoviesContext);
   const loadMoreRef = useRef<HTMLDivElement | null>(null);
   const [allMovies, setAllMovies] = useState<Movie[] | null>(null);
   const [isLoadingMovies, setIsLoadingMovies] = useState<boolean>(false);
@@ -199,7 +247,12 @@ function AllMovies() {
     category: getSelectedFilterOptionValue({ criteria, criterionId: 'genre' }),
     year: getSelectedFilterOptionValue({ criteria, criterionId: 'year' }),
     rating: getSelectedFilterOptionValue({ criteria, criterionId: 'rating' }),
+    ...(searchValue && {
+      searchedMovieName: searchValue,
+    }),
   };
+
+  const showNoMovieFoundMessage: boolean = Boolean(searchValue && !isLoadingMovies);
 
   const moviesNotInNewReleasesMovies: Movie[] | null = allMovies
     ? newReleasesMovies
@@ -222,15 +275,18 @@ function AllMovies() {
           selectedCriteria.year === 'all'
             ? movies
             : movies.filter((movie) => movie.productionYear === Number(selectedCriteria.year));
-        const currentAllMovies: Movie[] = allMovies || [];
-        const currentAllMoviesImdbCodes: string[] = currentAllMovies.map((movie) => movie.imdbCode);
-        const updatedAllMovies: Movie[] = [
-          ...currentAllMovies,
-          ...moviesOfSelectedYear.filter(
-            (movie) => !currentAllMoviesImdbCodes.includes(movie.imdbCode),
-          ),
-        ];
-        setAllMovies(updatedAllMovies);
+        setAllMovies((previousAllMovies) => {
+          const currentAllMovies: Movie[] = previousAllMovies || [];
+          const currentAllMoviesImdbCodes: string[] = currentAllMovies.map(
+            (movie) => movie.imdbCode,
+          );
+          return [
+            ...currentAllMovies,
+            ...moviesOfSelectedYear.filter(
+              (movie) => !currentAllMoviesImdbCodes.includes(movie.imdbCode),
+            ),
+          ];
+        });
       })
       .catch((error) => {
         if (error.name === 'AbortError') return;
@@ -242,7 +298,15 @@ function AllMovies() {
     return () => {
       controller.abort();
     };
-  }, [pageNumber, criteria]);
+  }, [pageNumber, criteria, searchValue]);
+  useEffect(() => {
+    if (searchValue?.length) {
+      setAllMovies(null);
+      setPageNumber(1);
+      setHasMoreMovies(true);
+    }
+  }, [searchValue]);
+
   useEffect(() => {
     if (!allMovies || !hasMoreMovies) return;
     const observer = new IntersectionObserver((entries) => {
@@ -261,9 +325,11 @@ function AllMovies() {
   }, [allMovies, isLoadingMovies, hasMoreMovies]);
   if (moviesNotInNewReleasesMovies)
     return (
-      <div className="mt-13">
-        <div className="sm:felx-row flex flex-col justify-between gap-3 md:flex-row md:items-center">
-          <h2 className="font-bricolageGrotesque text-2xl">{t('allMovies')}</h2>
+      <div className={`mt-13 ${showNoMovieFoundMessage ? 'flex flex-1 flex-col' : ''}`}>
+        <div className="flex flex-col justify-between gap-3 sm:flex-row md:flex-row md:items-center">
+          {sectionTitle ? (
+            <h2 className="font-bricolageGrotesque text-2xl">{sectionTitle}</h2>
+          ) : null}
           <div
             className={`bg-blackLight ${controlBorderRadius} border-grayBorder flex w-full justify-between gap-2 border p-1 text-xs sm:w-auto`}
           >
@@ -280,19 +346,36 @@ function AllMovies() {
             ))}
           </div>
         </div>
-        <div className="mt-6 flex flex-wrap gap-x-[4%] gap-y-4 sm:gap-x-[2.7%] lg:gap-x-[1.7%] xl:gap-x-[1.3%] 2xl:gap-x-[0.9%]">
-          {moviesNotInNewReleasesMovies.map((movie) => (
-            <div
-              key={movie.imdbCode}
-              className="relative h-64 w-[48%] sm:w-[31.5%] lg:w-[23.7%] xl:w-[18.9%] 2xl:w-[15.9%]"
-            >
-              <MovieCard
-                movie={movie}
-                className="absolute inset-0 hover:z-10 hover:h-87 hover:scale-105"
-              />
+        <div
+          className={`mt-6 flex flex-wrap gap-x-[4%] gap-y-4 sm:gap-x-[2.7%] lg:gap-x-[1.7%] xl:gap-x-[1.3%] 2xl:gap-x-[0.9%] ${showNoMovieFoundMessage ? 'flex-1' : ''}`}
+        >
+          {moviesNotInNewReleasesMovies.length ? (
+            moviesNotInNewReleasesMovies.map((movie) => (
+              <div
+                key={movie.imdbCode}
+                className="relative h-64 w-[48%] sm:w-[31.5%] lg:w-[23.7%] xl:w-[18.9%] 2xl:w-[15.9%]"
+              >
+                <MovieCard
+                  movie={movie}
+                  className="absolute inset-0 hover:z-10 hover:h-87 hover:scale-105"
+                />
+              </div>
+            ))
+          ) : showNoMovieFoundMessage ? (
+            <div className="flex flex-1 flex-col items-center justify-center">
+              <div className="bg-blackLight border-grayBorder flex size-20 items-center justify-center rounded-full border">
+                <SearchIcon className="size-9" />
+              </div>
+              <div className="mt-4 flex flex-col items-center">
+                <span className="font-bricolageGrotesque text-xl">
+                  {t('noTitlesMatchYourSearch')}
+                </span>
+                <span className="text-grayText text-xs">{t('noTitlesMatchYourSearchHint')}</span>
+              </div>
             </div>
-          ))}
+          ) : null}
         </div>
+
         <div ref={loadMoreRef} />
         {isLoadingMovies ? <SkeletonLoading /> : null}
       </div>
@@ -311,7 +394,7 @@ function MovieCard({ movie, className }: { movie: Movie; className?: string }) {
     >
       <div className="relative flex h-45 items-center justify-center">
         <img
-          src={movie.backdropImageUrl ?? movie.thumbUrl}
+          src={movie.thumbUrl ?? movie.backdropImageUrl}
           alt="movie"
           className={`bg-blackLight size-full object-cover ${controlBorderRadius} border-grayBorder border group-hover:rounded-none group-hover:border-none`}
         />
@@ -490,10 +573,48 @@ function CriterionItem({
   );
 }
 
-function SkeletonLoading() {
+function SkeletonLoadingWithCriteria() {
+  const { t } = useTranslation();
+  const defaultCriteriaLabels: { id: CriterionId; value: string }[] = [
+    { id: 'sort', value: t(`sortOptions.${CriterionSortSchema.options[0]}`) },
+    { id: 'genre', value: t('all') },
+    { id: 'year', value: t('all') },
+    { id: 'rating', value: t('all') },
+  ];
+  return (
+    <div className="mt-13 flex flex-col">
+      <div
+        className={`bg-blackLight ${controlBorderRadius} border-grayBorder flex w-full justify-between gap-2 border p-1 text-xs sm:w-fit`}
+      >
+        {defaultCriteriaLabels.map((criterion) => (
+          <button
+            key={criterion.id}
+            type="button"
+            disabled
+            className={`flex cursor-default items-center p-3 ${controlBorderRadius}`}
+          >
+            <div className="flex items-center gap-2">
+              <span className="text-grayText first-letter:uppercase">{t(criterion.id)}</span>
+              <span className="first-letter:uppercase">{criterion.value}</span>
+            </div>
+            <ChevDownIcon className="ml-2 size-4" />
+          </button>
+        ))}
+      </div>
+      <SkeletonLoading className="mt-10" />
+    </div>
+  );
+}
+
+function SkeletonLoading({ className }: { className?: string }) {
   const cards = Array.from({ length: 6 });
   return (
-    <div className="mt-4 flex items-center justify-between gap-x-[4%] gap-y-4 overflow-hidden sm:gap-x-[2.7%] lg:gap-x-[1.7%] xl:gap-x-[1.3%] 2xl:gap-x-[0.9%]">
+    <div
+      className={twMerge(
+        'mt-4 flex items-center justify-between gap-x-[4%] gap-y-4 overflow-hidden sm:gap-x-[2.7%] lg:gap-x-[1.7%] xl:gap-x-[1.3%] 2xl:gap-x-[0.9%]',
+        className,
+      )}
+    >
       {cards.map((_, index) => (
         <div
           key={index}

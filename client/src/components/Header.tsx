@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { SearchContext } from '@/context/SearchContextProvider';
+import { useContext, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useMatch } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { twMerge } from 'tailwind-merge';
 import { controlBorderRadius, controlHeight, glassShape } from '../ui.constants';
 import {
@@ -16,7 +17,6 @@ import {
 import { ButtonNav, LanguageSwitchButton } from './layouts/Buttons';
 import { LinkPrimary, UserMenuItem } from './layouts/Links';
 import type { Language } from '../../../common/types/Languages.types';
-import type { PathMatch } from 'react-router-dom';
 
 const languages: Language[] = [
   { code: 'en', name: 'English' },
@@ -28,52 +28,66 @@ export default function Header() {
   const [showMobileSearchBar, setShowMobileSearchBar] = useState<boolean>(false);
   const [showMobileNav, setShowMobileNav] = useState<boolean>(false);
   const [isScrolled, setIsScrolled] = useState<boolean>(false);
+  const { searchValue, setSearchValue } = useContext(SearchContext);
+  const isSearchViewOpen: boolean = searchValue.length > 0;
   const isUserAuthenticated: boolean = true;
 
+  function handleClickLogoCloseSearchView() {
+    setSearchValue('');
+  }
+
   useEffect(() => {
-    function handleScrollUpdateHeaderBackground() {
-      setIsScrolled(window.scrollY > 0);
+    function handleScrollUpdateHeaderBackground(event: Event) {
+      if (event.target === document) setIsScrolled(window.scrollY > 0);
+      else if (
+        event.target instanceof HTMLElement &&
+        event.target.hasAttribute('data-scroll-container')
+      )
+        setIsScrolled(event.target.scrollTop > 0);
     }
-    window.addEventListener('scroll', handleScrollUpdateHeaderBackground);
-    return () => window.removeEventListener('scroll', handleScrollUpdateHeaderBackground);
+    window.addEventListener('scroll', handleScrollUpdateHeaderBackground, true);
+    return () => window.removeEventListener('scroll', handleScrollUpdateHeaderBackground, true);
   }, []);
+
+  useEffect(() => {
+    setIsScrolled(!isSearchViewOpen && window.scrollY > 0);
+  }, [isSearchViewOpen]);
 
   return (
     <div
-      className={`fixed top-0 left-0 z-20 flex h-20 w-full items-center justify-between gap-3 px-4 md:px-6 ${showMobileNav ? 'bg-blackDark' : isScrolled ? 'bg-white/1 shadow-2xl backdrop-blur-lg' : ''}`}
+      className={`fixed top-0 left-0 z-20 flex h-20 w-full items-center justify-between gap-3 px-4 md:px-6 ${showMobileNav ? 'bg-blackDark' : ''}`}
     >
-      {showMobileSearchBar ? (
-        <SearchBar setShowMobileSearchBar={setShowMobileSearchBar} className="lg:hidden" />
+      {isScrolled && !showMobileNav ? (
+        <div className="absolute inset-0 -z-10 bg-white/1 shadow-2xl backdrop-blur-lg" />
+      ) : null}
+      <Link
+        to="/"
+        className={`shrink-0 ${showMobileSearchBar ? 'hidden' : ''} lg:block`}
+        onClick={handleClickLogoCloseSearchView}
+      >
+        <img src="/logo.svg" alt="logo" className="w-[9.54rem]" />
+      </Link>
+      {isUserAuthenticated ? (
+        <AuthenticatedUserHeaderLayouts
+          showMobileSearchBar={showMobileSearchBar}
+          setShowMobileSearchBar={setShowMobileSearchBar}
+          showMobileNav={showMobileNav}
+          setShowMobileNav={setShowMobileNav}
+        />
       ) : (
-        <>
-          <Link to="/" className="shrink-0">
-            <img src="/logo.svg" alt="logo" className="w-[9.54rem]" />
-          </Link>
-          {isUserAuthenticated ? (
-            <AuthenticatedUserHeaderLayouts
-              setShowMobileSearchBar={setShowMobileSearchBar}
-              showMobileNav={showMobileNav}
-              setShowMobileNav={setShowMobileNav}
-            />
-          ) : (
-            <GuestUserHeaderLayouts />
-          )}
-        </>
+        <GuestUserHeaderLayouts />
       )}
     </div>
   );
 }
 
 function GuestUserHeaderLayouts() {
-  const showSigInButton: PathMatch<string> | null = useMatch('/');
   const { t } = useTranslation();
 
   return (
     <div className="flex items-center gap-3">
       <LanguageSwitchDropdown />
-      {showSigInButton ? (
-        <LinkPrimary to="/login" title={t('sign in')} className="w-22 md:w-32" />
-      ) : null}
+      <LinkPrimary to="/login" title={t('sign in')} className="w-22 md:w-32" />
     </div>
   );
 }
@@ -81,12 +95,17 @@ function GuestUserHeaderLayouts() {
 function AuthenticatedUserHeaderLayouts({
   showMobileNav,
   setShowMobileNav,
+  showMobileSearchBar,
   setShowMobileSearchBar,
 }: {
   setShowMobileSearchBar: React.Dispatch<React.SetStateAction<boolean>>;
   showMobileNav: boolean;
+  showMobileSearchBar: boolean;
   setShowMobileNav: React.Dispatch<React.SetStateAction<boolean>>;
 }) {
+  const { pathname } = useLocation();
+  const showSearchBar: boolean = ['/', '/home'].includes(pathname.toLowerCase());
+
   function handleClickSearch() {
     setShowMobileSearchBar(true);
   }
@@ -98,7 +117,13 @@ function AuthenticatedUserHeaderLayouts({
   }
   return (
     <>
-      <SearchBar className="hidden lg:flex" />
+      {showSearchBar ? (
+        <SearchBar
+          className={`hidden ${showMobileSearchBar ? 'flex' : ''} lg:flex`}
+          setShowMobileSearchBar={setShowMobileSearchBar}
+          showMobileSearchBar={showMobileSearchBar}
+        />
+      ) : null}
       <div className="hidden items-center gap-3 lg:flex">
         <LanguageSwitchDropdown />
         <UserDropdown />
@@ -111,43 +136,42 @@ function AuthenticatedUserHeaderLayouts({
           className="lg:hidden"
         />
       ) : (
-        <div className="flex items-center gap-3 lg:hidden">
-          <ButtonNav icon={<SearchIcon className="size-5" />} onClick={handleClickSearch} />
+        <div className={`flex items-center ${showMobileSearchBar ? 'hidden' : ''} gap-3 lg:hidden`}>
+          {showSearchBar ? (
+            <ButtonNav icon={<SearchIcon className="size-5" />} onClick={handleClickSearch} />
+          ) : null}
           <ButtonNav icon={<MenuIcon className="size-5" />} onClick={handleClickMenu} />
           <ButtonNav icon={<LogoutIcon className="size-5" />} />
         </div>
       )}
-      {showMobileNav ? <MobileMenu /> : null}
+      {showMobileNav ? <MobileMenu setShowMobileNav={setShowMobileNav} /> : null}
     </>
   );
 }
 
 function SearchBar({
   className,
+  showMobileSearchBar,
   setShowMobileSearchBar,
 }: {
+  setShowMobileSearchBar: React.Dispatch<React.SetStateAction<boolean>>;
+  showMobileSearchBar: boolean;
   className?: string;
-  setShowMobileSearchBar?: React.Dispatch<React.SetStateAction<boolean>>;
 }) {
+  const { searchValue, setSearchValue } = useContext(SearchContext);
+  const inputRef = useRef<HTMLInputElement | null>(null);
   const { t } = useTranslation();
-  const [showClearSearchTextButton, setShowClearSearchTextButton] = useState<boolean>(false);
-  const [searchValue, setSearchValue] = useState<string>('');
+  const showClearSearchTextButton: boolean = searchValue.length > 0 || showMobileSearchBar;
 
   function handleChangeSearchText(event: React.ChangeEvent<HTMLInputElement>) {
-    const searchText: string = event.target.value;
-    setSearchValue(searchText);
-    if (searchText.length > 0) setShowClearSearchTextButton(true);
-    else setShowClearSearchTextButton(false);
+    setSearchValue(event.target.value);
   }
 
   function handleClickClearSearchText() {
-    if (setShowMobileSearchBar) {
-      setShowMobileSearchBar(false);
-    } else {
-      setSearchValue('');
-      setShowClearSearchTextButton(false);
-    }
+    setSearchValue('');
+    setShowMobileSearchBar(false);
   }
+
   return (
     <div
       className={twMerge(
@@ -157,18 +181,18 @@ function SearchBar({
     >
       <SearchIcon className="size-4" />
       <input
+        ref={inputRef}
         type="text"
         placeholder={t('searchPlaceHolder')}
         value={searchValue}
         onChange={handleChangeSearchText}
         className="text-whiteText w-full bg-transparent text-sm placeholder:first-letter:uppercase"
-        {...(setShowMobileSearchBar ? { autoFocus: true } : {})}
       />
-      {showClearSearchTextButton || setShowMobileSearchBar ? (
+      {showClearSearchTextButton ? (
         <button
           type="button"
           aria-label="Clear search"
-          className="text-grayText hover:text-whiteText flex size-5 shrink-0 items-center justify-center rounded-full bg-white/10 hover:bg-white/20"
+          className={`text-grayText hover:text-whiteText flex size-5 shrink-0 items-center justify-center rounded-full bg-white/10 hover:bg-white/20 ${!searchValue.length && showMobileSearchBar ? 'lg:hidden' : ''}`}
           onClick={handleClickClearSearchText}
         >
           <CloseIcon className="size-3.5" />
@@ -245,7 +269,11 @@ function LanguageSwitchDropdown() {
   );
 }
 
-function MobileMenu() {
+function MobileMenu({
+  setShowMobileNav,
+}: {
+  setShowMobileNav: React.Dispatch<React.SetStateAction<boolean>>;
+}) {
   const { t } = useTranslation();
   useEffect(() => {
     document.body.style.overflow = 'hidden';
@@ -260,10 +288,20 @@ function MobileMenu() {
         <UserCard />
       </div>
       <div className="border-grayBorder border-t py-4">
-        <UserMenuItem to="/" title={t('editProfile')} icon={<UserIcon className="size-5" />} />
+        <UserMenuItem
+          to="/EditProfile"
+          title={t('editProfile')}
+          icon={<UserIcon className="size-5" />}
+          setShowMenu={setShowMobileNav}
+        />
       </div>
       <div className="border-grayBorder border-t py-4">
-        <UserMenuItem to="/" title={t('settings')} icon={<SettingsIcon className="size-5" />} />
+        <UserMenuItem
+          to="/Settings"
+          title={t('settings')}
+          icon={<SettingsIcon className="size-5" />}
+          setShowMenu={setShowMobileNav}
+        />
       </div>
       <div className="border-grayBorder border-t pt-4">
         <div className="mb-3 flex items-center gap-2.5">
@@ -327,6 +365,7 @@ function UserImage({ shortName, className }: { shortName: string; className?: st
 }
 
 function UserDropdown() {
+  const { t } = useTranslation();
   const [showDropdown, setShowDropdown] = useState<boolean>(false);
   const dropdownRef = useRef<HTMLDivElement | null>(null);
 
@@ -360,16 +399,18 @@ function UserDropdown() {
           </div>
           <div className="mt-4 flex flex-col px-1.5">
             <UserMenuItem
-              to="/"
-              title="Edit profile"
+              to="/EditProfile"
+              title={t('editProfile')}
               icon={<UserIcon className="size-5" />}
               className="rounded-md px-4 py-2.5 hover:bg-white/10"
+              setShowMenu={setShowDropdown}
             />
             <UserMenuItem
-              to="/"
-              title="Settings"
+              to="/Settings"
+              title={t('settings')}
               icon={<SettingsIcon className="size-5" />}
               className="rounded-md px-4 py-2.5 hover:bg-white/10"
+              setShowMenu={setShowDropdown}
             />
           </div>
         </div>

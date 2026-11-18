@@ -87,5 +87,17 @@
     "Thriller": "thriller",
     "War": "war",
     "Western": "western"
-  }
+  },
+  "noTitlesMatchYourSearch": "No titles match your search",
+  "noTitlesMatchYourSearchHint": "Try a different name, or adjust your filters.",
+  "updateYourProfileDetails": "update your profile details.",
+  "saveChanges": "save changes",
+  "backToWatchingMovies": "back to watching movies",
+  "manageYourAccountEmail": "manage the email address linked to your account.",
+  "landingTitle": "The films that built cinema.",
+  "landingDescription": "Hypertube pulls restorations of the films that built cinema straight from the swarm — no queues, no ads. Press play and the first frames are already rolling while the rest arrives.",
+  "getStartedFree": "Get started — it's free",
+  "notFound": "not found",
+  "pageDoesNotExist": "This page doesn't exist.",
+  "homePage": "home page"
 }

@@ -46,6 +46,7 @@
   "notImplemented": "this feature is not available yet.",
   "somethingWentWrong": "something went wrong, please try again.",
   "serverUnreachable": "cannot reach the server, please try again.",
+  "invalidCredentials": "wrong username or password.",
   "editProfile": "edit profile",
   "settings": "settings",
   "language": "language",

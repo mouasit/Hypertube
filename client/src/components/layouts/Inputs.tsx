@@ -16,7 +16,7 @@ export function Input({
   label: string;
   placeholder: string;
   value?: string;
-  setValue?: React.Dispatch<React.SetStateAction<string>>;
+  setValue?: (value: string) => void;
   formTrail?: boolean;
   errorMessage?: string | null;
 }) {
@@ -57,7 +57,7 @@ export function InputWithIcon({
   placeholder: string;
   icon: JSX.Element;
   value?: string;
-  setValue?: React.Dispatch<React.SetStateAction<string>>;
+  setValue?: (value: string) => void;
   formTrail?: boolean;
   errorMessage?: string | null;
 }) {
@@ -100,7 +100,7 @@ export function InputPassword({
 }: {
   label: string;
   placeholder: string;
-  setValue?: React.Dispatch<React.SetStateAction<string>>;
+  setValue?: (value: string) => void;
   formTrail?: boolean;
   errorMessage?: string | null;
   forgetPassword?: boolean;
@@ -165,7 +165,7 @@ export function InputPasswordWithIcon({
   label: string;
   placeholder: string;
   icon: JSX.Element;
-  setValue?: React.Dispatch<React.SetStateAction<string>>;
+  setValue?: (value: string) => void;
   formTrail?: boolean;
   errorMessage?: string | null;
   forgetPassword?: boolean;

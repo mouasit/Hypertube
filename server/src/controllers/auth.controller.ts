@@ -1,9 +1,10 @@
 import { Request, Response } from 'express';
 import { ZodError } from 'zod';
-import { RegisterSchema } from '../../../common/schema/Auth.schema';
+import { LoginSchema, RegisterSchema } from '../../../common/schema/Auth.schema';
 import { PROFILE_PICTURE_MAX_BYTES } from '../../../common/schema/Fields.schema';
 import { FieldErrors, PublicUser } from '../../../common/types/Auth.types';
 import { UserDocument, UserModel } from '../models/User.model';
+import { verifyPassword } from '../utils/password';
 import {
   decodeDataUrl,
   deleteProfilePicture,
@@ -100,8 +101,29 @@ export const register = async (req: Request, res: Response) => {
   }
 };
 
-export const login = (_req: Request, res: Response) => {
-  return res.status(501).json({ message: 'notImplemented' });
+export const login = async (req: Request, res: Response) => {
+  const parsedBody = LoginSchema.safeParse(req.body);
+  if (!parsedBody.success) {
+    return res.status(400).json({
+      message: 'validationFailed',
+      fieldErrors: toFieldErrors(parsedBody.error),
+    });
+  }
+
+  const { username, password } = parsedBody.data;
+
+  try {
+    const user = await UserModel.findOne({ usernameLower: username.trim().toLowerCase() }).select(
+      '+password',
+    );
+    if (!user || !(await verifyPassword(user, password))) {
+      return res.status(401).json({ message: 'invalidCredentials' });
+    }
+    return res.status(200).json({ user: toPublicUser(user) });
+  } catch (error) {
+    console.error('login failed:', error);
+    return res.status(500).json({ message: 'somethingWentWrong' });
+  }
 };
 
 export function authorization42(_req: Request, res: Response) {

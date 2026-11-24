@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
+import { loginUser } from '../../api/auth';
 import {
   ArrowRightIcon,
   FortyTwoIcon,
@@ -18,16 +19,36 @@ export default function Login() {
   const [username, setUsername] = useState<string>('');
   const [password, setPassword] = useState<string>('');
   const [formTrail, setFormTrail] = useState<boolean>(false);
+  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const [serverErrorMessage, setServerErrorMessage] = useState<string | null>(null);
 
   const errorUsernameMessage: string | null = isValidUsername(username, t);
   const errorPasswordMessage: string | null = isValidPassword(password, t);
 
-  function handleClickSignIn() {
+  function handleChangeUsername(value: string) {
+    setUsername(value);
+    setServerErrorMessage(null);
+  }
+
+  function handleChangePassword(value: string) {
+    setPassword(value);
+    setServerErrorMessage(null);
+  }
+
+  async function handleClickSignIn() {
     setFormTrail(true);
-    if (!errorUsernameMessage && !errorPasswordMessage) {
-      console.info('username:', username);
-      console.info('password:', password);
+    if (errorUsernameMessage || errorPasswordMessage || isSubmitting) return;
+
+    setIsSubmitting(true);
+    const result = await loginUser({ username, password });
+    setIsSubmitting(false);
+
+    if (!result.success) {
+      setServerErrorMessage(t(result.message));
+      return;
     }
+    // TODO: no session yet, so nothing remembers this user after this point.
+    console.info('logged in as:', result.user);
   }
   return (
     <form className="mx-auto my-8 flex w-full flex-1 flex-col justify-center gap-8 sm:w-100">
@@ -48,7 +69,7 @@ export default function Login() {
           label={t('username')}
           placeholder={t('enterYourUsername')}
           icon={<UserIcon className="size-[1.2rem]" />}
-          setValue={setUsername}
+          setValue={handleChangeUsername}
           errorMessage={errorUsernameMessage}
           formTrail={formTrail}
         />
@@ -56,15 +77,21 @@ export default function Login() {
           label={t('password')}
           placeholder={t('enterYourPassword')}
           icon={<LockIcon className="size-4" />}
-          setValue={setPassword}
+          setValue={handleChangePassword}
           errorMessage={errorPasswordMessage}
           formTrail={formTrail}
           forgetPassword={true}
         />
+        {serverErrorMessage ? (
+          <span className="text-redPrimary text-xs first-letter:uppercase">
+            {serverErrorMessage}
+          </span>
+        ) : null}
         <ButtonWithIconPrimary
           type="submit"
           title={t('sign in')}
           icon={<ArrowRightIcon className="text-blackText size-4" />}
+          disabled={isSubmitting}
           onClick={handleClickSignIn}
         />
       </div>

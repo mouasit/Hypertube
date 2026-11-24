@@ -46,6 +46,7 @@
   "notImplemented": "esta función aún no está disponible.",
   "somethingWentWrong": "algo salió mal, por favor inténtalo de nuevo.",
   "serverUnreachable": "no se puede conectar con el servidor, inténtalo de nuevo.",
+  "invalidCredentials": "usuario o contraseña incorrectos.",
   "editProfile": "editar perfil",
   "settings": "ajustes",
   "language": "idioma",

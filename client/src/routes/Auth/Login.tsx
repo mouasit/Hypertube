@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useContext, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { loginUser } from '../../api/auth';
 import {
   ArrowRightIcon,
@@ -12,6 +12,7 @@ import {
 import { ButtonWithIconPrimary } from '../../components/layouts/Buttons';
 import { InputPasswordWithIcon, InputWithIcon } from '../../components/layouts/Inputs';
 import { LinkWithIconSecondary } from '../../components/layouts/Links';
+import { AuthContext } from '../../context/AuthContextProvider';
 import { isValidPassword, isValidUsername } from '../../Helpers';
 
 export default function Login() {
@@ -21,6 +22,8 @@ export default function Login() {
   const [formTrail, setFormTrail] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [serverErrorMessage, setServerErrorMessage] = useState<string | null>(null);
+  const { setUser } = useContext(AuthContext);
+  const navigate = useNavigate();
 
   const errorUsernameMessage: string | null = isValidUsername(username, t);
   const errorPasswordMessage: string | null = isValidPassword(password, t);
@@ -47,8 +50,8 @@ export default function Login() {
       setServerErrorMessage(t(result.message));
       return;
     }
-    // TODO: no session yet, so nothing remembers this user after this point.
-    console.info('logged in as:', result.user);
+    setUser(result.user);
+    navigate('/');
   }
   return (
     <form className="mx-auto my-8 flex w-full flex-1 flex-col justify-center gap-8 sm:w-100">

@@ -5,7 +5,13 @@ import type {
   RegisterInput,
 } from '../../../common/types/Auth.types';
 
-const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3000';
+export const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3000';
+
+// Uploaded pictures are stored as a path on the server (`/uploads/...`), so they need the server's address.
+export function toProfilePictureUrl(profilePicture: string | null): string | null {
+  if (!profilePicture) return null;
+  return profilePicture.startsWith('/') ? `${API_URL}${profilePicture}` : profilePicture;
+}
 
 export type RegisterResult =
   | { success: true; user: PublicUser }

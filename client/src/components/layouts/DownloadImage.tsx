@@ -32,7 +32,7 @@ export function DownloadImage({
         setImageBuffer(undefined);
         return;
       }
-      const extension = file.name.split('.').pop();
+      const extension = file.name.split('.').pop()?.toLowerCase();
       if (!extension || !extensionsAllowed.includes(extension)) {
         setErrorImageMessage(t('extensionNotAllowed', { extension }));
         setImageBuffer(undefined);

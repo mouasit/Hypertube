@@ -1,8 +1,15 @@
 import { Request, Response } from 'express';
 import { ZodError } from 'zod';
 import { RegisterSchema } from '../../../common/schema/Auth.schema';
+import { PROFILE_PICTURE_MAX_BYTES } from '../../../common/schema/Fields.schema';
 import { FieldErrors, PublicUser } from '../../../common/types/Auth.types';
 import { UserDocument, UserModel } from '../models/User.model';
+import {
+  decodeDataUrl,
+  deleteProfilePicture,
+  detectImageExtension,
+  saveProfilePicture,
+} from '../utils/profilePicture';
 
 function toFieldErrors(error: ZodError): FieldErrors {
   const fieldErrors: FieldErrors = {};
@@ -46,10 +53,40 @@ export const register = async (req: Request, res: Response) => {
 
   const { firstName, lastName, username, email, password } = parsedBody.data;
 
+  const imageBuffer = parsedBody.data.profilePicture
+    ? decodeDataUrl(parsedBody.data.profilePicture)
+    : null;
+  const imageExtension = imageBuffer ? detectImageExtension(imageBuffer) : null;
+  if (imageBuffer && imageBuffer.length > PROFILE_PICTURE_MAX_BYTES) {
+    return res.status(400).json({
+      message: 'validationFailed',
+      fieldErrors: { profilePicture: 'imageTooLarge' },
+    });
+  }
+  if (imageBuffer && !imageExtension) {
+    return res.status(400).json({
+      message: 'validationFailed',
+      fieldErrors: { profilePicture: 'imageTypeNotAllowed' },
+    });
+  }
+
+  let profilePicture: string | null = null;
   try {
-    const user = await UserModel.create({ firstName, lastName, username, email, password });
+    if (imageBuffer && imageExtension) {
+      profilePicture = await saveProfilePicture(imageBuffer, imageExtension);
+    }
+    const user = await UserModel.create({
+      firstName,
+      lastName,
+      username,
+      email,
+      password,
+      profilePicture,
+    });
     return res.status(201).json({ user: toPublicUser(user) });
   } catch (error) {
+    if (profilePicture) await deleteProfilePicture(profilePicture);
+
     const duplicateFieldErrors = toDuplicateFieldErrors(error);
     if (duplicateFieldErrors) {
       return res.status(409).json({

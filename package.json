@@ -3,11 +3,10 @@
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
-    "dev": "concurrently -n server,client -c blue,magenta \"npm --prefix server run dev\" \"npm --prefix client run start\"",
     "install:all": "npm install && npm --prefix server install && npm --prefix client install",
     "prettier:check": "prettier . --check",
     "prettier:write": "prettier . --write",
-    "dev": "concurrently -n server,client \"npm run dev --prefix server\" \"wait-on tcp:3000 && npm start --prefix client\"",
+    "dev": "concurrently -n server,client -c blue,magenta \"npm run dev --prefix server\" \"wait-on tcp:3000 && npm start --prefix client\"",
     "prod": "concurrently -n server,client \"npm run prod --prefix server\" \"wait-on tcp:3000 && npm start --prefix client\""
   },
   "keywords": [],

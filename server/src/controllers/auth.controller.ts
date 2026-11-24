@@ -1,47 +1,13 @@
 import { Request, Response } from 'express';
-import { ZodError } from 'zod';
 import { LoginSchema, RegisterSchema } from '../../../common/schema/Auth.schema';
-import { PROFILE_PICTURE_MAX_BYTES } from '../../../common/schema/Fields.schema';
-import { FieldErrors, PublicUser } from '../../../common/types/Auth.types';
-import { UserDocument, UserModel } from '../models/User.model';
+import { UserModel } from '../models/User.model';
 import { verifyPassword } from '../utils/password';
 import {
-  decodeDataUrl,
   deleteProfilePicture,
-  detectImageExtension,
+  getProfilePictureError,
   saveProfilePicture,
 } from '../utils/profilePicture';
-
-function toFieldErrors(error: ZodError): FieldErrors {
-  const fieldErrors: FieldErrors = {};
-  for (const issue of error.issues) {
-    const field = String(issue.path[0] ?? '');
-    if (field && !fieldErrors[field]) fieldErrors[field] = issue.message;
-  }
-  return fieldErrors;
-}
-
-function toDuplicateFieldErrors(error: unknown): FieldErrors | null {
-  const mongoError = error as { code?: number; keyPattern?: Record<string, unknown> };
-  if (mongoError?.code !== 11000 || !mongoError.keyPattern) return null;
-
-  const fieldErrors: FieldErrors = {};
-  if ('usernameLower' in mongoError.keyPattern) fieldErrors.username = 'usernameAlreadyTaken';
-  if ('emailLower' in mongoError.keyPattern) fieldErrors.email = 'emailAlreadyUsed';
-  return Object.keys(fieldErrors).length > 0 ? fieldErrors : null;
-}
-
-function toPublicUser(user: UserDocument): PublicUser {
-  return {
-    id: user._id.toString(),
-    firstName: user.firstName,
-    lastName: user.lastName,
-    username: user.username,
-    email: user.email,
-    emailVerified: user.emailVerified,
-    profilePicture: user.profilePicture,
-  };
-}
+import { toDuplicateFieldErrors, toFieldErrors, toPublicUser } from '../utils/user';
 
 export const register = async (req: Request, res: Response) => {
   const parsedBody = RegisterSchema.safeParse(req.body);
@@ -54,28 +20,18 @@ export const register = async (req: Request, res: Response) => {
 
   const { firstName, lastName, username, email, password } = parsedBody.data;
 
-  const imageBuffer = parsedBody.data.profilePicture
-    ? decodeDataUrl(parsedBody.data.profilePicture)
-    : null;
-  const imageExtension = imageBuffer ? detectImageExtension(imageBuffer) : null;
-  if (imageBuffer && imageBuffer.length > PROFILE_PICTURE_MAX_BYTES) {
+  const pictureDataUrl = parsedBody.data.profilePicture;
+  const pictureError = pictureDataUrl ? getProfilePictureError(pictureDataUrl) : null;
+  if (pictureError) {
     return res.status(400).json({
       message: 'validationFailed',
-      fieldErrors: { profilePicture: 'imageTooLarge' },
-    });
-  }
-  if (imageBuffer && !imageExtension) {
-    return res.status(400).json({
-      message: 'validationFailed',
-      fieldErrors: { profilePicture: 'imageTypeNotAllowed' },
+      fieldErrors: { profilePicture: pictureError },
     });
   }
 
   let profilePicture: string | null = null;
   try {
-    if (imageBuffer && imageExtension) {
-      profilePicture = await saveProfilePicture(imageBuffer, imageExtension);
-    }
+    if (pictureDataUrl) profilePicture = await saveProfilePicture(pictureDataUrl);
     const user = await UserModel.create({
       firstName,
       lastName,

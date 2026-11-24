@@ -1,0 +1,32 @@
+import { API_URL } from './auth';
+import type { FieldErrors, PublicUser } from '../../../common/types/Auth.types';
+import type { UpdateProfileInput } from '../../../common/types/User.types';
+
+export type UpdateProfileResult =
+  | { success: true; user: PublicUser }
+  | { success: false; message: string; fieldErrors: FieldErrors };
+
+export async function updateProfile(
+  userId: string,
+  input: UpdateProfileInput,
+): Promise<UpdateProfileResult> {
+  try {
+    const response = await fetch(`${API_URL}/users/${encodeURIComponent(userId)}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(input),
+    });
+    const data = await response.json();
+
+    if (!response.ok) {
+      return {
+        success: false,
+        message: data?.message ?? 'somethingWentWrong',
+        fieldErrors: data?.fieldErrors ?? {},
+      };
+    }
+    return { success: true, user: data.user };
+  } catch {
+    return { success: false, message: 'serverUnreachable', fieldErrors: {} };
+  }
+}

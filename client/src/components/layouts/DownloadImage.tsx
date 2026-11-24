@@ -7,7 +7,7 @@ export function DownloadImage({
   setImageBuffer,
 }: {
   imageBuffer: string | undefined;
-  setImageBuffer: React.Dispatch<React.SetStateAction<string | undefined>>;
+  setImageBuffer: (value: string | undefined) => void;
 }) {
   const { t } = useTranslation();
   const [errorImageMessage, setErrorImageMessage] = useState<string | null>(null);

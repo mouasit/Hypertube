@@ -1,5 +1,11 @@
 import z from 'zod';
-import { emailField, nameField, IDENTITY_PROVIDERS, usernameField } from './Fields.schema';
+import {
+  emailField,
+  IDENTITY_PROVIDERS,
+  nameField,
+  profilePictureField,
+  usernameField,
+} from './Fields.schema';
 
 export const IdentitySchema = z.object({
   provider: z.enum(IDENTITY_PROVIDERS),
@@ -28,4 +34,11 @@ export const PublicUserSchema = UserSchema.pick({
   profilePicture: true,
 }).extend({
   id: z.string(),
+});
+
+export const UpdateProfileSchema = z.object({
+  firstName: nameField,
+  lastName: nameField,
+  username: usernameField,
+  profilePicture: profilePictureField,
 });

@@ -96,6 +96,8 @@
   "noTitlesMatchYourSearchHint": "Essayez un autre nom ou modifiez vos filtres.",
   "updateYourProfileDetails": "mettez à jour les informations de votre profil.",
   "saveChanges": "enregistrer les modifications",
+  "profileUpdated": "votre profil a été mis à jour.",
+  "userNotFound": "cet utilisateur n'existe pas.",
   "backToWatchingMovies": "retour aux films",
   "manageYourAccountEmail": "gérez l'adresse e-mail associée à votre compte.",
   "landingTitle": "Les piliers du cinéma.",

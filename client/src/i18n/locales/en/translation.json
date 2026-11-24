@@ -96,6 +96,8 @@
   "noTitlesMatchYourSearchHint": "Try a different name, or adjust your filters.",
   "updateYourProfileDetails": "update your profile details.",
   "saveChanges": "save changes",
+  "profileUpdated": "your profile has been updated.",
+  "userNotFound": "this user does not exist.",
   "backToWatchingMovies": "back to watching movies",
   "manageYourAccountEmail": "manage the email address linked to your account.",
   "landingTitle": "The films that built cinema.",

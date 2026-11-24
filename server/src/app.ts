@@ -3,6 +3,7 @@ import cors from 'cors';
 import express, { NextFunction, Request, Response } from 'express';
 import authRoutes from './routes/auth.routes';
 import moviesRoutes from './routes/movies.routes';
+import usersRoutes from './routes/users.routes';
 import { UPLOADS_DIR, UPLOADS_URL_PREFIX } from './utils/profilePicture';
 
 // import { authMiddleware } from './middlewares/auth.middleware';
@@ -13,7 +14,7 @@ app.use(
     origin: ['http://129.0.0.1:5500', 'http://localhost:5173'],
   }),
 );
-app.use('/auth/register', express.json({ limit: '9mb' }));
+app.use(['/auth/register', '/users'], express.json({ limit: '9mb' }));
 app.use(express.json());
 app.use(
   UPLOADS_URL_PREFIX,
@@ -23,6 +24,7 @@ app.use(
 );
 app.use('/auth', authRoutes);
 app.use('/movies', moviesRoutes);
+app.use('/users', usersRoutes);
 // app.use('/api', authMiddleware);
 
 app.use((error: unknown, _req: Request, res: Response, _next: NextFunction) => {

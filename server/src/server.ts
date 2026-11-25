@@ -12,6 +12,9 @@ async function startServer() {
 
   app.listen(env.PORT, () => {
     console.log(`🚀 Server running on http://localhost:${env.PORT}`);
+    console.warn(
+      '⚠️  SECURITY GAP: PATCH /users/:id has no auth, anyone can edit any profile. Replace the id with the session user.',
+    );
   });
 }
 

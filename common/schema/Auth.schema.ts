@@ -1,5 +1,11 @@
 import z from 'zod';
-import { emailField, nameField, passwordField, usernameField } from './Fields.schema';
+import {
+  emailField,
+  nameField,
+  passwordField,
+  profilePictureField,
+  usernameField,
+} from './Fields.schema';
 
 export const RegisterFieldsSchema = z.object({
   firstName: nameField,
@@ -8,6 +14,7 @@ export const RegisterFieldsSchema = z.object({
   email: emailField,
   password: passwordField,
   confirmedPassword: passwordField,
+  profilePicture: profilePictureField,
 });
 
 export const RegisterSchema = RegisterFieldsSchema.refine(

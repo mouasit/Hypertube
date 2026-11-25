@@ -7,7 +7,7 @@ export function DownloadImage({
   setImageBuffer,
 }: {
   imageBuffer: string | undefined;
-  setImageBuffer: React.Dispatch<React.SetStateAction<string | undefined>>;
+  setImageBuffer: (value: string | undefined) => void;
 }) {
   const { t } = useTranslation();
   const [errorImageMessage, setErrorImageMessage] = useState<string | null>(null);
@@ -32,7 +32,7 @@ export function DownloadImage({
         setImageBuffer(undefined);
         return;
       }
-      const extension = file.name.split('.').pop();
+      const extension = file.name.split('.').pop()?.toLowerCase();
       if (!extension || !extensionsAllowed.includes(extension)) {
         setErrorImageMessage(t('extensionNotAllowed', { extension }));
         setImageBuffer(undefined);

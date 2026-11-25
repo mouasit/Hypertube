@@ -1,8 +1,10 @@
 import { SearchContext } from '@/context/SearchContextProvider';
 import { useContext, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { twMerge } from 'tailwind-merge';
+import { toProfilePictureUrl } from '../api/auth';
+import { AuthContext } from '../context/AuthContextProvider';
 import { controlBorderRadius, controlHeight, glassShape } from '../ui.constants';
 import {
   ChevDownIcon,
@@ -16,6 +18,7 @@ import {
 } from './Icons';
 import { ButtonNav, LanguageSwitchButton } from './layouts/Buttons';
 import { LinkPrimary, UserMenuItem } from './layouts/Links';
+import type { PublicUser } from '../../../common/types/Auth.types';
 import type { Language } from '../../../common/types/Languages.types';
 
 const languages: Language[] = [
@@ -30,7 +33,8 @@ export default function Header() {
   const [isScrolled, setIsScrolled] = useState<boolean>(false);
   const { searchValue, setSearchValue } = useContext(SearchContext);
   const isSearchViewOpen: boolean = searchValue.length > 0;
-  const isUserAuthenticated: boolean = true;
+  const { user } = useContext(AuthContext);
+  const isUserAuthenticated: boolean = user !== null;
 
   function handleClickLogoCloseSearchView() {
     setSearchValue('');
@@ -104,6 +108,8 @@ function AuthenticatedUserHeaderLayouts({
   setShowMobileNav: React.Dispatch<React.SetStateAction<boolean>>;
 }) {
   const { pathname } = useLocation();
+  const { setUser } = useContext(AuthContext);
+  const navigate = useNavigate();
   const showSearchBar: boolean = ['/', '/home'].includes(pathname.toLowerCase());
 
   function handleClickSearch() {
@@ -114,6 +120,11 @@ function AuthenticatedUserHeaderLayouts({
   }
   function handleClickCloseMenu() {
     setShowMobileNav(false);
+  }
+  function handleClickLogout() {
+    setShowMobileNav(false);
+    setUser(null);
+    navigate('/login');
   }
   return (
     <>
@@ -127,7 +138,11 @@ function AuthenticatedUserHeaderLayouts({
       <div className="hidden items-center gap-3 lg:flex">
         <LanguageSwitchDropdown />
         <UserDropdown />
-        <ButtonNav icon={<LogoutIcon className="size-5" />} className="size-13" />
+        <ButtonNav
+          icon={<LogoutIcon className="size-5" />}
+          className="size-13"
+          onClick={handleClickLogout}
+        />
       </div>
       {showMobileNav ? (
         <ButtonNav
@@ -141,7 +156,7 @@ function AuthenticatedUserHeaderLayouts({
             <ButtonNav icon={<SearchIcon className="size-5" />} onClick={handleClickSearch} />
           ) : null}
           <ButtonNav icon={<MenuIcon className="size-5" />} onClick={handleClickMenu} />
-          <ButtonNav icon={<LogoutIcon className="size-5" />} />
+          <ButtonNav icon={<LogoutIcon className="size-5" />} onClick={handleClickLogout} />
         </div>
       )}
       {showMobileNav ? <MobileMenu setShowMobileNav={setShowMobileNav} /> : null}
@@ -317,12 +332,16 @@ function MobileMenu({
 }
 
 function UserCard() {
+  const { user } = useContext(AuthContext);
+  if (!user) return null;
   return (
     <div className="flex items-center gap-4">
-      <UserImage shortName="mo" />
+      <UserImage user={user} />
       <div className="flex flex-col">
-        <span className="capitalize">mustapha ouassit</span>
-        <span className="text-grayText font-geistMono text-sm">@mouassit</span>
+        <span className="capitalize">
+          {user.firstName} {user.lastName}
+        </span>
+        <span className="text-grayText font-geistMono text-sm">@{user.username}</span>
       </div>
     </div>
   );
@@ -349,23 +368,34 @@ function LanguagesMobileSwitch() {
   );
 }
 
-function UserImage({ shortName, className }: { shortName: string; className?: string }) {
+function UserImage({ user, className }: { user: PublicUser; className?: string }) {
+  const pictureUrl: string | null = toProfilePictureUrl(user.profilePicture);
+  const shortName: string = `${user.firstName.charAt(0)}${user.lastName.charAt(0)}`;
   return (
     <div className="border-grayBorder rounded-full border-2">
-      <div
-        className={twMerge(
-          'font-geistMono text-blackDark flex size-14 items-center justify-center rounded-full bg-[linear-gradient(140deg,#F6B16B,#D23E57)] text-lg font-bold uppercase',
-          className,
-        )}
-      >
-        {shortName}
-      </div>
+      {pictureUrl ? (
+        <img
+          src={pictureUrl}
+          alt={user.username}
+          className={twMerge('size-14 rounded-full object-cover', className)}
+        />
+      ) : (
+        <div
+          className={twMerge(
+            'font-geistMono text-blackDark flex size-14 items-center justify-center rounded-full bg-[linear-gradient(140deg,#F6B16B,#D23E57)] text-lg font-bold uppercase',
+            className,
+          )}
+        >
+          {shortName}
+        </div>
+      )}
     </div>
   );
 }
 
 function UserDropdown() {
   const { t } = useTranslation();
+  const { user } = useContext(AuthContext);
   const [showDropdown, setShowDropdown] = useState<boolean>(false);
   const dropdownRef = useRef<HTMLDivElement | null>(null);
 
@@ -385,7 +415,7 @@ function UserDropdown() {
   return (
     <div className="relative" ref={dropdownRef}>
       <button type="button" className="rounded-full" onClick={handleClickDropdown}>
-        <UserImage shortName="mo" className="size-13" />
+        {user ? <UserImage user={user} className="size-13" /> : null}
       </button>
       {showDropdown ? (
         <div

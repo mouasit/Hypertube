@@ -34,7 +34,7 @@ export default function Register() {
   useEffect(() => {
     setServerFieldErrors({});
     setServerErrorMessage(null);
-  }, [firstName, lastName, email, username, password, confirmedPassword]);
+  }, [firstName, lastName, email, username, password, confirmedPassword, profileImageBuffer]);
 
   function translateServerError(field: string): string | null {
     const errorKey = serverFieldErrors[field];
@@ -56,6 +56,7 @@ export default function Register() {
       confirmedPassword,
       t,
     }) ?? translateServerError('confirmedPassword');
+  const errorProfilePictureMessage: string | null = translateServerError('profilePicture');
 
   async function handleClickRegister() {
     setFormTrail(true);
@@ -78,6 +79,7 @@ export default function Register() {
       email,
       password,
       confirmedPassword,
+      profilePicture: profileImageBuffer,
     });
     setIsSubmitting(false);
 
@@ -86,7 +88,6 @@ export default function Register() {
       setServerErrorMessage(Object.keys(result.fieldErrors).length > 0 ? null : t(result.message));
       return;
     }
-    // TODO: the profile picture in `profileImageBuffer` is not sent yet.
     navigate('/login');
   }
   return (
@@ -105,7 +106,14 @@ export default function Register() {
           </Link>
         </h2>
       </div>
-      <DownloadImage imageBuffer={profileImageBuffer} setImageBuffer={setProfileImageBuffer} />
+      <div className="flex flex-col gap-2">
+        <DownloadImage imageBuffer={profileImageBuffer} setImageBuffer={setProfileImageBuffer} />
+        {errorProfilePictureMessage ? (
+          <span className="text-redPrimary text-xs first-letter:uppercase">
+            {errorProfilePictureMessage}
+          </span>
+        ) : null}
+      </div>
       <div className="flex flex-col gap-5">
         <Input
           label={t('firstName')}

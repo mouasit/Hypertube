@@ -48,6 +48,7 @@ export async function loginUser(input: LoginInput): Promise<LoginResult> {
     const response = await fetch(`${API_URL}/auth/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
       body: JSON.stringify(input),
     });
     const data = await response.json();
@@ -62,5 +63,16 @@ export async function loginUser(input: LoginInput): Promise<LoginResult> {
     return { success: true, user: data.user };
   } catch {
     return { success: false, message: 'serverUnreachable', fieldErrors: {} };
+  }
+}
+
+export async function getCurrentUser(): Promise<PublicUser | null> {
+  try {
+    const response = await fetch(`${API_URL}/auth/me`, { credentials: 'include' });
+    if (!response.ok) return null;
+    const data = await response.json();
+    return data.user;
+  } catch {
+    return null;
   }
 }

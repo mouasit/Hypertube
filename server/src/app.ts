@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import cors from 'cors';
 import express, { NextFunction, Request, Response } from 'express';
+import { sessionMiddleware } from './config/session';
 import authRoutes from './routes/auth.routes';
 import moviesRoutes from './routes/movies.routes';
 import usersRoutes from './routes/users.routes';
@@ -12,8 +13,10 @@ const app = express();
 app.use(
   cors({
     origin: ['http://129.0.0.1:5500', 'http://localhost:5173'],
+    credentials: true,
   }),
 );
+app.use(sessionMiddleware);
 app.use(['/auth/register', '/users'], express.json({ limit: '9mb' }));
 app.use(express.json());
 app.use(

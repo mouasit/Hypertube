@@ -8,6 +8,7 @@ const EnvSchema = z.object({
   MONGODB_URI: z.string().min(1),
   BCRYPT_SALT_ROUNDS: z.coerce.number().min(10).default(12),
   SESSION_SECRET: z.string().min(32),
+  NODE_ENV: z.enum(['development', 'production']).default('development'),
 });
 
 const parsedEnv = EnvSchema.safeParse(process.env);

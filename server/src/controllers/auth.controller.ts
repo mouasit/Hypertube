@@ -7,6 +7,7 @@ import {
   getProfilePictureError,
   saveProfilePicture,
 } from '../utils/profilePicture';
+import { startUserSession } from '../utils/session';
 import { toDuplicateFieldErrors, toFieldErrors, toPublicUser } from '../utils/user';
 
 export const register = async (req: Request, res: Response) => {
@@ -75,6 +76,7 @@ export const login = async (req: Request, res: Response) => {
     if (!user || !(await verifyPassword(user, password))) {
       return res.status(401).json({ message: 'invalidCredentials' });
     }
+    await startUserSession(req, user);
     return res.status(200).json({ user: toPublicUser(user) });
   } catch (error) {
     console.error('login failed:', error);

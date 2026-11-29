@@ -84,6 +84,10 @@ export const login = async (req: Request, res: Response) => {
   }
 };
 
+export const me = (req: Request, res: Response) => {
+  return res.status(200).json({ user: toPublicUser(req.user!) });
+};
+
 export function authorization42(_req: Request, res: Response) {
   console.log('I got the request...');
   res.send('Done from backend ');

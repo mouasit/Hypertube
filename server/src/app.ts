@@ -7,8 +7,6 @@ import moviesRoutes from './routes/movies.routes';
 import usersRoutes from './routes/users.routes';
 import { UPLOADS_DIR, UPLOADS_URL_PREFIX } from './utils/profilePicture';
 
-// import { authMiddleware } from './middlewares/auth.middleware';
-
 const app = express();
 app.use(
   cors({
@@ -28,7 +26,6 @@ app.use(
 app.use('/auth', authRoutes);
 app.use('/movies', moviesRoutes);
 app.use('/users', usersRoutes);
-// app.use('/api', authMiddleware);
 
 app.use((error: unknown, _req: Request, res: Response, _next: NextFunction) => {
   if (error instanceof SyntaxError && 'body' in error) {

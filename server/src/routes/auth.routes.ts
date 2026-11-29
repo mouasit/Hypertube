@@ -1,10 +1,18 @@
 import { Router } from 'express';
-import { authorizated42, authorization42, login, register } from '../controllers/auth.controller';
+import {
+  authorizated42,
+  authorization42,
+  login,
+  me,
+  register,
+} from '../controllers/auth.controller';
+import { requireAuth } from '../middlewares/auth.middleware';
 
 const router = Router();
 
 router.post('/register', register);
 router.post('/login', login);
+router.get('/me', requireAuth, me);
 
 router.get('/42', authorization42);
 router.get('/callback', authorizated42);

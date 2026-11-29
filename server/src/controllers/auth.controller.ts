@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import { LoginSchema, RegisterSchema } from '../../../common/schema/Auth.schema';
+import { SESSION_COOKIE_NAME } from '../config/session';
 import { UserModel } from '../models/User.model';
 import { verifyPassword } from '../utils/password';
 import {
@@ -7,7 +8,7 @@ import {
   getProfilePictureError,
   saveProfilePicture,
 } from '../utils/profilePicture';
-import { startUserSession } from '../utils/session';
+import { destroySession, startUserSession } from '../utils/session';
 import { toDuplicateFieldErrors, toFieldErrors, toPublicUser } from '../utils/user';
 
 export const register = async (req: Request, res: Response) => {
@@ -86,6 +87,17 @@ export const login = async (req: Request, res: Response) => {
 
 export const me = (req: Request, res: Response) => {
   return res.status(200).json({ user: toPublicUser(req.user!) });
+};
+
+export const logout = async (req: Request, res: Response) => {
+  try {
+    await destroySession(req);
+    res.clearCookie(SESSION_COOKIE_NAME);
+    return res.status(204).end();
+  } catch (error) {
+    console.error('logout failed:', error);
+    return res.status(500).json({ message: 'somethingWentWrong' });
+  }
 };
 
 export function authorization42(_req: Request, res: Response) {

@@ -76,3 +76,10 @@ export async function getCurrentUser(): Promise<PublicUser | null> {
     return null;
   }
 }
+
+export async function logoutUser(): Promise<void> {
+  try {
+    await fetch(`${API_URL}/auth/logout`, { method: 'POST', credentials: 'include' });
+  } catch {
+  }
+}

@@ -3,6 +3,8 @@ import type {
   LoginInput,
   PublicUser,
   RegisterInput,
+  ResendVerificationInput,
+  VerifyEmailInput,
 } from '../../../common/types/Auth.types';
 
 export const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3000';
@@ -80,6 +82,41 @@ export async function getCurrentUser(): Promise<PublicUser | null> {
 export async function logoutUser(): Promise<void> {
   try {
     await fetch(`${API_URL}/auth/logout`, { method: 'POST', credentials: 'include' });
+  } catch {}
+}
+
+export type VerifyEmailResult = { success: true } | { success: false; message: string };
+
+export async function verifyEmail(input: VerifyEmailInput): Promise<VerifyEmailResult> {
+  try {
+    const response = await fetch(`${API_URL}/auth/verify-email`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(input),
+    });
+    if (response.ok) return { success: true };
+    const data = await response.json();
+    return { success: false, message: data?.message ?? 'somethingWentWrong' };
   } catch {
+    return { success: false, message: 'serverUnreachable' };
+  }
+}
+
+export type ResendVerificationResult = { success: true } | { success: false; message: string };
+
+export async function resendVerificationEmail(
+  input: ResendVerificationInput,
+): Promise<ResendVerificationResult> {
+  try {
+    const response = await fetch(`${API_URL}/auth/resend-verification`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(input),
+    });
+    if (response.ok) return { success: true };
+    const data = await response.json();
+    return { success: false, message: data?.message ?? 'somethingWentWrong' };
+  } catch {
+    return { success: false, message: 'serverUnreachable' };
   }
 }

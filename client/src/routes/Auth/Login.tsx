@@ -12,6 +12,7 @@ import {
 import { ButtonWithIconPrimary } from '../../components/layouts/Buttons';
 import { InputPasswordWithIcon, InputWithIcon } from '../../components/layouts/Inputs';
 import { LinkWithIconSecondary } from '../../components/layouts/Links';
+import { VerifyEmailNotice } from '../../components/VerifyEmailNotice';
 import { AuthContext } from '../../context/AuthContextProvider';
 import { isValidPassword, isValidUsername } from '../../Helpers';
 
@@ -22,6 +23,7 @@ export default function Login() {
   const [formTrail, setFormTrail] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [serverErrorMessage, setServerErrorMessage] = useState<string | null>(null);
+  const [showVerifyEmailNotice, setShowVerifyEmailNotice] = useState<boolean>(false);
   const { setUser } = useContext(AuthContext);
   const navigate = useNavigate();
 
@@ -47,11 +49,30 @@ export default function Login() {
     setIsSubmitting(false);
 
     if (!result.success) {
+      if (result.message === 'emailNotVerified') {
+        setShowVerifyEmailNotice(true);
+        return;
+      }
       setServerErrorMessage(t(result.message));
       return;
     }
     setUser(result.user);
     navigate('/');
+  }
+
+  function handleClickBackToSignIn() {
+    setUsername('');
+    setPassword('');
+    setFormTrail(false);
+    setShowVerifyEmailNotice(false);
+  }
+
+  if (showVerifyEmailNotice) {
+    return (
+      <div className="mx-auto my-8 flex w-full flex-1 flex-col justify-center sm:w-100">
+        <VerifyEmailNotice onClickBack={handleClickBackToSignIn} />
+      </div>
+    );
   }
   return (
     <form className="mx-auto my-8 flex w-full flex-1 flex-col justify-center gap-8 sm:w-100">

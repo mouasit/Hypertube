@@ -9,6 +9,9 @@ const EnvSchema = z.object({
   BCRYPT_SALT_ROUNDS: z.coerce.number().min(10).default(12),
   SESSION_SECRET: z.string().min(32),
   NODE_ENV: z.enum(['development', 'production']).default('development'),
+  CLIENT_URL: z.string().url().default('http://localhost:5173'),
+  GMAIL_USER: z.string().email(),
+  GMAIL_APP_PASSWORD: z.string().min(1),
 });
 
 const parsedEnv = EnvSchema.safeParse(process.env);

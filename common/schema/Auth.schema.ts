@@ -26,3 +26,11 @@ export const LoginSchema = z.object({
   username: usernameField,
   password: passwordField,
 });
+
+export const VerifyEmailSchema = z.object({
+  token: z.string().min(1),
+});
+
+export const ResendVerificationSchema = z.object({
+  email: emailField,
+});

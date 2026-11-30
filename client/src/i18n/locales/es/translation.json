@@ -105,5 +105,17 @@
   "getStartedFree": "Empieza — es gratis",
   "notFound": "no encontrado",
   "pageDoesNotExist": "Esta página no existe.",
-  "homePage": "página de inicio"
+  "homePage": "página de inicio",
+  "verifyingEmail": "verificando tu correo…",
+  "emailVerified": "correo verificado",
+  "emailVerifiedHint": "tu correo electrónico está verificado, ya puedes iniciar sesión.",
+  "invalidOrExpiredLink": "este enlace no es válido o ha caducado.",
+  "invalidOrExpiredLinkHint": "inicia sesión para recibir un nuevo correo de verificación.",
+  "checkYourEmail": "revisa tu correo",
+  "verificationEmailSentTo": "hemos enviado un enlace de verificación a {{email}}. haz clic en él para activar tu cuenta.",
+  "emailNotVerified": "tu correo aún no está verificado.",
+  "emailNotVerifiedHint": "introduce tu correo electrónico y te enviaremos un nuevo enlace de verificación.",
+  "resendVerificationEmail": "reenviar correo de verificación",
+  "verificationEmailSent": "si esta cuenta aún necesita verificación, te hemos enviado un nuevo correo.",
+  "backToSignIn": "volver a iniciar sesión"
 }

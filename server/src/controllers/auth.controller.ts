@@ -1,13 +1,15 @@
 import { Request, Response } from 'express';
 import {
+  ForgotPasswordSchema,
   LoginSchema,
   RegisterSchema,
   ResendVerificationSchema,
+  ResetPasswordSchema,
   VerifyEmailSchema,
 } from '../../../common/schema/Auth.schema';
 import { SESSION_COOKIE_NAME } from '../config/session';
 import { UserModel } from '../models/User.model';
-import { sendVerificationEmail } from '../services/authEmails';
+import { sendPasswordResetEmail, sendVerificationEmail } from '../services/authEmails';
 import { consumeAuthToken } from '../services/authToken';
 import { verifyPassword } from '../utils/password';
 import {
@@ -15,7 +17,7 @@ import {
   getProfilePictureError,
   saveProfilePicture,
 } from '../utils/profilePicture';
-import { destroySession, startUserSession } from '../utils/session';
+import { destroyAllUserSessions, destroySession, startUserSession } from '../utils/session';
 import { toDuplicateFieldErrors, toFieldErrors, toPublicUser } from '../utils/user';
 
 export const register = async (req: Request, res: Response) => {
@@ -137,6 +139,61 @@ export const resendVerification = async (req: Request, res: Response) => {
     return res.status(200).json({ message: 'verificationEmailSent' });
   } catch (error) {
     console.error('resend verification failed:', error);
+    return res.status(500).json({ message: 'somethingWentWrong' });
+  }
+};
+
+export const forgotPassword = async (req: Request, res: Response) => {
+  const parsedBody = ForgotPasswordSchema.safeParse(req.body);
+  if (!parsedBody.success) {
+    return res.status(400).json({
+      message: 'validationFailed',
+      fieldErrors: toFieldErrors(parsedBody.error),
+    });
+  }
+
+  try {
+    const user = await UserModel.findOne({
+      emailLower: parsedBody.data.email.trim().toLowerCase(),
+    });
+    if (user) {
+      sendPasswordResetEmail(user).catch((error) =>
+        console.error('password reset email failed:', error),
+      );
+    }
+    return res.status(200).json({ message: 'passwordResetEmailSent' });
+  } catch (error) {
+    console.error('forgot password failed:', error);
+    return res.status(500).json({ message: 'somethingWentWrong' });
+  }
+};
+
+export const resetPassword = async (req: Request, res: Response) => {
+  const parsedBody = ResetPasswordSchema.safeParse(req.body);
+  if (!parsedBody.success) {
+    return res.status(400).json({
+      message: 'validationFailed',
+      fieldErrors: toFieldErrors(parsedBody.error),
+    });
+  }
+
+  const { token, password } = parsedBody.data;
+
+  try {
+    const userId = await consumeAuthToken(token, 'resetPassword');
+    if (!userId) return res.status(400).json({ message: 'invalidOrExpiredLink' });
+
+    const user = await UserModel.findById(userId);
+    if (!user) return res.status(400).json({ message: 'invalidOrExpiredLink' });
+
+    user.password = password;
+    user.emailVerified = true;
+    await user.save();
+
+    await destroyAllUserSessions(user._id);
+    return res.status(200).json({ message: 'passwordChanged' });
+  } catch (error) {
+    console.error('reset password failed:', error);
     return res.status(500).json({ message: 'somethingWentWrong' });
   }
 };

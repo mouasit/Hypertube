@@ -4,6 +4,7 @@ import mongoose from 'mongoose';
 import { env } from './env';
 
 export const SESSION_COOKIE_NAME = 'hypertube.sid';
+export const SESSIONS_COLLECTION = 'sessions';
 const SESSION_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
 
 export const sessionMiddleware = session({
@@ -14,7 +15,7 @@ export const sessionMiddleware = session({
   rolling: true,
   store: MongoStore.create({
     clientPromise: mongoose.connection.asPromise().then((connection) => connection.getClient()),
-    collectionName: 'sessions',
+    collectionName: SESSIONS_COLLECTION,
     ttl: SESSION_MAX_AGE_MS / 1000,
   }),
   cookie: {

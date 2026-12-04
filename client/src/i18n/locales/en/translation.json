@@ -117,5 +117,13 @@
   "emailNotVerifiedHint": "enter your email address and we'll send you a new verification link.",
   "resendVerificationEmail": "resend verification email",
   "verificationEmailSent": "if this account still needs to be verified, a new email is on its way.",
-  "backToSignIn": "back to sign in"
+  "backToSignIn": "back to sign in",
+  "passwordResetEmailSent": "if an account uses {{email}}, we sent it a link to reset the password. the link expires in 30 minutes.",
+  "chooseNewPassword": "choose a new password",
+  "newPassword": "new password",
+  "enterNewPassword": "Enter your new password",
+  "saveNewPassword": "save new password",
+  "passwordChanged": "password changed",
+  "passwordChangedHint": "you can now sign in with your new password. you were signed out on all your devices.",
+  "requestNewResetLink": "request a new link"
 }

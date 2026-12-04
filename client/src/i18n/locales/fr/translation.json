@@ -117,5 +117,13 @@
   "emailNotVerifiedHint": "saisissez votre adresse e-mail et nous vous enverrons un nouveau lien de vérification.",
   "resendVerificationEmail": "renvoyer l'e-mail de vérification",
   "verificationEmailSent": "si ce compte doit encore être vérifié, un nouvel e-mail est en route.",
-  "backToSignIn": "retour à la connexion"
+  "backToSignIn": "retour à la connexion",
+  "passwordResetEmailSent": "si un compte utilise {{email}}, nous lui avons envoyé un lien pour réinitialiser le mot de passe. le lien expire dans 30 minutes.",
+  "chooseNewPassword": "choisissez un nouveau mot de passe",
+  "newPassword": "nouveau mot de passe",
+  "enterNewPassword": "Entrez votre nouveau mot de passe",
+  "saveNewPassword": "enregistrer le mot de passe",
+  "passwordChanged": "mot de passe modifié",
+  "passwordChangedHint": "vous pouvez maintenant vous connecter avec votre nouveau mot de passe. vous avez été déconnecté de tous vos appareils.",
+  "requestNewResetLink": "demander un nouveau lien"
 }

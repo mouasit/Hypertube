@@ -1,7 +1,7 @@
 import { Readable } from 'stream';
 import { pipeline } from 'stream/promises';
 import { Request, Response } from 'express';
-import { getOrCreateEngine, isKnownMovie } from '../services/torrent/manager';
+import { getOrCreateEngine } from '../services/torrent/manager';
 import { convertSrtToVtt, logTorrent } from '../services/torrent/utils';
 import type { DownloadEngine } from '../services/torrent/engine';
 
@@ -19,10 +19,8 @@ const CHUNK_BYTES: number = 1024 * 1024; // send the video 1 MB at a time, never
 // HEAD (Express answers it with this GET handler) = the same headers, but no video bytes
 export const streamMovie = async (req: Request, res: Response) => {
   const movieId = String(req.params.movieId);
-  if (!isKnownMovie({ movieId })) return res.status(404).json({ message: 'movieNotFound' });
-
-  const engine: DownloadEngine | null = await getOrCreateEngine({ movieId }).catch(() => null);
-  if (!engine) return res.status(503).json({ message: 'movieUnavailable' }); // no tracker / peer answered
+  const engine: DownloadEngine | null = await getEngine({ movieId, res });
+  if (!engine) return;
 
   const rangeHeader: string | undefined = req.headers.range;
   const isHead: boolean = req.method === 'HEAD';
@@ -57,16 +55,33 @@ export const streamMovie = async (req: Request, res: Response) => {
 // GET /stream/:movieId/subtitles.vtt → the torrent's .srt, converted to .vtt (the only format browsers read)
 export const streamSubtitles = async (req: Request, res: Response) => {
   const movieId = String(req.params.movieId);
-  if (!isKnownMovie({ movieId })) return res.status(404).json({ message: 'movieNotFound' });
-
-  const engine: DownloadEngine | null = await getOrCreateEngine({ movieId }).catch(() => null);
-  if (!engine) return res.status(503).json({ message: 'movieUnavailable' });
+  const engine: DownloadEngine | null = await getEngine({ movieId, res });
+  if (!engine) return;
 
   const srt: string | null = await engine.readSubtitles().catch(() => null);
   if (srt === null) return res.status(404).json({ message: 'subtitlesNotFound' });
 
   return res.status(200).type('text/vtt; charset=utf-8').send(convertSrtToVtt({ srt }));
 };
+
+// the movie's engine, or null after sending the error:
+// 404 = unknown movie, 503 = known but can't start now (API / .torrent website down, wrong hash, unsafe torrent, no peer)
+async function getEngine({
+  movieId,
+  res,
+}: {
+  movieId: string;
+  res: Response;
+}): Promise<DownloadEngine | null> {
+  try {
+    const engine: DownloadEngine | null = await getOrCreateEngine({ movieId });
+    if (!engine) res.status(404).json({ message: 'movieNotFound' }); // null = the movie doesn't exist
+    return engine;
+  } catch {
+    res.status(503).json({ message: 'movieUnavailable' }); // broken: the reason is in the [torrent] logs
+    return null;
+  }
+}
 
 // "bytes=START-END" → {start, end}. Also "bytes=START-" (to the end) and "bytes=-N" (the last N bytes).
 // null = invalid: the server answers 416

@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { mkdir, open } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve, sep } from 'node:path';
 import { env } from '../../config/env';
 import { getPieceHash, getPieceParts, getPieceSize } from './utils';
 import type { DecodedTorrentFile, FilePosition, PiecePart } from './utils';
@@ -29,7 +29,9 @@ export async function openFiles({
   const fileHandles: Map<string, FileHandle> = new Map();
 
   for (const file of filesPositions) {
-    const filePath: string = join(folder, file.path);
+    const filePath: string = resolve(folder, file.path);
+    // 2nd guard against path traversal (the 1st one is in checkTorrentFile): never write outside the folder
+    if (!filePath.startsWith(folder + sep)) throw new Error(`unsafe file path: ${file.path}`);
     await mkdir(dirname(filePath), { recursive: true }); // if the path has sub-folders, like "subs/en.srt"
     // "r+" = read + write and KEEP what is already there (for resume). It fails if the file doesn't exist:
     // then "w+" = create it (read + write too)

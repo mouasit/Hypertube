@@ -1,20 +1,38 @@
 import { createHash, randomBytes } from 'node:crypto';
+import { extname, resolve, sep } from 'node:path';
+import z from 'zod';
 import type { Bencode } from './bencode';
 
-export type BencodedTorrentFile = {
-  announce: Uint8Array;
-  'announce-list': Uint8Array[][];
-  comment: Uint8Array;
-  'created by': Uint8Array;
-  encoding: Uint8Array;
-  'url-list': Uint8Array[];
-  info: {
-    name: Uint8Array;
-    files: { length: number; path: Uint8Array[] }[];
-    'piece length': number;
-    pieces: Uint8Array;
-  };
-};
+// bencode gives text as bytes (Uint8Array), never as string
+const BytesSchema = z.instanceof(Uint8Array);
+
+// the shape a .torrent must have. It comes from the internet now: never trust it.
+// optional fields with a bad shape are just ignored (.catch), a bad info dict rejects the whole torrent
+const BencodedTorrentFileSchema = z.object({
+  announce: BytesSchema.optional().catch(undefined),
+  'announce-list': z.array(z.array(BytesSchema)).optional().catch(undefined),
+  comment: BytesSchema.optional().catch(undefined),
+  'created by': BytesSchema.optional().catch(undefined),
+  encoding: BytesSchema.optional().catch(undefined),
+  'url-list': z
+    .union([BytesSchema, z.array(BytesSchema)])
+    .optional()
+    .catch(undefined), // 1 url or a list
+  info: z.object({
+    name: BytesSchema,
+    'piece length': z.number().int().positive(),
+    pieces: BytesSchema,
+    length: z.number().int().nonnegative().optional(), // single-file torrent: the size of its only file
+    files: z // multi-file torrent: every file
+      .array(
+        z.object({ length: z.number().int().nonnegative(), path: z.array(BytesSchema).min(1) }),
+      )
+      .min(1)
+      .optional(),
+  }),
+});
+
+export type BencodedTorrentFile = z.infer<typeof BencodedTorrentFileSchema>;
 
 export type TorrentFile = {
   length: number;
@@ -92,6 +110,17 @@ export type PiecePriority = {
   urgentStuckMs: number; // an urgent piece slower than this gets a 2nd worker
 };
 
+const VIDEO_EXTENSIONS: string[] = ['.mp4', '.m4v', '.mkv', '.webm', '.avi', '.mov'];
+
+// used when a torrent has no tracker we can talk to (none, or only wss:// = browser trackers)
+const FALLBACK_TRACKER_URLS: string[] = [
+  'udp://tracker.opentrackr.org:1337/announce',
+  'udp://open.demonii.com:1337/announce',
+  'udp://open.stealth.si:80/announce',
+  'udp://exodus.desync.com:6969/announce',
+  'udp://tracker.torrent.eu.org:451/announce',
+];
+
 const MESSAGE_NAMES: Record<number, string> = {
   0: 'choke',
   1: 'unchoke',
@@ -104,39 +133,109 @@ const MESSAGE_NAMES: Record<number, string> = {
   8: 'cancel',
 };
 
-// bencode is passed in: it is loaded with an async import() (see bencode.ts), and this function stays sync
+// bencode is passed in: it is loaded with an async import() (see bencode.ts), and this function stays sync.
+// fileBencode = whatever bencode.decode gave: checked here. Throws if the torrent is broken or unsafe
 export function getDcodedTorrentFileFromBencode({
   fileBencode,
   bencode,
 }: {
-  fileBencode: BencodedTorrentFile;
+  fileBencode: unknown;
   bencode: Bencode;
 }): DecodedTorrentFile {
-  const utfDecoder = new TextDecoder('utf-8');
-  const infoBytes = bencode.encode(fileBencode.info);
-  const infoHash: Buffer = createHash('sha1').update(infoBytes).digest();
+  const parsedTorrent = BencodedTorrentFileSchema.safeParse(fileBencode);
+  if (!parsedTorrent.success) {
+    const issue = parsedTorrent.error.issues[0];
+    throw new Error(`not a valid .torrent (${issue?.path.join('.')}: ${issue?.message})`);
+  }
+  const torrent: BencodedTorrentFile = parsedTorrent.data;
 
-  return {
-    announce: utfDecoder.decode(fileBencode.announce),
-    'announce-list': fileBencode['announce-list'].map((tier) =>
+  // the info hash = SHA-1 of the info dict EXACTLY as received: zod drops the keys it doesn't know
+  // (md5sum, private...), so hash the original one, not the parsed one
+  const { info: originalInfo } = z.object({ info: z.unknown() }).parse(fileBencode);
+  const infoHash: Buffer = createHash('sha1').update(bencode.encode(originalInfo)).digest();
+
+  const utfDecoder = new TextDecoder('utf-8');
+  const name: string = utfDecoder.decode(torrent.info.name);
+  const urlList: Uint8Array[] = [torrent['url-list'] ?? []].flat();
+
+  const torrentFile: DecodedTorrentFile = {
+    announce: torrent.announce ? utfDecoder.decode(torrent.announce) : '',
+    'announce-list': (torrent['announce-list'] ?? []).map((tier) =>
       tier.map((announce) => utfDecoder.decode(announce)),
     ),
-    comment: utfDecoder.decode(fileBencode.comment),
-    'created by': utfDecoder.decode(fileBencode['created by']),
-    encoding: utfDecoder.decode(fileBencode.encoding),
-    'url-list': fileBencode['url-list'].map((url) => utfDecoder.decode(url)),
+    comment: torrent.comment ? utfDecoder.decode(torrent.comment) : '',
+    'created by': torrent['created by'] ? utfDecoder.decode(torrent['created by']) : '',
+    encoding: torrent.encoding ? utfDecoder.decode(torrent.encoding) : '',
+    'url-list': urlList.map((url) => utfDecoder.decode(url)),
     info: {
-      name: utfDecoder.decode(fileBencode.info.name),
-      files: fileBencode.info.files.map((file) => ({
-        length: file.length,
-        path: file.path.map((part) => utfDecoder.decode(part)),
-      })),
-      'piece length': fileBencode.info['piece length'],
-      pieces: fileBencode.info.pieces,
+      name,
+      files: getTorrentFiles({ info: torrent.info, name, utfDecoder }),
+      'piece length': torrent.info['piece length'],
+      pieces: torrent.info.pieces,
     },
     infoHash,
     infoHashHex: infoHash.toString('hex'),
   };
+  checkTorrentFile({ torrentFile });
+  return torrentFile;
+}
+
+// multi-file: the files list. single-file (no "files", only "length"): 1 file, named like the torrent
+function getTorrentFiles({
+  info,
+  name,
+  utfDecoder,
+}: {
+  info: BencodedTorrentFile['info'];
+  name: string;
+  utfDecoder: TextDecoder;
+}): TorrentFile[] {
+  if (info.files)
+    return info.files.map((file) => ({
+      length: file.length,
+      path: file.path.map((part) => utfDecoder.decode(part)),
+    }));
+  if (info.length !== undefined) return [{ length: info.length, path: [name] }];
+  throw new Error('not a valid .torrent (no "files" and no "length")');
+}
+
+// a torrent from the internet can lie. Throws if it can't be downloaded safely and streamed
+function checkTorrentFile({ torrentFile }: { torrentFile: DecodedTorrentFile }): void {
+  const HASH_LENGTH: number = 20;
+  const { files, pieces } = torrentFile.info;
+  const pieceLength: number = torrentFile.info['piece length'];
+  const totalLength: number = files.reduce((total, file) => total + file.length, 0);
+
+  // 1: path traversal. "../../.ssh/key" or "/etc/passwd" would be written OUTSIDE the download folder
+  const FAKE_ROOT: string = resolve('/download-folder');
+  for (const file of files) {
+    const isSafe: boolean =
+      file.path.every(isSafePathPart) &&
+      resolve(FAKE_ROOT, ...file.path).startsWith(FAKE_ROOT + sep);
+    if (!isSafe) throw new Error(`unsafe file path in the torrent: ${JSON.stringify(file.path)}`);
+  }
+
+  // 2: the pieces must cover exactly all the bytes: 1 fingerprint (20 bytes) per piece
+  if (totalLength === 0) throw new Error('the torrent is empty');
+  if (pieces.length % HASH_LENGTH !== 0)
+    throw new Error(`broken torrent: pieces is ${pieces.length} bytes (not a multiple of 20)`);
+  const expectedPieces: number = Math.ceil(totalLength / pieceLength);
+  if (pieces.length / HASH_LENGTH !== expectedPieces)
+    throw new Error(
+      `broken torrent: ${pieces.length / HASH_LENGTH} pieces instead of ${expectedPieces}`,
+    );
+
+  // 3: something to stream: the biggest file (the one we will play) must be a video
+  const videoFile: FilePosition = getVideoFile({
+    filesPositions: getFilesPositions({ torrentFile }),
+  });
+  if (!VIDEO_EXTENSIONS.includes(extname(videoFile.path).toLowerCase()))
+    throw new Error(`no video in the torrent (biggest file: ${videoFile.path})`);
+}
+
+// one folder or file name: not empty, not "." or "..", no "/" "\" or null byte inside
+function isSafePathPart(part: string): boolean {
+  return part !== '' && part !== '.' && part !== '..' && !/[/\\\0]/.test(part);
 }
 
 // our own peer id (20 bytes): "-HT0001-" = our program name + version, then random. Not the user, not a peer: it is US
@@ -541,12 +640,21 @@ export function pickPiece({
   return bestPiece; // undefined = this peer has nothing left to give us
 }
 
-// every tracker url of the .torrent (announce + announce-list), without duplicates
+// every tracker url of the .torrent (announce + announce-list) we can talk to (http, https, udp), without duplicates.
+// none → the fallback trackers
 export function getTrackerUrls({ torrentFile }: { torrentFile: DecodedTorrentFile }): string[] {
-  const trackerUrls: Set<string> = new Set([torrentFile.announce]);
-  for (const tier of torrentFile['announce-list'])
-    for (const trackerUrl of tier) trackerUrls.add(trackerUrl);
-  return [...trackerUrls];
+  const SUPPORTED_PROTOCOLS: string[] = ['http:', 'https:', 'udp:'];
+  const allUrls: string[] = [torrentFile.announce, ...torrentFile['announce-list'].flat()];
+  const trackerUrls: string[] = [...new Set(allUrls)].filter(
+    (trackerUrl: string) =>
+      URL.canParse(trackerUrl) && SUPPORTED_PROTOCOLS.includes(new URL(trackerUrl).protocol),
+  );
+
+  if (trackerUrls.length === 0) {
+    logTorrent('no usable tracker in the torrent: using the fallback trackers');
+    return FALLBACK_TRACKER_URLS;
+  }
+  return trackerUrls;
 }
 
 // random number written on our UDP "postcard": the reply must carry the same one
@@ -657,7 +765,14 @@ export function getSubtitleFile({
 }: {
   filesPositions: FilePosition[];
 }): FilePosition | undefined {
-  return filesPositions.find((file: FilePosition) => file.path.toLowerCase().endsWith('.srt'));
+  const srtFiles: FilePosition[] = filesPositions.filter((file: FilePosition) =>
+    file.path.toLowerCase().endsWith('.srt'),
+  );
+  // several languages (Sintel has 10): English first, else the first one
+  return (
+    srtFiles.find((file: FilePosition) => file.path.toLowerCase().endsWith('.en.srt')) ??
+    srtFiles[0]
+  );
 }
 
 // browsers don't read .srt, only .vtt. Almost the same format:

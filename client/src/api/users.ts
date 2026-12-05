@@ -14,6 +14,7 @@ export async function updateProfile(
     const response = await fetch(`${API_URL}/users/${encodeURIComponent(userId)}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
       body: JSON.stringify(input),
     });
     const data = await response.json();

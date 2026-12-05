@@ -14,10 +14,13 @@
   "dependencies": {
     "bcryptjs": "^3.0.3",
     "bencode": "^4.0.1",
+    "connect-mongo": "^6.0.0",
     "cors": "^2.8.6",
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
+    "express-session": "^1.19.0",
     "mongoose": "^9.9.1",
+    "nodemailer": "^10.6.1",
     "nodemon": "^3.1.11",
     "zod": "^4.3.6"
   },
@@ -25,6 +28,7 @@
     "@types/bencode": "^4.0.0",
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
+    "@types/express-session": "^1.19.0",
     "@types/node": "^25.0.10",
     "ts-node": "^10.9.2",
     "tsx": "^4.23.12",

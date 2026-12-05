@@ -26,3 +26,26 @@ export const LoginSchema = z.object({
   username: usernameField,
   password: passwordField,
 });
+
+export const VerifyEmailSchema = z.object({
+  token: z.string().min(1),
+});
+
+export const ResendVerificationSchema = z.object({
+  email: emailField,
+});
+
+export const ForgotPasswordSchema = z.object({
+  email: emailField,
+});
+
+export const ResetPasswordSchema = z
+  .object({
+    token: z.string().min(1),
+    password: passwordField,
+    confirmedPassword: passwordField,
+  })
+  .refine((data) => data.password === data.confirmedPassword, {
+    message: 'passwordsDoNotMatch',
+    path: ['confirmedPassword'],
+  });

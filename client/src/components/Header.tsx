@@ -3,7 +3,7 @@ import { useContext, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { twMerge } from 'tailwind-merge';
-import { toProfilePictureUrl } from '../api/auth';
+import { logoutUser, toProfilePictureUrl } from '../api/auth';
 import { AuthContext } from '../context/AuthContextProvider';
 import { controlBorderRadius, controlHeight, glassShape } from '../ui.constants';
 import {
@@ -121,8 +121,9 @@ function AuthenticatedUserHeaderLayouts({
   function handleClickCloseMenu() {
     setShowMobileNav(false);
   }
-  function handleClickLogout() {
+  async function handleClickLogout() {
     setShowMobileNav(false);
+    await logoutUser();
     setUser(null);
     navigate('/login');
   }

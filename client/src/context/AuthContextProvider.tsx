@@ -1,7 +1,7 @@
-import { createContext, useState } from 'react';
+import { createContext, useEffect, useState } from 'react';
+import { getCurrentUser } from '../api/auth';
 import type { PublicUser } from '../../../common/types/Auth.types';
 
-// No session yet: the user only lives in memory, so a page refresh logs out.
 export const AuthContext = createContext<{
   user: PublicUser | null;
   setUser: React.Dispatch<React.SetStateAction<PublicUser | null>>;
@@ -12,5 +12,16 @@ export const AuthContext = createContext<{
 
 export function AuthContextProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<PublicUser | null>(null);
+  const [isCheckingSession, setIsCheckingSession] = useState<boolean>(true);
+
+  useEffect(() => {
+    getCurrentUser().then((currentUser) => {
+      setUser(currentUser);
+      setIsCheckingSession(false);
+    });
+  }, []);
+
+  if (isCheckingSession) return null;
+
   return <AuthContext.Provider value={{ user, setUser }}>{children}</AuthContext.Provider>;
 }

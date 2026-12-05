@@ -15,6 +15,11 @@ const EnvSchema = z.object({
     .refine((downloadsPath) => path.isAbsolute(downloadsPath), {
       message: 'must be an absolute path (starting with /)',
     }),
+  SESSION_SECRET: z.string().min(32),
+  NODE_ENV: z.enum(['development', 'production']).default('development'),
+  CLIENT_URL: z.string().url().default('http://localhost:5173'),
+  GMAIL_USER: z.string().email(),
+  GMAIL_APP_PASSWORD: z.string().min(1),
 });
 
 const parsedEnv = EnvSchema.safeParse(process.env);

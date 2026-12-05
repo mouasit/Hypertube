@@ -14,6 +14,9 @@ export const updateProfile = async (req: Request, res: Response) => {
   if (!isValidObjectId(id)) {
     return res.status(404).json({ message: 'userNotFound' });
   }
+  if (id !== req.user!._id.toString()) {
+    return res.status(403).json({ message: 'forbidden' });
+  }
 
   const parsedBody = UpdateProfileSchema.safeParse(req.body);
   if (!parsedBody.success) {

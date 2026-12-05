@@ -1,9 +1,18 @@
 import z from 'zod';
-import { ApiErrorSchema, MovieSchema } from '../../common/schema/Movie.schema';
-import { CriteriaParamsToDb } from '../../common/types/Criteria.types';
-import { Movie } from '../../common/types/Movie.types';
+import { ApiErrorSchema, MovieSchema } from '../../../common/schema/Movie.schema';
+import { CriteriaParamsToDb } from '../../../common/types/Criteria.types';
+import { Movie } from '../../../common/types/Movie.types';
 
 const serverHost: string = 'http://localhost:3000';
+
+// the <video> and <track> tags fetch these urls themselves (with Range requests), so they are urls, not fetch calls
+export function getStreamUrl({ movieId }: { movieId: string }): string {
+  return `${serverHost}/stream/${encodeURIComponent(movieId)}`;
+}
+
+export function getSubtitlesUrl({ movieId }: { movieId: string }): string {
+  return `${getStreamUrl({ movieId })}/subtitles.vtt`;
+}
 
 export async function getPopularMovie(): Promise<Movie> {
   const response = await fetch(`${serverHost}/movies/popular`);

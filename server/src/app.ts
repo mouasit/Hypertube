@@ -3,6 +3,7 @@ import cors from 'cors';
 import express, { NextFunction, Request, Response } from 'express';
 import authRoutes from './routes/auth.routes';
 import moviesRoutes from './routes/movies.routes';
+import streamRoutes from './routes/stream.routes';
 import usersRoutes from './routes/users.routes';
 import { UPLOADS_DIR, UPLOADS_URL_PREFIX } from './utils/profilePicture';
 
@@ -25,6 +26,7 @@ app.use(
 app.use('/auth', authRoutes);
 app.use('/movies', moviesRoutes);
 app.use('/users', usersRoutes);
+app.use('/stream', streamRoutes);
 // app.use('/api', authMiddleware);
 
 app.use((error: unknown, _req: Request, res: Response, _next: NextFunction) => {

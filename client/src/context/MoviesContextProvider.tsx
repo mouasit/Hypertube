@@ -1,6 +1,6 @@
 import { createContext, useEffect, useState } from 'react';
 import { Movie } from '../../../common/types/Movie.types';
-import { getNewReleasesMovies, getPopularMovie } from '../Api';
+import { getNewReleasesMovies, getPopularMovie } from '../api/movies';
 
 export const MoviesContext = createContext<{
   popularMovie: Movie | null;

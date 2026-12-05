@@ -6,8 +6,8 @@ import {
   NAME_MAX,
   USERNAME_MAX,
 } from '../../../common/schema/Fields.schema';
-import type { Identity, User } from '../../../common/types/User.types';
 import { env } from '../config/env';
+import type { Identity, User } from '../../../common/types/User.types';
 
 export type UserDocument = HydratedDocument<User>;
 

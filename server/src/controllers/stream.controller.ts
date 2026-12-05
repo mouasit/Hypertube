@@ -1,0 +1,144 @@
+import { Readable } from 'stream';
+import { pipeline } from 'stream/promises';
+import { Request, Response } from 'express';
+import { getOrCreateEngine, isKnownMovie } from '../services/torrent/manager';
+import { convertSrtToVtt, logTorrent } from '../services/torrent/utils';
+import type { DownloadEngine } from '../services/torrent/engine';
+
+type ByteRange = {
+  start: number; // first byte to send
+  end: number; // last byte to send (included, like HTTP)
+};
+
+const CHUNK_BYTES: number = 1024 * 1024; // send the video 1 MB at a time, never the whole file at once
+
+// GET /stream/:movieId
+// - no Range     → 200 + the whole video
+// - a good Range → 206 + only those bytes
+// - a bad Range  → 416
+// HEAD (Express answers it with this GET handler) = the same headers, but no video bytes
+export const streamMovie = async (req: Request, res: Response) => {
+  const movieId = String(req.params.movieId);
+  if (!isKnownMovie({ movieId })) return res.status(404).json({ message: 'movieNotFound' });
+
+  const engine: DownloadEngine | null = await getOrCreateEngine({ movieId }).catch(() => null);
+  if (!engine) return res.status(503).json({ message: 'movieUnavailable' }); // no tracker / peer answered
+
+  const rangeHeader: string | undefined = req.headers.range;
+  const isHead: boolean = req.method === 'HEAD';
+  const videoLength: number = engine.videoFile.length;
+  logTorrent(`${req.method} /stream/${movieId}${rangeHeader ? ` ${rangeHeader}` : ''}`);
+
+  if (!rangeHeader) {
+    res.status(200).set({
+      'Content-Type': 'video/mp4',
+      'Content-Length': String(videoLength),
+      'Accept-Ranges': 'bytes', // "you can ask me for parts": this makes seeking possible
+    });
+    if (isHead) return res.end();
+    return streamVideo({ engine, res, start: 0, end: videoLength - 1 });
+  }
+
+  const range: ByteRange | null = parseRange({ rangeHeader, videoLength });
+  if (!range) {
+    return res.status(416).set('Content-Range', `bytes */${videoLength}`).end();
+  }
+
+  res.status(206).set({
+    'Content-Type': 'video/mp4',
+    'Content-Length': String(range.end - range.start + 1), // +1: the end byte is included
+    'Content-Range': `bytes ${range.start}-${range.end}/${videoLength}`,
+    'Accept-Ranges': 'bytes',
+  });
+  if (isHead) return res.end();
+  return streamVideo({ engine, res, start: range.start, end: range.end });
+};
+
+// GET /stream/:movieId/subtitles.vtt → the torrent's .srt, converted to .vtt (the only format browsers read)
+export const streamSubtitles = async (req: Request, res: Response) => {
+  const movieId = String(req.params.movieId);
+  if (!isKnownMovie({ movieId })) return res.status(404).json({ message: 'movieNotFound' });
+
+  const engine: DownloadEngine | null = await getOrCreateEngine({ movieId }).catch(() => null);
+  if (!engine) return res.status(503).json({ message: 'movieUnavailable' });
+
+  const srt: string | null = await engine.readSubtitles().catch(() => null);
+  if (srt === null) return res.status(404).json({ message: 'subtitlesNotFound' });
+
+  return res.status(200).type('text/vtt; charset=utf-8').send(convertSrtToVtt({ srt }));
+};
+
+// "bytes=START-END" → {start, end}. Also "bytes=START-" (to the end) and "bytes=-N" (the last N bytes).
+// null = invalid: the server answers 416
+function parseRange({
+  rangeHeader,
+  videoLength,
+}: {
+  rangeHeader: string;
+  videoLength: number;
+}): ByteRange | null {
+  const match: RegExpMatchArray | null = rangeHeader.match(/^bytes=(\d*)-(\d*)$/);
+  if (!match || (match[1] === '' && match[2] === '')) return null;
+
+  const lastByte: number = videoLength - 1;
+  let start: number;
+  let end: number;
+  if (match[1] === '') {
+    // "bytes=-500": the last 500 bytes
+    start = Math.max(videoLength - Number(match[2]), 0);
+    end = lastByte;
+  } else {
+    start = Number(match[1]);
+    end = match[2] === '' ? lastByte : Math.min(Number(match[2]), lastByte);
+  }
+
+  if (start > lastByte || start > end) return null;
+  return { start, end };
+}
+
+// sends bytes start → end (included). pipeline: no faster than the browser reads (backpressure),
+// and it stops when the browser leaves (seek, tab closed)
+async function streamVideo({
+  engine,
+  res,
+  start,
+  end,
+}: {
+  engine: DownloadEngine;
+  res: Response;
+  start: number;
+  end: number;
+}): Promise<void> {
+  // the viewer's "stop button": pressed when the browser closes this connection,
+  // so the engine forgets the pieces this request was waiting for
+  const controller: AbortController = new AbortController();
+  res.on('close', () => controller.abort());
+
+  // highWaterMark 2: at most 2 chunks (2 MB) ready ahead per viewer
+  const chunks: Readable = Readable.from(
+    readVideoChunks({ engine, start, end, signal: controller.signal }),
+    { highWaterMark: 2 },
+  );
+  await pipeline(chunks, res).catch((error: Error) => {
+    logTorrent(`stream ${start}-${end} stopped (${error.message})`);
+  });
+}
+
+// 1 MB at a time: wait until the chunk is on disk, read it, hand it over, next chunk
+async function* readVideoChunks({
+  engine,
+  start,
+  end,
+  signal,
+}: {
+  engine: DownloadEngine;
+  start: number;
+  end: number;
+  signal: AbortSignal;
+}): AsyncGenerator<Buffer> {
+  for (let chunkStart = start; chunkStart <= end; chunkStart += CHUNK_BYTES) {
+    const chunkEnd: number = Math.min(chunkStart + CHUNK_BYTES - 1, end);
+    await engine.waitForRange({ start: chunkStart, end: chunkEnd, signal });
+    yield await engine.readVideo({ start: chunkStart, end: chunkEnd });
+  }
+}

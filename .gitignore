@@ -27,3 +27,6 @@ dist-ssr
 
 # User-uploaded files (profile pictures)
 server/uploads/
+
+# Downloaded movies (torrent engine)
+server/downloads/

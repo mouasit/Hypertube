@@ -1,4 +1,4 @@
-import { getAllMovies } from '@/Api';
+import { getAllMovies } from '@/api/movies';
 import Footer from '@/components/Footer';
 import {
   Carousel,

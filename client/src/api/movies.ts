@@ -15,7 +15,7 @@ export function getSubtitlesUrl({ movieId }: { movieId: string }): string {
 }
 
 export async function getPopularMovie(): Promise<Movie> {
-  const response = await fetch(`${serverHost}/movies/popular`);
+  const response = await fetch(`${serverHost}/movies/popular`, { credentials: 'include' });
   const responseJson = await response.json();
   const { data: apiError } = ApiErrorSchema.safeParse(responseJson);
   if (apiError) throw new Error(apiError.message);
@@ -25,7 +25,7 @@ export async function getPopularMovie(): Promise<Movie> {
 }
 
 export async function getNewReleasesMovies(): Promise<Movie[]> {
-  const response = await fetch(`${serverHost}/movies/newReleases`);
+  const response = await fetch(`${serverHost}/movies/newReleases`, { credentials: 'include' });
   const responseJson = await response.json();
   const { data: apiError } = ApiErrorSchema.safeParse(responseJson);
   if (apiError) throw new Error(apiError.message);
@@ -52,6 +52,7 @@ export async function getAllMovies({
   });
   if (criteria.searchedMovieName) searchParams.set('searchedMovieName', criteria.searchedMovieName);
   const response = await fetch(`${serverHost}/movies/all?${searchParams}`, {
+    credentials: 'include', // the session cookie: the server adds isWatched for this user
     signal,
   });
   const responseJson = await response.json();

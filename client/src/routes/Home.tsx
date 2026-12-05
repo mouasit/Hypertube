@@ -20,7 +20,14 @@ import {
   CriterionSort,
 } from '../../../common/types/Criteria.types';
 import { Movie } from '../../../common/types/Movie.types';
-import { ChevDownIcon, ClockIcon, PlayIcon, SearchIcon, StarIcon } from '../components/Icons';
+import {
+  ChevDownIcon,
+  ClockIcon,
+  EyeIcon,
+  PlayIcon,
+  SearchIcon,
+  StarIcon,
+} from '../components/Icons';
 import { ButtonWithIconPrimary } from '../components/layouts/Buttons';
 import { MoviesContext } from '../context/MoviesContextProvider';
 import { controlBorderRadius, glassShape } from '../ui.constants';
@@ -385,6 +392,9 @@ function AllMovies({
 
 function MovieCard({ movie, className }: { movie: Movie; className?: string }) {
   const { t } = useTranslation();
+  const { openedMovieCodes } = useContext(MoviesContext);
+  // from the server (fetch) OR opened just now (before the next fetch)
+  const isWatched: boolean = Boolean(movie.isWatched) || openedMovieCodes.has(movie.imdbCode);
   return (
     <Link
       to={`/Watch/${movie.imdbCode}`}
@@ -402,6 +412,12 @@ function MovieCard({ movie, className }: { movie: Movie; className?: string }) {
         <div className="bg-whitePrimary absolute hidden size-10 items-center justify-center rounded-full group-hover:flex">
           <PlayIcon className="text-blackDark absolute size-5" />
         </div>
+        {isWatched ? (
+          <div className="bg-blackDark/80 absolute top-2 left-2 flex items-center gap-1 rounded-full px-2 py-1 text-xs">
+            <EyeIcon className="text-whitePrimary size-3" />
+            {t('watched')}
+          </div>
+        ) : null}
       </div>
       <div className="hidden flex-col gap-4 px-4 pt-4 text-xs group-hover:flex">
         <div className="flex items-center gap-2">

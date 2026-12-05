@@ -67,6 +67,7 @@ export const MovieSchema = z.object({
   time: z.number().optional(),
   categories: z.array(z.string()).optional(),
   cast: CastSchema.optional(),
+  isWatched: z.boolean().optional(), // the logged-in user already watched it (missing when logged out)
 });
 
 export const ApiErrorSchema = z.object({

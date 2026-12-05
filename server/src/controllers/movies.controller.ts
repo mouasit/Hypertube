@@ -7,6 +7,7 @@ import {
   YtsMovieSchema,
 } from '../../../common/schema/Movie.schema';
 import { Cast, Movie, TmdbMovie, YtsMovie } from '../../../common/types/Movie.types';
+import { getWatchedMovieCodes } from '../services/torrent/movieRecord';
 import type { CriteriaParamsToDb } from '../../../common/types/Criteria.types';
 
 const YTS_API_URL = 'https://movies-api.accel.li/api/v2/list_movies.json';
@@ -127,13 +128,16 @@ async function getMoviesWithTmdbInfo(ytsMoviesInfo: YtsMovie[]): Promise<Movie[]
   );
 }
 
-export async function getNewReleasesMovies(_: Request, res: Response) {
+export async function getNewReleasesMovies(req: Request, res: Response) {
   const ytsMoviesInfo: YtsMovie[] | null = await getNewReleasesMoviesFromYts(10).catch((error) => {
     console.error(error);
     return null;
   });
 
-  if (ytsMoviesInfo) return res.send(await getMoviesWithTmdbInfo(ytsMoviesInfo));
+  if (ytsMoviesInfo) {
+    const movies: Movie[] = await getMoviesWithTmdbInfo(ytsMoviesInfo);
+    return res.send(await addWatchedInfo({ movies, userId: req.session.userId }));
+  }
   return res.status(502).json({ message: 'Failed to reach new releases movies API' });
 }
 
@@ -151,11 +155,14 @@ export async function getAllMovies(req: Request, res: Response) {
     return null;
   });
 
-  if (ytsMoviesInfo) return res.send(await getMoviesWithTmdbInfo(ytsMoviesInfo));
+  if (ytsMoviesInfo) {
+    const movies: Movie[] = await getMoviesWithTmdbInfo(ytsMoviesInfo);
+    return res.send(await addWatchedInfo({ movies, userId: req.session.userId }));
+  }
   return res.status(502).json({ message: 'Failed to reach all movies API' });
 }
 
-export async function getPopularMovie(_: Request, res: Response) {
+export async function getPopularMovie(req: Request, res: Response) {
   const ytsMovieInfo: YtsMovie | null = await getPopularMovieFromYts().catch((error) => {
     console.error(error);
     return null;
@@ -170,7 +177,11 @@ export async function getPopularMovie(_: Request, res: Response) {
     if (!tmdbMovieInfo)
       console.error(`Movie imdb_code: ${ytsMovieInfo.imdb_code} not found on TMDB`);
     const popularMovie: Movie = getMappedMovieInfo({ ytsMovieInfo, tmdbMovieInfo });
-    return res.send(popularMovie);
+    const [popularMovieWithWatchedInfo] = await addWatchedInfo({
+      movies: [popularMovie],
+      userId: req.session.userId,
+    });
+    return res.send(popularMovieWithWatchedInfo);
   }
   return res.status(502).json({ message: 'Failed to reach popular movie API' });
 }
@@ -227,4 +238,22 @@ function getMappedMovieInfo({
     ...(cast && { cast }),
   };
   return popularMovie;
+}
+
+// adds isWatched to each movie for the logged-in user (the session says who). Logged out → unchanged
+async function addWatchedInfo({
+  movies,
+  userId,
+}: {
+  movies: Movie[];
+  userId: string | undefined;
+}): Promise<Movie[]> {
+  if (!userId) return movies;
+  const watchedMovieCodes: Set<string> = new Set(
+    await getWatchedMovieCodes({ userId }).catch((error) => {
+      console.error(error);
+      return []; // DB problem: show the movies without marks, never fail the list
+    }),
+  );
+  return movies.map((movie) => ({ ...movie, isWatched: watchedMovieCodes.has(movie.imdbCode) }));
 }

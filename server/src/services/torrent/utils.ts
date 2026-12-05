@@ -768,7 +768,7 @@ export function getSubtitleFile({
   const srtFiles: FilePosition[] = filesPositions.filter((file: FilePosition) =>
     file.path.toLowerCase().endsWith('.srt'),
   );
-  // several languages (Sintel has 10): English first, else the first one
+  // several languages: English first, else the first one
   return (
     srtFiles.find((file: FilePosition) => file.path.toLowerCase().endsWith('.en.srt')) ??
     srtFiles[0]

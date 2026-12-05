@@ -2,6 +2,7 @@ import { Readable } from 'stream';
 import { pipeline } from 'stream/promises';
 import { Request, Response } from 'express';
 import { getOrCreateEngine } from '../services/torrent/manager';
+import { markMovieWatched } from '../services/torrent/movieRecord';
 import { convertSrtToVtt, logTorrent } from '../services/torrent/utils';
 import type { DownloadEngine } from '../services/torrent/engine';
 
@@ -24,6 +25,7 @@ export const streamMovie = async (req: Request, res: Response) => {
 
   const rangeHeader: string | undefined = req.headers.range;
   const isHead: boolean = req.method === 'HEAD';
+  if (!isHead) markMovieWatched({ movieId }); // no await: the video never waits for MongoDB
   const videoLength: number = engine.videoFile.length;
   logTorrent(`${req.method} /stream/${movieId}${rangeHeader ? ` ${rangeHeader}` : ''}`);
 

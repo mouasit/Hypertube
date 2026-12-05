@@ -1,9 +1,11 @@
 import { createEngine } from './engine';
-import { getMovieTorrent } from './movieTorrent';
+import { getMovieRecord, saveMovieStatus } from './movieRecord';
+import { isImdbCode } from './movieTorrent';
+import { areFilesOnDisk } from './storage';
 import { getTorrentFile } from './torrentFile';
 import { createMyPeerId, logTorrent } from './utils';
+import type { MovieRecord } from '../../models/Movie.model';
 import type { DownloadEngine } from './engine';
-import type { MovieTorrent } from './movieTorrent';
 import type { DecodedTorrentFile } from './utils';
 
 // our peer id: the same for every engine of this server
@@ -39,18 +41,40 @@ export function getOrCreateEngine({
   return enginePromise;
 }
 
-// movie id → { torrentUrl, hash } → checked .torrent → engine. null = the movie doesn't exist
+// movie id → .torrent (cache, else movie API) → engine. The DB only says if the movie is complete.
+// null = the movie doesn't exist
 async function startEngine({ movieId }: { movieId: string }): Promise<DownloadEngine | null> {
-  const movieTorrent: MovieTorrent | null = await getMovieTorrent({ movieId });
-  if (!movieTorrent) return null;
-  const torrentFile: DecodedTorrentFile = await getTorrentFile(movieTorrent);
+  if (!isImdbCode({ movieId })) return null; // also keeps the folder name safe: only tt + digits
+  const torrentFile: DecodedTorrentFile | null = await getTorrentFile({ movieId });
+  if (!torrentFile) return null;
 
-  logTorrent(`engine created: ${movieId} (${torrentFile.infoHashHex})`);
-  const engine: DownloadEngine = await createEngine({ torrentFile, myPeerId: MY_PEER_ID });
+  const record: MovieRecord | null = await getMovieRecord({ movieId });
+  logTorrent(`${movieId}: ${record ? `record found (${record.status})` : 'no record'}`);
+
+  // the DB is the register, the disk is the truth: "complete" only if the files are really there
+  const isComplete: boolean =
+    record?.status === 'complete' && (await areFilesOnDisk({ movieId, torrentFile }));
+  if (record?.status === 'complete' && !isComplete)
+    logTorrent(`${movieId}: record says complete, but the files are missing → download again`);
+
+  await saveMovieStatus({ movieId, status: isComplete ? 'complete' : 'downloading' });
+
+  logTorrent(
+    `engine created: ${movieId} (${torrentFile.infoHashHex})${isComplete ? ', complete: read from disk only' : ''}`,
+  );
+  const engine: DownloadEngine = await createEngine({
+    torrentFile,
+    movieId,
+    myPeerId: MY_PEER_ID,
+    isAlreadyComplete: isComplete,
+  });
 
   // no await: the download runs in the background while viewers already watch what is on disk
   engine
     .startDownload()
+    .then(() => {
+      if (!isComplete) return saveMovieStatus({ movieId, status: 'complete' });
+    })
     .catch((error: Error) => logTorrent(`download stopped: ${movieId} (${error.message})`));
   return engine;
 }

@@ -2,47 +2,54 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { env } from '../../config/env';
 import { loadBencode } from './bencode';
+import { getMovieTorrent } from './movieTorrent';
 import { getDcodedTorrentFileFromBencode, logTorrent } from './utils';
+import type { MovieTorrent } from './movieTorrent';
 import type { DecodedTorrentFile } from './utils';
 
 const FETCH_TIMEOUT_MS: number = 10_000; // a slow website must not block a viewer forever
 const MAX_TORRENT_BYTES: number = 5 * 1024 * 1024; // a .torrent is a few KB: more = not a .torrent (or an attack)
 const INFO_HASH_PATTERN: RegExp = /^[0-9a-f]{40}$/; // 20 bytes in hex
 
-// movie's { torrentUrl, hash } → its checked .torrent.
-// cache first (<DOWNLOADS_PATH>/<hash>.torrent), else download it. Never returns a torrent with another hash
+// movie id → its .torrent. null = the movie doesn't exist.
+// 1) cache (<DOWNLOADS_PATH>/<movie id>.torrent): trusted, its hash was checked when it was saved
+// 2) else: movie API → { torrentUrl, hash } → download → hash check → save to the cache
 export async function getTorrentFile({
-  torrentUrl,
-  hash,
+  movieId,
 }: {
-  torrentUrl: string;
-  hash: string;
-}): Promise<DecodedTorrentFile> {
-  const expectedHash: string = hash.toLowerCase(); // the API gives it in uppercase, our hex is lowercase
-  if (!INFO_HASH_PATTERN.test(expectedHash)) throw new Error(`invalid info hash: ${hash}`);
+  movieId: string;
+}): Promise<DecodedTorrentFile | null> {
   // next to the movie folder, not inside it: a torrent could contain its own file with the same name
-  const cachePath: string = join(env.DOWNLOADS_PATH, `${expectedHash}.torrent`);
+  const cachePath: string = join(env.DOWNLOADS_PATH, `${movieId}.torrent`);
 
   const cachedBytes: Buffer | null = await readFile(cachePath).catch(() => null);
   if (cachedBytes) {
     const cachedTorrent: DecodedTorrentFile | null = await decodeTorrentFile({
       bytes: cachedBytes,
     }).catch(() => null);
-    if (cachedTorrent?.infoHashHex === expectedHash) {
-      logTorrent(`.torrent from cache: ${expectedHash} (hash ✔)`);
+    if (cachedTorrent) {
+      logTorrent(`${movieId}: .torrent from cache (${cachedTorrent.infoHashHex})`);
       return cachedTorrent;
     }
-    logTorrent(`.torrent in cache is broken: downloading it again`);
+    logTorrent(`${movieId}: .torrent in cache is broken: downloading it again`);
   }
 
-  const bytes: Buffer = await fetchTorrentFile({ url: torrentUrl });
+  const movieTorrent: MovieTorrent | null = await getMovieTorrent({ movieId });
+  if (!movieTorrent) return null;
+  const expectedHash: string = movieTorrent.hash.toLowerCase(); // the API gives it in uppercase, our hex is lowercase
+  if (!INFO_HASH_PATTERN.test(expectedHash))
+    throw new Error(`invalid info hash: ${movieTorrent.hash}`);
+
+  const bytes: Buffer = await fetchTorrentFile({ url: movieTorrent.torrentUrl });
   const torrentFile: DecodedTorrentFile = await decodeTorrentFile({ bytes });
   if (torrentFile.infoHashHex !== expectedHash)
     throw new Error(`hash mismatch: expected ${expectedHash}, got ${torrentFile.infoHashHex}`);
 
   await mkdir(env.DOWNLOADS_PATH, { recursive: true });
   await writeFile(cachePath, bytes); // only a checked torrent goes to the cache
-  logTorrent(`.torrent downloaded (${bytes.length} bytes), hash ${expectedHash} ✔, saved to cache`);
+  logTorrent(
+    `${movieId}: .torrent downloaded (${bytes.length} bytes), hash ${expectedHash} ✔, saved to cache`,
+  );
   return torrentFile;
 }
 

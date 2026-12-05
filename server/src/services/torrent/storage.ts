@@ -1,21 +1,33 @@
 import { createHash } from 'node:crypto';
-import { mkdir, open } from 'node:fs/promises';
+import { mkdir, open, stat } from 'node:fs/promises';
 import { dirname, join, resolve, sep } from 'node:path';
 import { env } from '../../config/env';
-import { getPieceHash, getPieceParts, getPieceSize } from './utils';
+import { getFilesPositions, getPieceHash, getPieceParts, getPieceSize } from './utils';
 import type { DecodedTorrentFile, FilePosition, PiecePart } from './utils';
 import type { FileHandle } from 'node:fs/promises';
 
-// creates <DOWNLOADS_PATH>/<info hash>/ and returns its path.
-// info hash, not the torrent name: 2 torrents of the same movie (720p, 1080p) often have the same name
-export async function createDownloadFolder({
-  torrentFile,
-}: {
-  torrentFile: DecodedTorrentFile;
-}): Promise<string> {
-  const folder: string = join(env.DOWNLOADS_PATH, torrentFile.infoHashHex);
+// creates <DOWNLOADS_PATH>/<movie id>/ and returns its path (1 torrent per movie: the folder is named by the movie)
+export async function createDownloadFolder({ movieId }: { movieId: string }): Promise<string> {
+  const folder: string = join(env.DOWNLOADS_PATH, movieId);
   await mkdir(folder, { recursive: true }); // also creates downloads/, no error if it already exists
   return folder;
+}
+
+// every file of the torrent is on disk with its exact size (a deleted folder or a cut file → false).
+// only trusted for a movie the DB says is complete: a file being downloaded can already have its full size
+export async function areFilesOnDisk({
+  movieId,
+  torrentFile,
+}: {
+  movieId: string;
+  torrentFile: DecodedTorrentFile;
+}): Promise<boolean> {
+  const folder: string = join(env.DOWNLOADS_PATH, movieId);
+  for (const file of getFilesPositions({ torrentFile })) {
+    const fileStat = await stat(join(folder, file.path)).catch(() => null);
+    if (!fileStat?.isFile() || fileStat.size !== file.length) return false;
+  }
+  return true;
 }
 
 // opens every file once and keeps its handle (key = file path, same as PiecePart.path)

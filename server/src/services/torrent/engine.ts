@@ -54,12 +54,18 @@ const URGENT_STUCK_MS: number = 5000; // an urgent piece slower than this gets a
 const PROGRESS_EVERY: number = 10; // print the progress every 10 pieces
 
 // prepares one download: files, resume, peers. Nothing is downloaded before startDownload()
+// isAlreadyComplete: the DB says the movie is complete AND its files are on disk → trust them:
+// no SHA-1 check of every piece, no trackers. The engine only reads from disk
 export async function createEngine({
+  movieId,
   torrentFile,
   myPeerId,
+  isAlreadyComplete = false,
 }: {
+  movieId: string;
   torrentFile: DecodedTorrentFile;
   myPeerId: string;
+  isAlreadyComplete?: boolean;
 }): Promise<DownloadEngine> {
   const totalPieces: number = torrentFile.info.pieces.length / 20;
   const handshake: Buffer = createHandshake({ infoHash: torrentFile.infoHash, myPeerId });
@@ -68,13 +74,12 @@ export async function createEngine({
   const subtitleFile: FilePosition | undefined = getSubtitleFile({ filesPositions });
   const edgePieces: number[] = getVideoEdgePieces({ torrentFile, videoFile });
 
-  const folder: string = await createDownloadFolder({ torrentFile });
+  const folder: string = await createDownloadFolder({ movieId });
   const fileHandles: Map<string, FileHandle> = await openFiles({ folder, filesPositions });
-  const donePieces: Set<number> = await getPiecesOnDisk({
-    torrentFile,
-    filesPositions,
-    fileHandles,
-  }); // claimed by a worker (or on disk from a previous run)
+  // claimed by a worker (or on disk from a previous run)
+  const donePieces: Set<number> = isAlreadyComplete
+    ? new Set(Array.from({ length: totalPieces }, (_, pieceIndex: number) => pieceIndex))
+    : await getPiecesOnDisk({ torrentFile, filesPositions, fileHandles });
   const writtenPieces: Set<number> = new Set(donePieces); // really written on disk: waitForRange only trusts this one
   logTorrent(`resume: ${donePieces.size} / ${totalPieces} pieces already on disk`);
   logTorrent(`video file: ${videoFile.path} (${videoFile.length} bytes)`);
@@ -84,7 +89,9 @@ export async function createEngine({
   // so reading still works after the download is finished and the write files are closed
   const videoReadHandle: FileHandle = await open(join(folder, videoFile.path), 'r');
 
-  const peersList: Peer[] = await getPeersFromTrackers({ torrentFile, myPeerId }); // all trackers, merged, no duplicates
+  // all trackers, merged, no duplicates. Everything on disk already: no need for peers
+  const peersList: Peer[] =
+    donePieces.size === totalPieces ? [] : await getPeersFromTrackers({ torrentFile, myPeerId });
 
   // piece → the workers downloading it right now (more than 1 only in endgame). Not in donePieces nor here = waiting
   // each worker is an AbortController: calling abort() tells that worker "stop, someone else got this piece"

@@ -10,6 +10,7 @@ import {
 import { SearchContext } from '@/context/SearchContextProvider';
 import { useContext, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
 import { twMerge } from 'tailwind-merge';
 import { CriterionSortSchema } from '../../../common/schema/Criteria.schema';
 import {
@@ -384,9 +385,16 @@ function AllMovies({
 
 function MovieCard({ movie, className }: { movie: Movie; className?: string }) {
   const { t } = useTranslation();
+  const navigate = useNavigate();
+
+  function handleClickOpenMovie() {
+    navigate(`/Watch/${encodeURIComponent(movie.imdbCode)}`);
+  }
+
   return (
     <button
       type="button"
+      onClick={handleClickOpenMovie}
       className={twMerge(
         'hover:bg-blackLight border-grayBorder group flex w-full flex-col overflow-hidden transition hover:rounded-xl hover:border',
         className,

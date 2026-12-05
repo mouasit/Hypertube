@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { registerUser } from '../../api/auth';
 import { ArrowRightIcon, FortyTwoIcon, GoogleIcon } from '../../components/Icons';
 import { ButtonWithIconPrimary } from '../../components/layouts/Buttons';
 import { DownloadImage } from '../../components/layouts/DownloadImage';
 import { Input, InputPassword } from '../../components/layouts/Inputs';
 import { LinkWithIconSecondary } from '../../components/layouts/Links';
+import { VerifyEmailNotice } from '../../components/VerifyEmailNotice';
 import {
   isValidConfirmedPassword,
   isValidEmail,
@@ -29,7 +30,7 @@ export default function Register() {
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [serverFieldErrors, setServerFieldErrors] = useState<FieldErrors>({});
   const [serverErrorMessage, setServerErrorMessage] = useState<string | null>(null);
-  const navigate = useNavigate();
+  const [registeredEmail, setRegisteredEmail] = useState<string | null>(null);
 
   useEffect(() => {
     setServerFieldErrors({});
@@ -88,7 +89,15 @@ export default function Register() {
       setServerErrorMessage(Object.keys(result.fieldErrors).length > 0 ? null : t(result.message));
       return;
     }
-    navigate('/login');
+    setRegisteredEmail(result.user.email);
+  }
+
+  if (registeredEmail) {
+    return (
+      <div className="mx-auto my-8 flex w-full flex-1 flex-col justify-center sm:w-100">
+        <VerifyEmailNotice email={registeredEmail} />
+      </div>
+    );
   }
   return (
     <form className="mx-auto my-8 flex w-full flex-1 flex-col justify-center gap-8 sm:w-100">

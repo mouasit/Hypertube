@@ -3,6 +3,8 @@ import { RootLayout } from './components/RootLayout';
 import ForgetPassword from './routes/Auth/ForgetPassword';
 import Login from './routes/Auth/Login';
 import Register from './routes/Auth/Register';
+import ResetPassword from './routes/Auth/ResetPassword';
+import VerifyEmail from './routes/Auth/VerifyEmail';
 import EditProfile from './routes/EditProfile';
 import { Home } from './routes/Home';
 import LandinPage from './routes/LandinPage';
@@ -25,6 +27,14 @@ export const routeConfig = createBrowserRouter([
       {
         path: '/ForgetPassword',
         element: <ForgetPassword />,
+      },
+      {
+        path: '/VerifyEmail',
+        element: <VerifyEmail />,
+      },
+      {
+        path: '/ResetPassword',
+        element: <ResetPassword />,
       },
       {
         path: '/EditProfile',

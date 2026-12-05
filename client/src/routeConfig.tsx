@@ -1,4 +1,4 @@
-import { createBrowserRouter } from 'react-router-dom';
+import { createBrowserRouter, Navigate } from 'react-router-dom';
 import { RootLayout } from './components/RootLayout';
 import ForgetPassword from './routes/Auth/ForgetPassword';
 import Login from './routes/Auth/Login';
@@ -50,6 +50,10 @@ export const routeConfig = createBrowserRouter([
       {
         path: '/Watch/:movieId',
         element: <Watch />,
+      },
+      {
+        path: '/Watch', // no movie id → home
+        element: <Navigate to="/" replace />,
       },
       {
         path: '*',

@@ -1,7 +1,6 @@
 import { Router } from 'express';
 import {
   authorizated42,
-  authorization42,
   forgotPassword,
   login,
   logout,
@@ -9,6 +8,7 @@ import {
   register,
   resendVerification,
   resetPassword,
+  startFortyTwoLogin,
   verifyEmail,
 } from '../controllers/auth.controller';
 import { requireAuth } from '../middlewares/auth.middleware';
@@ -24,7 +24,7 @@ router.post('/resend-verification', resendVerification);
 router.post('/forgot-password', forgotPassword);
 router.post('/reset-password', resetPassword);
 
-router.get('/42', authorization42);
+router.get('/42', startFortyTwoLogin);
 router.get('/callback', authorizated42);
 
 export default router;

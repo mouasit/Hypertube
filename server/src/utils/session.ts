@@ -27,7 +27,7 @@ function regenerateSession(req: Request): Promise<void> {
   });
 }
 
-function saveSession(req: Request): Promise<void> {
+export function saveSession(req: Request): Promise<void> {
   return new Promise((resolve, reject) => {
     req.session.save((error) => (error ? reject(error) : resolve()));
   });

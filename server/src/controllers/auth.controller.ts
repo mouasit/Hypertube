@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import { Request, Response } from 'express';
 import {
   ForgotPasswordSchema,
@@ -7,17 +8,24 @@ import {
   ResetPasswordSchema,
   VerifyEmailSchema,
 } from '../../../common/schema/Auth.schema';
+import { env } from '../config/env';
 import { SESSION_COOKIE_NAME } from '../config/session';
 import { UserModel } from '../models/User.model';
 import { sendPasswordResetEmail, sendVerificationEmail } from '../services/authEmails';
 import { consumeAuthToken } from '../services/authToken';
+import { buildAuthorizeUrl } from '../services/fortyTwo';
 import { verifyPassword } from '../utils/password';
 import {
   deleteProfilePicture,
   getProfilePictureError,
   saveProfilePicture,
 } from '../utils/profilePicture';
-import { destroyAllUserSessions, destroySession, startUserSession } from '../utils/session';
+import {
+  destroyAllUserSessions,
+  destroySession,
+  saveSession,
+  startUserSession,
+} from '../utils/session';
 import { toDuplicateFieldErrors, toFieldErrors, toPublicUser } from '../utils/user';
 
 export const register = async (req: Request, res: Response) => {
@@ -213,13 +221,17 @@ export const logout = async (req: Request, res: Response) => {
   }
 };
 
-export function authorization42(_req: Request, res: Response) {
-  console.log('I got the request...');
-  res.send('Done from backend ');
-
-  // res.redirect(
-  //   'https://api.intra.42.fr/oauth/authorize?client_id=u-s4t2ud-e56608c277aaf06137eb1761a9876bfd45f3e72b683c3671dcbc0b0820317f56&redirect_uri=http%3A%2F%2Flocalhost%3A3000%2Fauth%2Fcallback&response_type=code',
-  // );
+export async function startFortyTwoLogin(req: Request, res: Response) {
+  try {
+    const state = crypto.randomBytes(16).toString('hex');
+    req.session.oauthState = state;
+    await saveSession(req);
+    const fortyTwoAuthorizeUrl = buildAuthorizeUrl(state);
+    res.redirect(fortyTwoAuthorizeUrl);
+  } catch (error) {
+    console.error('Could not start 42 login:', error);
+    res.redirect(`${env.CLIENT_URL}/Login?error=oauthFailed`);
+  }
 }
 
 export function authorizated42(req: Request, res: Response) {

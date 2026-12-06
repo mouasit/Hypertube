@@ -12,6 +12,9 @@ const EnvSchema = z.object({
   CLIENT_URL: z.string().url().default('http://localhost:5173'),
   GMAIL_USER: z.string().email(),
   GMAIL_APP_PASSWORD: z.string().min(1),
+  FORTY_TWO_CLIENT_ID: z.string().min(1),
+  FORTY_TWO_CLIENT_SECRET: z.string().min(1),
+  FORTY_TWO_CALLBACK_URL: z.string().url().default('http://localhost:3000/auth/42/callback'),
 });
 
 const parsedEnv = EnvSchema.safeParse(process.env);

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { registerUser } from '../../api/auth';
+import { API_URL, registerUser } from '../../api/auth';
 import { ArrowRightIcon, FortyTwoIcon, GoogleIcon } from '../../components/Icons';
 import { ButtonWithIconPrimary } from '../../components/layouts/Buttons';
 import { DownloadImage } from '../../components/layouts/DownloadImage';
@@ -187,7 +187,12 @@ export default function Register() {
         <div className="bg-grayBorder h-[0.1rem] w-full" />
       </div>
       <div className="flex flex-col gap-5">
-        <LinkWithIconSecondary title={t('continueWith42')} to="" icon={<FortyTwoIcon />} />
+        <LinkWithIconSecondary
+          title={t('continueWith42')}
+          to={`${API_URL}/auth/42`}
+          icon={<FortyTwoIcon />}
+          external
+        />
         <LinkWithIconSecondary
           title={t('continueWithGoogle')}
           to=""

@@ -88,8 +88,15 @@ export async function createEngine({
   const videoReadHandle: FileHandle = await open(join(folder, videoFile.path), 'r');
 
   // all trackers, merged, no duplicates. Everything on disk already: no need for peers
+  // no tracker answered: close the files opened above before failing (otherwise they stay open forever)
   const peersList: Peer[] =
-    donePieces.size === totalPieces ? [] : await getPeersFromTrackers({ torrentFile, myPeerId });
+    donePieces.size === totalPieces
+      ? []
+      : await getPeersFromTrackers({ torrentFile, myPeerId }).catch(async (error: Error) => {
+          await closeFiles({ fileHandles });
+          await videoReadHandle.close();
+          throw error;
+        });
 
   // piece → the workers downloading it right now (more than 1 only in endgame). Not in donePieces nor here = waiting
   // each worker is an AbortController: calling abort() tells that worker "stop, someone else got this piece"

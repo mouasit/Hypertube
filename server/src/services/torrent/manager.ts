@@ -88,6 +88,26 @@ async function startEngine({ movieId }: { movieId: string }): Promise<DownloadEn
     .then(() => {
       if (!isComplete) return saveMovieStatus({ movieId, status: 'complete' });
     })
-    .catch((error: Error) => logTorrent(`download stopped: ${movieId} (${error.message})`));
+    .catch((error: Error) => {
+      logTorrent(`download stopped: ${movieId} (${error.message})`);
+      return forgetFailedEngine({ movieId, engine });
+    });
   return engine;
+}
+
+// a dead engine must not stay in the Map: every next viewer would get it and fail forever.
+// Forgotten = the next viewer starts a fresh engine (new trackers, new peers)
+async function forgetFailedEngine({
+  movieId,
+  engine,
+}: {
+  movieId: string;
+  engine: DownloadEngine;
+}): Promise<void> {
+  const currentEngine: DownloadEngine | null | undefined = await engines
+    .get(movieId)
+    ?.catch(() => null);
+  if (currentEngine === engine) engines.delete(movieId); // only this one: never a newer engine
+  await engine.close().catch(() => {});
+  logTorrent(`${movieId}: engine forgotten, the next viewer tries again`);
 }

@@ -29,6 +29,15 @@ export function getVideoContentType({ videoPath }: { videoPath: string }): strin
   return extname(videoPath).toLowerCase() === '.webm' ? 'video/webm' : 'video/mp4';
 }
 
+// true = this program runs (e.g. "ffmpeg -version"). false = not installed (or not in the PATH)
+export function isProgramInstalled({ program }: { program: string }): Promise<boolean> {
+  return new Promise((resolve) => {
+    const child: ChildProcessWithoutNullStreams = spawn(program, ['-version']);
+    child.on('error', () => resolve(false));
+    child.on('close', (code: number | null) => resolve(code === 0));
+  });
+}
+
 // the codecs of the video, read by ffprobe from its first bytes (the start of the file is enough)
 export async function probeVideoCodecs({ head }: { head: Buffer }): Promise<VideoCodecs> {
   const ffprobe: ChildProcessWithoutNullStreams = spawn('ffprobe', [

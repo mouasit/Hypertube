@@ -1,4 +1,6 @@
 import { getStreamUrl, getSubtitleLanguages, getSubtitlesUrl } from '@/api/movies';
+import { ButtonPrimary } from '@/components/layouts/Buttons';
+import { LinkBack } from '@/components/layouts/Links';
 import { AuthContext } from '@/context/AuthContextProvider';
 import { MoviesContext } from '@/context/MoviesContextProvider';
 import { useContext, useEffect, useState } from 'react';
@@ -12,8 +14,11 @@ export default function Watch() {
   const { movieId = '' } = useParams();
   const { user } = useContext(AuthContext);
   const { setMovieWatched } = useContext(MoviesContext);
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [subtitleLanguages, setSubtitleLanguages] = useState<string[]>([]);
+  const [isLoading, setIsLoading] = useState<boolean>(true); // waiting for the first images, or for pieces
+  const [hasError, setHasError] = useState<boolean>(false); // 404, 503, connection cut...
+  const [retryCount, setRetryCount] = useState<number>(0); // a new key = a new <video> = a new request
   const streamUrl: string = getStreamUrl({ movieId });
   const siteLanguage: string = i18n.resolvedLanguage ?? 'en';
 
@@ -36,17 +41,48 @@ export default function Watch() {
   // shown by default: the site language if it has subtitles, else English
   const defaultLanguage: string = subtitleLanguages.includes(siteLanguage) ? siteLanguage : 'en';
 
+  const handleWaitingShowLoader = () => setIsLoading(true);
+  const handlePlayingHideLoader = () => setIsLoading(false);
+  // the browser doesn't say why (404 unknown movie, 503 no peers...): one message for all
+  const handleErrorShowMessage = () => {
+    setIsLoading(false);
+    setHasError(true);
+  };
+  const handleClickRetry = () => {
+    setHasError(false);
+    setIsLoading(true);
+    setRetryCount((count) => count + 1);
+  };
+
+  if (hasError)
+    return (
+      <div className="flex flex-1 flex-col items-center justify-center gap-6 bg-black text-center">
+        <p className="text-whitePrimary text-lg">{t('movieUnavailable')}</p>
+        <ButtonPrimary
+          type="button"
+          title={t('tryAgain')}
+          onClick={handleClickRetry}
+          className="w-auto px-8"
+        />
+        <LinkBack to="/" title={t('backToWatchingMovies')} />
+      </div>
+    );
+
   return (
-    <div className="flex flex-1 items-center justify-center bg-black">
+    <div className="relative flex flex-1 items-center justify-center bg-black">
       {/* use-credentials: send the session cookie to the server (another origin: 3000), so it knows who watches */}
       <video
-        key={movieId}
+        key={`${movieId}-${retryCount}`}
         src={streamUrl}
         controls
         autoPlay
         muted
         crossOrigin="use-credentials"
         className="max-h-[90vh] w-[90vw]"
+        onWaiting={handleWaitingShowLoader}
+        onPlaying={handlePlayingHideLoader}
+        onCanPlay={handlePlayingHideLoader}
+        onError={handleErrorShowMessage}
       >
         {subtitleLanguages.map((language) => (
           <track
@@ -59,6 +95,11 @@ export default function Watch() {
           />
         ))}
       </video>
+      {isLoading && (
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+          <div className="h-12 w-12 animate-spin rounded-full border-4 border-white/30 border-t-white" />
+        </div>
+      )}
     </div>
   );
 }

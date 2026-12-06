@@ -126,5 +126,7 @@
   "saveNewPassword": "save new password",
   "passwordChanged": "password changed",
   "passwordChangedHint": "you can now sign in with your new password. you were signed out on all your devices.",
-  "requestNewResetLink": "request a new link"
+  "requestNewResetLink": "request a new link",
+  "movieUnavailable": "This movie is not available right now.",
+  "tryAgain": "try again"
 }

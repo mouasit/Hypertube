@@ -18,6 +18,7 @@ import {
   exchangeCodeForToken,
   fetchFortyTwoProfile,
 } from '../services/fortyTwo';
+import { findOrCreateOAuthUser } from '../services/oauthUser';
 import { verifyPassword } from '../utils/password';
 import {
   deleteProfilePicture,
@@ -250,15 +251,15 @@ export async function finishFortyTwoLogin(req: Request, res: Response) {
     const accessToken = await exchangeCodeForToken(code);
     const profile = await fetchFortyTwoProfile(accessToken);
 
-    console.log('42 profile:', {
-      id: profile.id,
-      login: profile.login,
+    const user = await findOrCreateOAuthUser('42', {
+      providerUserId: String(profile.id),
       email: profile.email,
+      username: profile.login,
       firstName: profile.first_name,
       lastName: profile.last_name,
-      image: profile.image?.link,
+      profilePicture: profile.image.link,
     });
-    res.send(`Hello ${profile.login}, 42 says this is you`);
+    res.send(`Hello ${user.username}, your Hypertube id is ${user._id}`);
   } catch (error) {
     console.error('42 login failed:', error);
     res.redirect(`${env.CLIENT_URL}/Login?error=oauthFailed`);

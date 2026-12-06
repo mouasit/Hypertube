@@ -22,6 +22,8 @@ const EnvSchema = z.object({
   GMAIL_APP_PASSWORD: z.string().min(1),
   // subtitles (opensubtitles.com → API consumers). Empty = movies play without subtitles
   OPENSUBTITLES_API_KEY: z.string().default(''),
+  // a movie nobody watched for this many days is deleted (small values like 0.001 are handy to test)
+  CLEANUP_AFTER_DAYS: z.coerce.number().positive().default(30),
 });
 
 const parsedEnv = EnvSchema.safeParse(process.env);

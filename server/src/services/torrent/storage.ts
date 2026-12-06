@@ -1,7 +1,8 @@
 import { createHash } from 'node:crypto';
-import { mkdir, open, stat } from 'node:fs/promises';
+import { mkdir, open, rm, stat } from 'node:fs/promises';
 import { dirname, join, resolve, sep } from 'node:path';
 import { env } from '../../config/env';
+import { SUBTITLE_LANGUAGES } from '../subtitles';
 import { getFilesPositions, getPieceHash, getPieceParts, getPieceSize } from './utils';
 import type { DecodedTorrentFile, FilePosition, PiecePart } from './utils';
 import type { FileHandle } from 'node:fs/promises';
@@ -11,6 +12,17 @@ export async function createDownloadFolder({ movieId }: { movieId: string }): Pr
   const folder: string = join(env.DOWNLOADS_PATH, movieId);
   await mkdir(folder, { recursive: true }); // also creates downloads/, no error if it already exists
   return folder;
+}
+
+// deletes everything of this movie: its folder (the video), its .torrent and its subtitles.
+// force: no error if a file is already gone
+export async function deleteMovieFiles({ movieId }: { movieId: string }): Promise<void> {
+  const paths: string[] = [
+    join(env.DOWNLOADS_PATH, movieId),
+    join(env.DOWNLOADS_PATH, `${movieId}.torrent`),
+    ...SUBTITLE_LANGUAGES.map((language) => join(env.DOWNLOADS_PATH, `${movieId}.${language}.vtt`)),
+  ];
+  for (const path of paths) await rm(path, { recursive: true, force: true });
 }
 
 // every file of the torrent is on disk with its exact size (a deleted folder or a cut file → false).

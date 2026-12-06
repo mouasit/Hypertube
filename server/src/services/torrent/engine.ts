@@ -43,6 +43,7 @@ export type DownloadEngine = {
   }) => Promise<void>; // resolves when bytes start → end (included) are on disk. signal aborted = the viewer left: stop waiting
   isComplete: () => boolean;
   readVideo: ({ start, end }: { start: number; end: number }) => Promise<Buffer>; // reads bytes start → end (included) of the video from disk
+  close: () => Promise<void>; // closes the video file: the engine is not used anymore (cleanup)
 };
 
 const MAX_REQUESTS_IN_FLIGHT: number = 5;
@@ -113,6 +114,7 @@ export async function createEngine({
     waitForRange,
     isComplete,
     readVideo,
+    close,
   };
 
   async function startDownload(): Promise<void> {
@@ -234,6 +236,10 @@ export async function createEngine({
     const buffer: Buffer = Buffer.alloc(end - start + 1);
     const { bytesRead } = await videoReadHandle.read(buffer, 0, buffer.length, start);
     return buffer.subarray(0, bytesRead);
+  }
+
+  async function close(): Promise<void> {
+    await videoReadHandle.close();
   }
 
   function isComplete(): boolean {

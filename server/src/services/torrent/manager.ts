@@ -41,6 +41,19 @@ export function getOrCreateEngine({
   return enginePromise;
 }
 
+// the cleanup is going to delete this movie's files: forget its engine and close its video file,
+// so the next viewer starts a fresh one. false = still downloading: keep it, don't delete
+export async function releaseEngine({ movieId }: { movieId: string }): Promise<boolean> {
+  const enginePromise: Promise<DownloadEngine | null> | undefined = engines.get(movieId);
+  if (!enginePromise) return true; // no engine in memory: nothing to release
+
+  const engine: DownloadEngine | null = await enginePromise.catch(() => null);
+  if (engine && !engine.isComplete()) return false;
+  engines.delete(movieId);
+  await engine?.close();
+  return true;
+}
+
 // movie id → .torrent (cache, else movie API) → engine. The DB only says if the movie is complete.
 // null = the movie doesn't exist
 async function startEngine({ movieId }: { movieId: string }): Promise<DownloadEngine | null> {

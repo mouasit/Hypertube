@@ -70,6 +70,16 @@ export function markWatchedByUser({ userId, movieId }: { userId: string; movieId
   );
 }
 
+// the movies nobody watched since this date (their imdb codes)
+export async function getUnwatchedMovieIds({ before }: { before: Date }): Promise<string[]> {
+  const movies = await MovieModel.find({ lastWatchedAt: { $lt: before } }, { imdbCode: 1 }).lean();
+  return movies.map((movie) => movie.imdbCode);
+}
+
+export async function deleteMovieRecord({ movieId }: { movieId: string }): Promise<void> {
+  await MovieModel.deleteOne({ imdbCode: movieId });
+}
+
 // every movie this user has watched (their imdb codes)
 export async function getWatchedMovieCodes({ userId }: { userId: string }): Promise<string[]> {
   const watchedMovies = await WatchedMovieModel.find({ userId }, { imdbCode: 1 }).lean();

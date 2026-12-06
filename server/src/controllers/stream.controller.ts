@@ -1,6 +1,7 @@
 import { Readable } from 'stream';
 import { pipeline } from 'stream/promises';
 import { Request, Response } from 'express';
+import { getSubtitles, isSubtitleLanguage } from '../services/subtitles';
 import {
   getVideoContentType,
   isBrowserPlayable,
@@ -9,7 +10,8 @@ import {
 } from '../services/torrent/convert';
 import { getOrCreateEngine } from '../services/torrent/manager';
 import { markMovieWatched, markWatchedByUser } from '../services/torrent/movieRecord';
-import { convertSrtToVtt, logTorrent } from '../services/torrent/utils';
+import { logTorrent } from '../services/torrent/utils';
+import type { SubtitleLanguage } from '../services/subtitles';
 import type { VideoCodecs } from '../services/torrent/convert';
 import type { DownloadEngine } from '../services/torrent/engine';
 
@@ -71,16 +73,30 @@ export const streamMovie = async (req: Request, res: Response) => {
   return streamVideo({ engine, res, start: range.start, end: range.end });
 };
 
-// GET /stream/:movieId/subtitles.vtt → the torrent's .srt, converted to .vtt (the only format browsers read)
+// GET /stream/:movieId/subtitles?languages=en,fr → ["en"]: the asked languages that really have subtitles.
+// They are downloaded (and cached) here, so the <track> tags that follow read them from disk
+export const getSubtitleLanguages = async (req: Request, res: Response) => {
+  const movieId = String(req.params.movieId);
+  const askedLanguages: SubtitleLanguage[] = String(req.query.languages ?? '')
+    .split(',')
+    .filter(isSubtitleLanguage);
+
+  const availableLanguages: SubtitleLanguage[] = [];
+  for (const language of new Set(askedLanguages)) {
+    if (await getSubtitles({ movieId, language })) availableLanguages.push(language);
+  }
+  return res.status(200).json(availableLanguages);
+};
+
+// GET /stream/:movieId/subtitles/:language.vtt → the .vtt (the only subtitle format browsers read)
 export const streamSubtitles = async (req: Request, res: Response) => {
   const movieId = String(req.params.movieId);
-  const engine: DownloadEngine | null = await getEngine({ movieId, res });
-  if (!engine) return;
+  const language = String(req.params.language);
+  if (!isSubtitleLanguage(language)) return res.status(404).json({ message: 'subtitlesNotFound' });
 
-  const srt: string | null = await engine.readSubtitles().catch(() => null);
-  if (srt === null) return res.status(404).json({ message: 'subtitlesNotFound' });
-
-  return res.status(200).type('text/vtt; charset=utf-8').send(convertSrtToVtt({ srt }));
+  const vtt: string | null = await getSubtitles({ movieId, language });
+  if (vtt === null) return res.status(404).json({ message: 'subtitlesNotFound' });
+  return res.status(200).type('text/vtt; charset=utf-8').send(vtt);
 };
 
 // the movie's engine, or null after sending the error:

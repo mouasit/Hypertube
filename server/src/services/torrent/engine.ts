@@ -12,7 +12,6 @@ import {
   createHandshake,
   getFilesPositions,
   getPieceIndexFromFilePosition,
-  getSubtitleFile,
   getVideoEdgePieces,
   getVideoFile,
   logTorrent,
@@ -44,7 +43,6 @@ export type DownloadEngine = {
   }) => Promise<void>; // resolves when bytes start → end (included) are on disk. signal aborted = the viewer left: stop waiting
   isComplete: () => boolean;
   readVideo: ({ start, end }: { start: number; end: number }) => Promise<Buffer>; // reads bytes start → end (included) of the video from disk
-  readSubtitles: () => Promise<string | null>; // the .srt text (waits until it is downloaded), null = the torrent has no .srt
 };
 
 const MAX_REQUESTS_IN_FLIGHT: number = 5;
@@ -71,7 +69,6 @@ export async function createEngine({
   const handshake: Buffer = createHandshake({ infoHash: torrentFile.infoHash, myPeerId });
   const filesPositions: FilePosition[] = getFilesPositions({ torrentFile });
   const videoFile: FilePosition = getVideoFile({ filesPositions });
-  const subtitleFile: FilePosition | undefined = getSubtitleFile({ filesPositions });
   const edgePieces: number[] = getVideoEdgePieces({ torrentFile, videoFile });
 
   const folder: string = await createDownloadFolder({ movieId });
@@ -116,7 +113,6 @@ export async function createEngine({
     waitForRange,
     isComplete,
     readVideo,
-    readSubtitles,
   };
 
   async function startDownload(): Promise<void> {
@@ -182,22 +178,18 @@ export async function createEngine({
       videoFile,
       filePosition: end,
     });
-    return waitForPieces({ firstPiece, lastPiece, isSeek: true, signal });
+    return waitForPieces({ firstPiece, lastPiece, signal });
   }
 
   // resolves when every piece from firstPiece to lastPiece is on disk.
-  // isSeek: true = the viewer wants this part now, so move the playhead there if it is far (the video).
-  //         false = just wait, don't disturb the download order (the subtitles)
   // signal: the viewer's "stop button". Pressed (the browser left) = remove this waiter, so the workers don't download for nobody
   function waitForPieces({
     firstPiece,
     lastPiece,
-    isSeek,
     signal,
   }: {
     firstPiece: number;
     lastPiece: number;
-    isSeek: boolean;
     signal?: AbortSignal;
   }): Promise<void> {
     const missingPieces: number[] = [];
@@ -210,7 +202,7 @@ export async function createEngine({
 
     // a request is also a seek: if the missing part is far from the playhead, move the playhead there
     const firstMissing: number = missingPieces[0];
-    if (isSeek && (firstMissing < playhead || firstMissing >= playhead + URGENT_WINDOW))
+    if (firstMissing < playhead || firstMissing >= playhead + URGENT_WINDOW)
       setPlayheadPiece({ pieceIndex: firstMissing });
 
     return new Promise((resolve, reject) => {
@@ -235,24 +227,6 @@ export async function createEngine({
       waiters.push(waiter);
       signal?.addEventListener('abort', handleAbortRemoveWaiter, { once: true });
     });
-  }
-
-  // reads the whole .srt file. Waits for its pieces first (for this torrent: piece 0, downloaded first anyway)
-  async function readSubtitles(): Promise<string | null> {
-    if (!subtitleFile || subtitleFile.length === 0) return null;
-    const pieceLength: number = torrentFile.info['piece length'];
-    const firstPiece: number = Math.floor(subtitleFile.start / pieceLength);
-    const lastPiece: number = Math.floor((subtitleFile.end - 1) / pieceLength); // end is not included: -1 = its last byte
-    await waitForPieces({ firstPiece, lastPiece, isSeek: false });
-
-    const subtitleReadHandle: FileHandle = await open(join(folder, subtitleFile.path), 'r');
-    try {
-      const bytes: Buffer = Buffer.alloc(subtitleFile.length);
-      await subtitleReadHandle.read(bytes, 0, subtitleFile.length, 0);
-      return bytes.toString('utf8');
-    } finally {
-      await subtitleReadHandle.close(); // small file read once: close it right away
-    }
   }
 
   // reads bytes start → end (included) of the video. Call it only after waitForRange, so the bytes are really there

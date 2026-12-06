@@ -20,6 +20,8 @@ const EnvSchema = z.object({
   CLIENT_URL: z.string().url().default('http://localhost:5173'),
   GMAIL_USER: z.string().email(),
   GMAIL_APP_PASSWORD: z.string().min(1),
+  // subtitles (opensubtitles.com → API consumers). Empty = movies play without subtitles
+  OPENSUBTITLES_API_KEY: z.string().default(''),
 });
 
 const parsedEnv = EnvSchema.safeParse(process.env);

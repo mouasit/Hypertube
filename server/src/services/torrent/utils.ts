@@ -710,7 +710,7 @@ export function createAnnounceRequest({
   return message;
 }
 
-// the video = the biggest file of the torrent (here the .mp4, between the .srt and the poster)
+// the video = the biggest file of the torrent (not the .txt, the poster...)
 export function getVideoFile({ filesPositions }: { filesPositions: FilePosition[] }): FilePosition {
   return filesPositions.reduce((biggest: FilePosition, file: FilePosition) =>
     file.length > biggest.length ? file : biggest,
@@ -757,22 +757,6 @@ export function getVideoEdgePieces({
     edgePieces.add(Math.max(lastPiece - EDGE_COUNT + 1 + offset, firstPiece));
   }
   return [...edgePieces].sort((a: number, b: number) => a - b);
-}
-
-// the subtitles file of the torrent (.srt), if there is one
-export function getSubtitleFile({
-  filesPositions,
-}: {
-  filesPositions: FilePosition[];
-}): FilePosition | undefined {
-  const srtFiles: FilePosition[] = filesPositions.filter((file: FilePosition) =>
-    file.path.toLowerCase().endsWith('.srt'),
-  );
-  // several languages: English first, else the first one
-  return (
-    srtFiles.find((file: FilePosition) => file.path.toLowerCase().endsWith('.en.srt')) ??
-    srtFiles[0]
-  );
 }
 
 // browsers don't read .srt, only .vtt. Almost the same format:

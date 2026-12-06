@@ -10,8 +10,34 @@ export function getStreamUrl({ movieId }: { movieId: string }): string {
   return `${serverHost}/stream/${encodeURIComponent(movieId)}`;
 }
 
-export function getSubtitlesUrl({ movieId }: { movieId: string }): string {
-  return `${getStreamUrl({ movieId })}/subtitles.vtt`;
+export function getSubtitlesUrl({
+  movieId,
+  language,
+}: {
+  movieId: string;
+  language: string;
+}): string {
+  return `${getStreamUrl({ movieId })}/subtitles/${language}.vtt`;
+}
+
+// the asked languages that really have subtitles for this movie (e.g. ["en", "fr"] → ["en"])
+export async function getSubtitleLanguages({
+  movieId,
+  languages,
+  signal,
+}: {
+  movieId: string;
+  languages: string[];
+  signal: AbortSignal;
+}): Promise<string[]> {
+  const searchParams = new URLSearchParams({ languages: languages.join(',') });
+  const response = await fetch(`${getStreamUrl({ movieId })}/subtitles?${searchParams}`, {
+    credentials: 'include',
+    signal,
+  });
+  const { data: subtitleLanguages, error } = z.array(z.string()).safeParse(await response.json());
+  if (error) throw error;
+  return subtitleLanguages;
 }
 
 export async function getPopularMovie(): Promise<Movie> {

@@ -13,7 +13,11 @@ import { SESSION_COOKIE_NAME } from '../config/session';
 import { UserModel } from '../models/User.model';
 import { sendPasswordResetEmail, sendVerificationEmail } from '../services/authEmails';
 import { consumeAuthToken } from '../services/authToken';
-import { buildAuthorizeUrl } from '../services/fortyTwo';
+import {
+  buildAuthorizeUrl,
+  exchangeCodeForToken,
+  fetchFortyTwoProfile,
+} from '../services/fortyTwo';
 import { verifyPassword } from '../utils/password';
 import {
   deleteProfilePicture,
@@ -234,12 +238,29 @@ export async function startFortyTwoLogin(req: Request, res: Response) {
   }
 }
 
-export function finishFortyTwoLogin(req: Request, res: Response) {
+export async function finishFortyTwoLogin(req: Request, res: Response) {
   const { code, state } = req.query;
   const expectedState = req.session.oauthState;
   delete req.session.oauthState;
   if (typeof code !== 'string' || !expectedState || state !== expectedState) {
     return res.redirect(`${env.CLIENT_URL}/Login?error=oauthFailed`);
   }
-  res.send('State OK, code received');
+
+  try {
+    const accessToken = await exchangeCodeForToken(code);
+    const profile = await fetchFortyTwoProfile(accessToken);
+
+    console.log('42 profile:', {
+      id: profile.id,
+      login: profile.login,
+      email: profile.email,
+      firstName: profile.first_name,
+      lastName: profile.last_name,
+      image: profile.image?.link,
+    });
+    res.send(`Hello ${profile.login}, 42 says this is you`);
+  } catch (error) {
+    console.error('42 login failed:', error);
+    res.redirect(`${env.CLIENT_URL}/Login?error=oauthFailed`);
+  }
 }

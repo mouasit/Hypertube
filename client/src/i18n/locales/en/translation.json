@@ -47,6 +47,7 @@
   "somethingWentWrong": "something went wrong, please try again.",
   "serverUnreachable": "cannot reach the server, please try again.",
   "invalidCredentials": "wrong username or password.",
+  "oauthFailed": "login with 42 failed. please try again.",
   "editProfile": "edit profile",
   "settings": "settings",
   "language": "language",

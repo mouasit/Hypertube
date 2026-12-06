@@ -47,6 +47,7 @@
   "somethingWentWrong": "une erreur est survenue, veuillez réessayer.",
   "serverUnreachable": "impossible de joindre le serveur, veuillez réessayer.",
   "invalidCredentials": "nom d'utilisateur ou mot de passe incorrect.",
+  "oauthFailed": "la connexion avec 42 a échoué. veuillez réessayer.",
   "editProfile": "modifier le profil",
   "settings": "paramètres",
   "language": "langue",

@@ -47,6 +47,7 @@
   "somethingWentWrong": "algo salió mal, por favor inténtalo de nuevo.",
   "serverUnreachable": "no se puede conectar con el servidor, inténtalo de nuevo.",
   "invalidCredentials": "usuario o contraseña incorrectos.",
+  "oauthFailed": "el inicio de sesión con 42 falló. inténtalo de nuevo.",
   "editProfile": "editar perfil",
   "settings": "ajustes",
   "language": "idioma",

@@ -1,6 +1,6 @@
 import { useContext, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { API_URL, loginUser } from '../../api/auth';
 import {
   ArrowRightIcon,
@@ -22,7 +22,11 @@ export default function Login() {
   const [password, setPassword] = useState<string>('');
   const [formTrail, setFormTrail] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
-  const [serverErrorMessage, setServerErrorMessage] = useState<string | null>(null);
+  const [searchParams] = useSearchParams();
+  const oauthFailed: boolean = searchParams.get('error') === 'oauthFailed';
+  const [serverErrorMessage, setServerErrorMessage] = useState<string | null>(
+    oauthFailed ? t('oauthFailed') : null,
+  );
   const [showVerifyEmailNotice, setShowVerifyEmailNotice] = useState<boolean>(false);
   const { setUser } = useContext(AuthContext);
   const navigate = useNavigate();

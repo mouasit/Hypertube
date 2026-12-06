@@ -234,8 +234,12 @@ export async function startFortyTwoLogin(req: Request, res: Response) {
   }
 }
 
-export function authorizated42(req: Request, res: Response) {
-  const { code } = req.query;
-  console.log('code:', code);
-  res.send('Authorization code received');
+export function finishFortyTwoLogin(req: Request, res: Response) {
+  const { code, state } = req.query;
+  const expectedState = req.session.oauthState;
+  delete req.session.oauthState;
+  if (typeof code !== 'string' || !expectedState || state !== expectedState) {
+    return res.redirect(`${env.CLIENT_URL}/Login?error=oauthFailed`);
+  }
+  res.send('State OK, code received');
 }

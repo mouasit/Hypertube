@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import {
-  authorizated42,
+  finishFortyTwoLogin,
   forgotPassword,
   login,
   logout,
@@ -25,6 +25,6 @@ router.post('/forgot-password', forgotPassword);
 router.post('/reset-password', resetPassword);
 
 router.get('/42', startFortyTwoLogin);
-router.get('/callback', authorizated42);
+router.get('/42/callback', finishFortyTwoLogin);
 
 export default router;

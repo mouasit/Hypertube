@@ -1,9 +1,16 @@
 import { Readable } from 'stream';
 import { pipeline } from 'stream/promises';
 import { Request, Response } from 'express';
+import {
+  getVideoContentType,
+  isBrowserPlayable,
+  probeVideoCodecs,
+  streamConvertedVideo,
+} from '../services/torrent/convert';
 import { getOrCreateEngine } from '../services/torrent/manager';
 import { markMovieWatched, markWatchedByUser } from '../services/torrent/movieRecord';
 import { convertSrtToVtt, logTorrent } from '../services/torrent/utils';
+import type { VideoCodecs } from '../services/torrent/convert';
 import type { DownloadEngine } from '../services/torrent/engine';
 
 type ByteRange = {
@@ -12,6 +19,7 @@ type ByteRange = {
 };
 
 const CHUNK_BYTES: number = 1024 * 1024; // send the video 1 MB at a time, never the whole file at once
+const PROBE_BYTES: number = 5 * 1024 * 1024; // ffprobe reads the codecs from the first 5 MB of the video
 
 // GET /stream/:movieId
 // - no Range     → 200 + the whole video
@@ -31,11 +39,16 @@ export const streamMovie = async (req: Request, res: Response) => {
     if (userId) markWatchedByUser({ userId, movieId });
   }
   const videoLength: number = engine.videoFile.length;
+  const videoPath: string = engine.videoFile.path;
   logTorrent(`${req.method} /stream/${movieId}${rangeHeader ? ` ${rangeHeader}` : ''}`);
 
+  // .mkv, .avi...: the browser can't play it as is → converted to mp4 on the fly (no Range: the size is unknown)
+  if (!isBrowserPlayable({ videoPath })) return streamConverted({ engine, res, isHead });
+
+  const contentType: string = getVideoContentType({ videoPath });
   if (!rangeHeader) {
     res.status(200).set({
-      'Content-Type': 'video/mp4',
+      'Content-Type': contentType,
       'Content-Length': String(videoLength),
       'Accept-Ranges': 'bytes', // "you can ask me for parts": this makes seeking possible
     });
@@ -49,7 +62,7 @@ export const streamMovie = async (req: Request, res: Response) => {
   }
 
   res.status(206).set({
-    'Content-Type': 'video/mp4',
+    'Content-Type': contentType,
     'Content-Length': String(range.end - range.start + 1), // +1: the end byte is included
     'Content-Range': `bytes ${range.start}-${range.end}/${videoLength}`,
     'Accept-Ranges': 'bytes',
@@ -87,6 +100,57 @@ async function getEngine({
     res.status(503).json({ message: 'movieUnavailable' }); // broken: the reason is in the [torrent] logs
     return null;
   }
+}
+
+// the whole video through ffmpeg, as a fragmented mp4. 200, no Content-Length, no seeking (Accept-Ranges: none)
+async function streamConverted({
+  engine,
+  res,
+  isHead,
+}: {
+  engine: DownloadEngine;
+  res: Response;
+  isHead: boolean;
+}): Promise<void> {
+  const headers = { 'Content-Type': 'video/mp4', 'Accept-Ranges': 'none' };
+  if (isHead) {
+    res.status(200).set(headers).end();
+    return;
+  }
+
+  // the viewer's stop button: stops waiting for pieces AND kills ffmpeg when the browser leaves
+  const controller: AbortController = new AbortController();
+  res.on('close', () => controller.abort());
+  const { signal } = controller;
+  const videoLength: number = engine.videoFile.length;
+
+  // 1: which codecs? (h264 + aac are only copied: fast. Anything else is re-encoded: slow)
+  const probeEnd: number = Math.min(PROBE_BYTES, videoLength) - 1;
+  const codecs: VideoCodecs | null = await engine
+    .waitForRange({ start: 0, end: probeEnd, signal })
+    .then(() => engine.readVideo({ start: 0, end: probeEnd }))
+    .then((head: Buffer) => probeVideoCodecs({ head }))
+    .catch((error: Error) => {
+      logTorrent(`ffprobe failed (${error.message})`);
+      return null;
+    });
+  if (!codecs || signal.aborted) {
+    if (!res.headersSent && !signal.aborted) res.status(503).json({ message: 'movieUnavailable' });
+    return;
+  }
+
+  // 2: convert while it downloads
+  res.status(200).set(headers);
+  const chunks: Readable = Readable.from(
+    readVideoChunks({ engine, start: 0, end: videoLength - 1, signal }),
+    { highWaterMark: 2 },
+  );
+  await streamConvertedVideo({ input: chunks, output: res, codecs, signal }).catch(
+    (error: Error) => {
+      logTorrent(`conversion stopped (${error.message})`);
+      res.destroy(); // the headers are already sent: cut the connection, the player shows an error
+    },
+  );
 }
 
 // "bytes=START-END" → {start, end}. Also "bytes=START-" (to the end) and "bytes=-N" (the last N bytes).

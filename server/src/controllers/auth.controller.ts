@@ -259,7 +259,9 @@ export async function finishFortyTwoLogin(req: Request, res: Response) {
       lastName: profile.last_name,
       profilePicture: profile.image.link,
     });
-    res.send(`Hello ${user.username}, your Hypertube id is ${user._id}`);
+
+    await startUserSession(req, user);
+    res.redirect(env.CLIENT_URL);
   } catch (error) {
     console.error('42 login failed:', error);
     res.redirect(`${env.CLIENT_URL}/Login?error=oauthFailed`);

@@ -195,8 +195,9 @@ export default function Register() {
         />
         <LinkWithIconSecondary
           title={t('continueWithGoogle')}
-          to=""
+          to={`${API_URL}/auth/google`}
           icon={<GoogleIcon className="size-5" />}
+          external
         />
       </div>
     </form>

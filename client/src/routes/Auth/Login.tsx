@@ -23,9 +23,19 @@ export default function Login() {
   const [formTrail, setFormTrail] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [searchParams] = useSearchParams();
-  const oauthFailed: boolean = searchParams.get('error') === 'oauthFailed';
+  const errorFromUrl: string | null = searchParams.get('error');
+  const fortyTwoLoginFailed: boolean = errorFromUrl === 'oauthFailed';
+  const googleLoginFailed: boolean = errorFromUrl === 'googleLoginFailed';
+
+  let errorMessageFromUrl: string | null = null;
+  if (fortyTwoLoginFailed) {
+    errorMessageFromUrl = t('oauthFailed');
+  } else if (googleLoginFailed) {
+    errorMessageFromUrl = t('googleLoginFailed');
+  }
+
   const [serverErrorMessage, setServerErrorMessage] = useState<string | null>(
-    oauthFailed ? t('oauthFailed') : null,
+    errorMessageFromUrl,
   );
   const [showVerifyEmailNotice, setShowVerifyEmailNotice] = useState<boolean>(false);
   const { setUser } = useContext(AuthContext);
@@ -139,8 +149,9 @@ export default function Login() {
         />
         <LinkWithIconSecondary
           title={t('continueWithGoogle')}
-          to=""
+          to={`${API_URL}/auth/google`}
           icon={<GoogleIcon className="size-5" />}
+          external
         />
       </div>
     </form>

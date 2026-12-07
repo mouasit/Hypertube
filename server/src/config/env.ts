@@ -15,6 +15,9 @@ const EnvSchema = z.object({
   FORTY_TWO_CLIENT_ID: z.string().min(1),
   FORTY_TWO_CLIENT_SECRET: z.string().min(1),
   FORTY_TWO_CALLBACK_URL: z.string().url().default('http://localhost:3000/auth/42/callback'),
+  GOOGLE_CLIENT_ID: z.string().min(1),
+  GOOGLE_CLIENT_SECRET: z.string().min(1),
+  GOOGLE_CALLBACK_URL: z.string().url().default('http://localhost:3000/auth/google/callback'),
 });
 
 const parsedEnv = EnvSchema.safeParse(process.env);

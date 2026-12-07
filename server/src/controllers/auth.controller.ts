@@ -18,6 +18,12 @@ import {
   exchangeCodeForToken,
   fetchFortyTwoProfile,
 } from '../services/fortyTwo';
+import {
+  buildGoogleAuthorizeUrl,
+  exchangeGoogleCodeForToken,
+  fetchGoogleProfile,
+  makeUsernameFromGoogleEmail,
+} from '../services/google';
 import { findOrCreateOAuthUser } from '../services/oauthUser';
 import { verifyPassword } from '../utils/password';
 import {
@@ -265,5 +271,67 @@ export async function finishFortyTwoLogin(req: Request, res: Response) {
   } catch (error) {
     console.error('42 login failed:', error);
     res.redirect(`${env.CLIENT_URL}/Login?error=oauthFailed`);
+  }
+}
+
+export async function startGoogleLogin(req: Request, res: Response) {
+  const loginPageWithGoogleError = `${env.CLIENT_URL}/Login?error=googleLoginFailed`;
+
+  try {
+    const randomState = crypto.randomBytes(16).toString('hex');
+    req.session.oauthState = randomState;
+    await saveSession(req);
+
+    const googleAuthorizeUrl = buildGoogleAuthorizeUrl(randomState);
+    res.redirect(googleAuthorizeUrl);
+  } catch (error) {
+    console.error('Could not start Google login:', error);
+    res.redirect(loginPageWithGoogleError);
+  }
+}
+
+export async function finishGoogleLogin(req: Request, res: Response) {
+  const loginPageWithGoogleError = `${env.CLIENT_URL}/Login?error=googleLoginFailed`;
+
+  const codeFromGoogle = req.query.code;
+  const stateFromGoogle = req.query.state;
+  const stateSavedInSession = req.session.oauthState;
+  delete req.session.oauthState;
+
+  const codeIsMissing = typeof codeFromGoogle !== 'string';
+  const stateWasNeverSaved = !stateSavedInSession;
+  const stateDoesNotMatch = stateFromGoogle !== stateSavedInSession;
+  if (codeIsMissing || stateWasNeverSaved || stateDoesNotMatch) {
+    return res.redirect(loginPageWithGoogleError);
+  }
+
+  try {
+    const googleAccessToken = await exchangeGoogleCodeForToken(codeFromGoogle);
+    const googleProfile = await fetchGoogleProfile(googleAccessToken);
+
+    if (!googleProfile.email_verified) {
+      console.error('Google login refused: the Google email is not verified');
+      return res.redirect(loginPageWithGoogleError);
+    }
+
+    const usernameFromEmail = makeUsernameFromGoogleEmail(googleProfile.email);
+    const firstName = googleProfile.given_name || usernameFromEmail;
+    const lastName = googleProfile.family_name || firstName;
+    const profilePicture = googleProfile.picture || null;
+
+    const user = await findOrCreateOAuthUser('google', {
+      providerUserId: googleProfile.sub,
+      email: googleProfile.email,
+      username: usernameFromEmail,
+      firstName: firstName,
+      lastName: lastName,
+      profilePicture: profilePicture,
+    });
+
+    await startUserSession(req, user);
+    res.redirect(env.CLIENT_URL);
+  } catch (error) {
+    console.error('Google login failed:', error);
+    res.redirect(loginPageWithGoogleError);
   }
 }

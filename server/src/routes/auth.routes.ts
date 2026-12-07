@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import {
   finishFortyTwoLogin,
+  finishGoogleLogin,
   forgotPassword,
   login,
   logout,
@@ -9,6 +10,7 @@ import {
   resendVerification,
   resetPassword,
   startFortyTwoLogin,
+  startGoogleLogin,
   verifyEmail,
 } from '../controllers/auth.controller';
 import { requireAuth } from '../middlewares/auth.middleware';
@@ -26,5 +28,8 @@ router.post('/reset-password', resetPassword);
 
 router.get('/42', startFortyTwoLogin);
 router.get('/42/callback', finishFortyTwoLogin);
+
+router.get('/google', startGoogleLogin);
+router.get('/google/callback', finishGoogleLogin);
 
 export default router;

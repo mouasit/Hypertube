@@ -2,6 +2,7 @@ import 'dotenv/config';
 import cors from 'cors';
 import express, { NextFunction, Request, Response } from 'express';
 import { sessionMiddleware } from './config/session';
+import apiRoutes from './routes/api.routes';
 import authRoutes from './routes/auth.routes';
 import moviesRoutes from './routes/movies.routes';
 import usersRoutes from './routes/users.routes';
@@ -26,6 +27,7 @@ app.use(
 app.use('/auth', authRoutes);
 app.use('/movies', moviesRoutes);
 app.use('/users', usersRoutes);
+app.use('/api', apiRoutes);
 
 app.use((error: unknown, _req: Request, res: Response, _next: NextFunction) => {
   if (error instanceof SyntaxError && 'body' in error) {

@@ -1,6 +1,7 @@
 import { LinkBack } from '@/components/layouts/Links';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ApiCredentialsSection } from '../components/ApiCredentialsSection';
 import { ButtonPrimary } from '../components/layouts/Buttons';
 import { Input } from '../components/layouts/Inputs';
 import { isValidEmail } from '../Helpers';
@@ -35,6 +36,7 @@ export default function Settings() {
         />
         <ButtonPrimary type="submit" title={t('saveChanges')} onClick={handleClickSave} />
       </div>
+      <ApiCredentialsSection />
       <div className="mt-9 flex justify-center">
         <LinkBack to="/" title={t('backToWatchingMovies')} />
       </div>

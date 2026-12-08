@@ -7,6 +7,7 @@ import {
   YtsMoviesSchema,
 } from '../../../common/schema/Movie.schema';
 import { Cast, Movie, TmdbMovie, YtsMovie } from '../../../common/types/Movie.types';
+import { CommentModel } from '../models/Comment.model';
 import { tmdbApiUrl, tmdbBackdropUrl, tmdbImageUrl, ytsApiUrl } from '../constants';
 import type { CriteriaParamsToDb } from '../../../common/types/Criteria.types';
 
@@ -62,6 +63,18 @@ async function getNewReleasesMoviesFromYts(limit: number): Promise<YtsMovie[]> {
     if (parsedMovie.year === currentYear) moviesReleasedInCurrentYear.push(parsedMovie);
   }
   return moviesReleasedInCurrentYear;
+}
+
+async function getMovieFromYtsByImdbCode(imdbCode: string): Promise<YtsMovie | null> {
+  const response = await fetch(`${ytsApiUrl}?query_term=${encodeURIComponent(imdbCode)}`);
+  const responseJson = await response.json();
+  const unparsedMovie = responseJson.data.movies?.[0];
+  if (!unparsedMovie) return null;
+
+  const { data: parsedMovie, error } = YtsMovieSchema.safeParse(unparsedMovie);
+  if (error) throw error;
+  if (parsedMovie.imdb_code !== imdbCode) return null;
+  return parsedMovie;
 }
 
 async function getAllMoviesFromYts({
@@ -229,4 +242,41 @@ function getMappedMovieInfo({
     ...(cast && { cast }),
   };
   return popularMovie;
+}
+
+export async function getMovies(_: Request, res: Response) {
+  try {
+    const movies = await getAllMoviesFromYts({
+      limit: 30,
+      page: 1,
+      criteria: { sort: 'rating', category: 'all', year: 'all', rating: 'all' },
+    });
+    return res.send(movies.map((movie) => ({ id: movie.imdb_code, name: movie.title })));
+  } catch (error) {
+    console.error(error);
+    return res.status(502).json({ message: 'Failed to reach movies API' });
+  }
+}
+
+export async function getMovieById(req: Request, res: Response) {
+  const imdbCode = String(req.params.id);
+
+  try {
+    const movie = await getMovieFromYtsByImdbCode(imdbCode);
+    if (!movie) return res.status(404).json({ message: 'Movie not found' });
+    const commentsCount = await CommentModel.countDocuments({ movieId: imdbCode });
+
+    return res.send({
+      id: movie.imdb_code,
+      name: movie.title,
+      rating: movie.rating,
+      productionYear: movie.year,
+      length: movie.runtime,
+      subtitles: [],
+      commentsCount,
+    });
+  } catch (error) {
+    console.error(error);
+    return res.status(502).json({ message: 'Failed to reach movies API' });
+  }
 }

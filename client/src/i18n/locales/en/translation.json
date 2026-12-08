@@ -47,6 +47,8 @@
   "somethingWentWrong": "something went wrong, please try again.",
   "serverUnreachable": "cannot reach the server, please try again.",
   "invalidCredentials": "wrong username or password.",
+  "oauthFailed": "login with 42 failed. please try again.",
+  "googleLoginFailed": "login with google failed. please try again.",
   "editProfile": "edit profile",
   "settings": "settings",
   "language": "language",
@@ -127,5 +129,11 @@
   "passwordChanged": "password changed",
   "passwordChangedHint": "you can now sign in with your new password. you were signed out on all your devices.",
   "requestNewResetLink": "request a new link",
+  "apiAccess": "API access",
+  "apiAccessHint": "generate credentials to use the Hypertube API from Postman or your own app.",
+  "generateApiCredentials": "generate API credentials",
+  "clientId": "client ID",
+  "clientSecret": "client secret",
+  "clientSecretShownOnce": "copy the secret now, it will not be shown again. generating new credentials replaces these.",
   "movieUnavailable": "This movie is not available right now."
 }

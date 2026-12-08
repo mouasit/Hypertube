@@ -32,22 +32,35 @@ export function LinkWithIconSecondary({
   title,
   icon,
   className,
+  external = false,
 }: {
   to: string;
   title: string;
   icon: JSX.Element;
   className?: string;
+  external?: boolean;
 }) {
-  return (
-    <Link
-      to={to}
-      className={twMerge(
-        `bg-blackLight border-grayBorder ${controlHeight} flex w-full items-center justify-center gap-4 ${controlBorderRadius} border px-3`,
-        className,
-      )}
-    >
+  const classes = twMerge(
+    `bg-blackLight border-grayBorder ${controlHeight} flex w-full items-center justify-center gap-4 ${controlBorderRadius} border px-3`,
+    className,
+  );
+  const content = (
+    <>
       {icon}
       <span className="first-letter:uppercase">{title}</span>
+    </>
+  );
+
+  if (external) {
+    return (
+      <a href={to} className={classes}>
+        {content}
+      </a>
+    );
+  }
+  return (
+    <Link to={to} className={classes}>
+      {content}
     </Link>
   );
 }

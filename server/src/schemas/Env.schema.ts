@@ -21,4 +21,10 @@ export const EnvSchema = z.object({
   OPENSUBTITLES_API_KEY: z.string().default(''),
   // a movie nobody watched for this many days is deleted (small values like 0.001 are handy to test)
   CLEANUP_AFTER_DAYS: z.coerce.number().positive().default(30),
+  FORTY_TWO_CLIENT_ID: z.string().min(1),
+  FORTY_TWO_CLIENT_SECRET: z.string().min(1),
+  FORTY_TWO_CALLBACK_URL: z.string().url().default('http://localhost:3000/auth/42/callback'),
+  GOOGLE_CLIENT_ID: z.string().min(1),
+  GOOGLE_CLIENT_SECRET: z.string().min(1),
+  GOOGLE_CALLBACK_URL: z.string().url().default('http://localhost:3000/auth/google/callback'),
 });

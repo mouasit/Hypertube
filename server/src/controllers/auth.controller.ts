@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import { Request, Response } from 'express';
 import {
   ForgotPasswordSchema,
@@ -7,17 +8,35 @@ import {
   ResetPasswordSchema,
   VerifyEmailSchema,
 } from '../../../common/schema/Auth.schema';
+import { env } from '../config/env';
 import { sessionCookieName } from '../constants';
 import { UserModel } from '../models/User.model';
 import { sendPasswordResetEmail, sendVerificationEmail } from '../services/authEmails';
 import { consumeAuthToken } from '../services/authToken';
+import {
+  buildAuthorizeUrl,
+  exchangeCodeForToken,
+  fetchFortyTwoProfile,
+} from '../services/fortyTwo';
+import {
+  buildGoogleAuthorizeUrl,
+  exchangeGoogleCodeForToken,
+  fetchGoogleProfile,
+  makeUsernameFromGoogleEmail,
+} from '../services/google';
+import { findOrCreateOAuthUser } from '../services/oauthUser';
 import { verifyPassword } from '../utils/password';
 import {
   deleteProfilePicture,
   getProfilePictureError,
   saveProfilePicture,
 } from '../utils/profilePicture';
-import { destroyAllUserSessions, destroySession, startUserSession } from '../utils/session';
+import {
+  destroyAllUserSessions,
+  destroySession,
+  saveSession,
+  startUserSession,
+} from '../utils/session';
 import { toDuplicateFieldErrors, toFieldErrors, toPublicUser } from '../utils/user';
 
 export async function register(req: Request, res: Response) {
@@ -213,17 +232,106 @@ export async function logout(req: Request, res: Response) {
   }
 }
 
-export function authorization42(_req: Request, res: Response) {
-  console.log('I got the request...');
-  res.send('Done from backend ');
-
-  // res.redirect(
-  //   'https://api.intra.42.fr/oauth/authorize?client_id=u-s4t2ud-e56608c277aaf06137eb1761a9876bfd45f3e72b683c3671dcbc0b0820317f56&redirect_uri=http%3A%2F%2Flocalhost%3A3000%2Fauth%2Fcallback&response_type=code',
-  // );
+export async function startFortyTwoLogin(req: Request, res: Response) {
+  try {
+    const state = crypto.randomBytes(16).toString('hex');
+    req.session.oauthState = state;
+    await saveSession(req);
+    const fortyTwoAuthorizeUrl = buildAuthorizeUrl(state);
+    res.redirect(fortyTwoAuthorizeUrl);
+  } catch (error) {
+    console.error('Could not start 42 login:', error);
+    res.redirect(`${env.CLIENT_URL}/Login?error=oauthFailed`);
+  }
 }
 
-export function authorizated42(req: Request, res: Response) {
-  const { code } = req.query;
-  console.log('code:', code);
-  res.send('Authorization code received');
+export async function finishFortyTwoLogin(req: Request, res: Response) {
+  const { code, state } = req.query;
+  const expectedState = req.session.oauthState;
+  delete req.session.oauthState;
+  if (typeof code !== 'string' || !expectedState || state !== expectedState) {
+    return res.redirect(`${env.CLIENT_URL}/Login?error=oauthFailed`);
+  }
+
+  try {
+    const accessToken = await exchangeCodeForToken(code);
+    const profile = await fetchFortyTwoProfile(accessToken);
+
+    const user = await findOrCreateOAuthUser('42', {
+      providerUserId: String(profile.id),
+      email: profile.email,
+      username: profile.login,
+      firstName: profile.first_name,
+      lastName: profile.last_name,
+      profilePicture: profile.image.link,
+    });
+
+    await startUserSession(req, user);
+    res.redirect(env.CLIENT_URL);
+  } catch (error) {
+    console.error('42 login failed:', error);
+    res.redirect(`${env.CLIENT_URL}/Login?error=oauthFailed`);
+  }
+}
+
+export async function startGoogleLogin(req: Request, res: Response) {
+  const loginPageWithGoogleError = `${env.CLIENT_URL}/Login?error=googleLoginFailed`;
+
+  try {
+    const randomState = crypto.randomBytes(16).toString('hex');
+    req.session.oauthState = randomState;
+    await saveSession(req);
+
+    const googleAuthorizeUrl = buildGoogleAuthorizeUrl(randomState);
+    res.redirect(googleAuthorizeUrl);
+  } catch (error) {
+    console.error('Could not start Google login:', error);
+    res.redirect(loginPageWithGoogleError);
+  }
+}
+
+export async function finishGoogleLogin(req: Request, res: Response) {
+  const loginPageWithGoogleError = `${env.CLIENT_URL}/Login?error=googleLoginFailed`;
+
+  const codeFromGoogle = req.query.code;
+  const stateFromGoogle = req.query.state;
+  const stateSavedInSession = req.session.oauthState;
+  delete req.session.oauthState;
+
+  const codeIsMissing = typeof codeFromGoogle !== 'string';
+  const stateWasNeverSaved = !stateSavedInSession;
+  const stateDoesNotMatch = stateFromGoogle !== stateSavedInSession;
+  if (codeIsMissing || stateWasNeverSaved || stateDoesNotMatch) {
+    return res.redirect(loginPageWithGoogleError);
+  }
+
+  try {
+    const googleAccessToken = await exchangeGoogleCodeForToken(codeFromGoogle);
+    const googleProfile = await fetchGoogleProfile(googleAccessToken);
+
+    if (!googleProfile.email_verified) {
+      console.error('Google login refused: the Google email is not verified');
+      return res.redirect(loginPageWithGoogleError);
+    }
+
+    const usernameFromEmail = makeUsernameFromGoogleEmail(googleProfile.email);
+    const firstName = googleProfile.given_name || usernameFromEmail;
+    const lastName = googleProfile.family_name || firstName;
+    const profilePicture = googleProfile.picture || null;
+
+    const user = await findOrCreateOAuthUser('google', {
+      providerUserId: googleProfile.sub,
+      email: googleProfile.email,
+      username: usernameFromEmail,
+      firstName: firstName,
+      lastName: lastName,
+      profilePicture: profilePicture,
+    });
+
+    await startUserSession(req, user);
+    res.redirect(env.CLIENT_URL);
+  } catch (error) {
+    console.error('Google login failed:', error);
+    res.redirect(loginPageWithGoogleError);
+  }
 }

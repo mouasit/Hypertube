@@ -1,7 +1,7 @@
 import { useContext, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate } from 'react-router-dom';
-import { loginUser } from '../../api/auth';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { API_URL, loginUser } from '../../api/auth';
 import {
   ArrowRightIcon,
   FortyTwoIcon,
@@ -24,7 +24,21 @@ export default function Login() {
   const [password, setPassword] = useState<string>('');
   const [formTrail, setFormTrail] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
-  const [serverErrorMessage, setServerErrorMessage] = useState<string | null>(null);
+  const [searchParams] = useSearchParams();
+  const errorFromUrl: string | null = searchParams.get('error');
+  const fortyTwoLoginFailed: boolean = errorFromUrl === 'oauthFailed';
+  const googleLoginFailed: boolean = errorFromUrl === 'googleLoginFailed';
+
+  let errorMessageFromUrl: string | null = null;
+  if (fortyTwoLoginFailed) {
+    errorMessageFromUrl = t('oauthFailed');
+  } else if (googleLoginFailed) {
+    errorMessageFromUrl = t('googleLoginFailed');
+  }
+
+  const [serverErrorMessage, setServerErrorMessage] = useState<string | null>(
+    errorMessageFromUrl,
+  );
   const [showVerifyEmailNotice, setShowVerifyEmailNotice] = useState<boolean>(false);
 
   const errorUsernameMessage: string | null = isValidUsername(username, t);
@@ -127,11 +141,17 @@ export default function Login() {
         <div className="bg-grayBorder h-[0.1rem] w-full" />
       </div>
       <div className="flex flex-col gap-5">
-        <LinkWithIconSecondary title={t('continueWith42')} to="" icon={<FortyTwoIcon />} />
+        <LinkWithIconSecondary
+          title={t('continueWith42')}
+          to={`${API_URL}/auth/42`}
+          icon={<FortyTwoIcon />}
+          external
+        />
         <LinkWithIconSecondary
           title={t('continueWithGoogle')}
-          to=""
+          to={`${API_URL}/auth/google`}
           icon={<GoogleIcon className="size-5" />}
+          external
         />
       </div>
     </form>

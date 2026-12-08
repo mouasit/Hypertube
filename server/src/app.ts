@@ -2,6 +2,7 @@ import 'dotenv/config';
 import cors from 'cors';
 import express, { NextFunction, Request, Response } from 'express';
 import { sessionMiddleware } from './config/session';
+import apiRoutes from './routes/api.routes';
 import { uploadsDir, uploadsUrlPrefix } from './constants';
 import authRoutes from './routes/auth.routes';
 import moviesRoutes from './routes/movies.routes';
@@ -28,6 +29,7 @@ app.use(
 app.use('/auth', authRoutes);
 app.use('/movies', moviesRoutes);
 app.use('/users', usersRoutes);
+app.use('/api', apiRoutes);
 app.use('/stream', streamRoutes);
 app.use('/subtitles', subtitlesRoutes);
 

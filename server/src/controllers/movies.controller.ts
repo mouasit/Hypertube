@@ -7,6 +7,7 @@ import {
   YtsMovieSchema,
 } from '../../../common/schema/Movie.schema';
 import { Cast, Movie, TmdbMovie, YtsMovie } from '../../../common/types/Movie.types';
+import { CommentModel } from '../models/Comment.model';
 import type { CriteriaParamsToDb } from '../../../common/types/Criteria.types';
 
 const YTS_API_URL = 'https://movies-api.accel.li/api/v2/list_movies.json';
@@ -261,6 +262,7 @@ export async function getMovieById(req: Request, res: Response) {
   try {
     const movie = await getMovieFromYtsByImdbCode(imdbCode);
     if (!movie) return res.status(404).json({ message: 'Movie not found' });
+    const commentsCount = await CommentModel.countDocuments({ movieId: imdbCode });
 
     return res.send({
       id: movie.imdb_code,
@@ -269,7 +271,7 @@ export async function getMovieById(req: Request, res: Response) {
       productionYear: movie.year,
       length: movie.runtime,
       subtitles: [],
-      commentsCount: 0,
+      commentsCount,
     });
   } catch (error) {
     console.error(error);

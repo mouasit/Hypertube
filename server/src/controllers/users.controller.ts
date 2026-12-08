@@ -68,3 +68,13 @@ export const updateProfile = async (req: Request, res: Response) => {
     return res.status(500).json({ message: 'somethingWentWrong' });
   }
 };
+
+export const getUsers = async (_req: Request, res: Response) => {
+  try {
+    const users = await UserModel.find({}, { username: 1 });
+    return res.status(200).json(users.map((user) => ({ id: user._id, username: user.username })));
+  } catch (error) {
+    console.error('get users failed:', error);
+    return res.status(500).json({ message: 'somethingWentWrong' });
+  }
+};

@@ -127,5 +127,11 @@
   "saveNewPassword": "enregistrer le mot de passe",
   "passwordChanged": "mot de passe modifié",
   "passwordChangedHint": "vous pouvez maintenant vous connecter avec votre nouveau mot de passe. vous avez été déconnecté de tous vos appareils.",
-  "requestNewResetLink": "demander un nouveau lien"
+  "requestNewResetLink": "demander un nouveau lien",
+  "apiAccess": "accès à l’API",
+  "apiAccessHint": "générez des identifiants pour utiliser l’API Hypertube depuis Postman ou votre propre application.",
+  "generateApiCredentials": "générer des identifiants API",
+  "clientId": "ID client",
+  "clientSecret": "secret client",
+  "clientSecretShownOnce": "copiez le secret maintenant, il ne sera plus affiché. générer de nouveaux identifiants remplace ceux-ci."
 }

@@ -127,5 +127,11 @@
   "saveNewPassword": "guardar nueva contraseña",
   "passwordChanged": "contraseña cambiada",
   "passwordChangedHint": "ya puedes iniciar sesión con tu nueva contraseña. se ha cerrado tu sesión en todos tus dispositivos.",
-  "requestNewResetLink": "solicitar un nuevo enlace"
+  "requestNewResetLink": "solicitar un nuevo enlace",
+  "apiAccess": "acceso a la API",
+  "apiAccessHint": "genera credenciales para usar la API de Hypertube desde Postman o tu propia aplicación.",
+  "generateApiCredentials": "generar credenciales de API",
+  "clientId": "ID de cliente",
+  "clientSecret": "secreto de cliente",
+  "clientSecretShownOnce": "copia el secreto ahora, no se volverá a mostrar. generar nuevas credenciales reemplaza estas."
 }

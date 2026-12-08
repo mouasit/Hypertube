@@ -1,3 +1,4 @@
+import { Request } from 'express';
 import { ZodError } from 'zod';
 import { FieldErrors, PublicUser } from '../../../common/types/Auth.types';
 import { UserDocument } from '../models/User.model';
@@ -30,5 +31,19 @@ export function toPublicUser(user: UserDocument): PublicUser {
     email: user.email,
     emailVerified: user.emailVerified,
     profilePicture: user.profilePicture,
+  };
+}
+
+export function toApiUser(req: Request, user: UserDocument) {
+  const isOwner = user._id.equals(req.user!._id);
+  const profilePictureUrl = user.profilePicture?.startsWith('/')
+    ? `${req.protocol}://${req.get('host')}${user.profilePicture}`
+    : user.profilePicture;
+
+  return {
+    id: user._id,
+    username: user.username,
+    profilePictureUrl,
+    ...(isOwner && { email: user.email }),
   };
 }

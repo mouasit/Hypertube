@@ -1,4 +1,4 @@
-import { API_URL } from './auth';
+import { serverUrl } from '../constants';
 
 export type ApiCredentials = { clientId: string; clientSecret: string };
 
@@ -8,7 +8,7 @@ export type CreateApiCredentialsResult =
 
 export async function createApiCredentials(): Promise<CreateApiCredentialsResult> {
   try {
-    const response = await fetch(`${API_URL}/api/clients`, {
+    const response = await fetch(`${serverUrl}/api/clients`, {
       method: 'POST',
       credentials: 'include',
     });

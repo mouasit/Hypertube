@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { API_URL, registerUser } from '../../api/auth';
+import { registerUser } from '../../api/auth';
 import { ArrowRightIcon, FortyTwoIcon, GoogleIcon } from '../../components/Icons';
 import { ButtonWithIconPrimary } from '../../components/layouts/Buttons';
 import { DownloadImage } from '../../components/layouts/DownloadImage';
 import { Input, InputPassword } from '../../components/layouts/Inputs';
 import { LinkWithIconSecondary } from '../../components/layouts/Links';
 import { VerifyEmailNotice } from '../../components/VerifyEmailNotice';
+import { serverUrl } from '../../constants';
 import {
   isValidConfirmedPassword,
   isValidEmail,
@@ -189,13 +190,13 @@ export default function Register() {
       <div className="flex flex-col gap-5">
         <LinkWithIconSecondary
           title={t('continueWith42')}
-          to={`${API_URL}/auth/42`}
+          to={`${serverUrl}/auth/42`}
           icon={<FortyTwoIcon />}
           external
         />
         <LinkWithIconSecondary
           title={t('continueWithGoogle')}
-          to={`${API_URL}/auth/google`}
+          to={`${serverUrl}/auth/google`}
           icon={<GoogleIcon className="size-5" />}
           external
         />

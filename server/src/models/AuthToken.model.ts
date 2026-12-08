@@ -1,7 +1,6 @@
 import { model, Schema, Types } from 'mongoose';
 import { authTokenTypes } from '../constants';
 
-export const AUTH_TOKEN_TYPES = ['verifyEmail', 'resetPassword', 'apiAccess'] as const;
 export type AuthTokenType = (typeof authTokenTypes)[number];
 
 type AuthToken = {

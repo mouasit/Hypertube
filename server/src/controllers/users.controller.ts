@@ -2,14 +2,96 @@ import { Request, Response } from 'express';
 import { isValidObjectId } from 'mongoose';
 import z from 'zod';
 import { emailField, passwordField, usernameField } from '../../../common/schema/Fields.schema';
+import { VerifyEmailSchema } from '../../../common/schema/Auth.schema';
 import { UpdateProfileSchema } from '../../../common/schema/User.schema';
 import { UserModel } from '../models/User.model';
+import { sendChangeEmailEmail } from '../services/authEmails';
+import { consumeAuthToken } from '../services/authToken';
 import {
   deleteProfilePicture,
   getProfilePictureError,
   saveProfilePicture,
 } from '../utils/profilePicture';
 import { toApiUser, toDuplicateFieldErrors, toFieldErrors, toPublicUser } from '../utils/user';
+
+const ChangeEmailSchema = z.object({
+  email: emailField,
+});
+
+export async function requestEmailChange(req: Request, res: Response) {
+  const parsedBody = ChangeEmailSchema.safeParse(req.body);
+  if (!parsedBody.success) {
+    return res.status(400).json({
+      message: 'validationFailed',
+      fieldErrors: toFieldErrors(parsedBody.error),
+    });
+  }
+
+  const user = req.user!;
+  const newEmail = parsedBody.data.email;
+
+  if (newEmail.toLowerCase() === user.emailLower) {
+    return res.status(400).json({
+      message: 'validationFailed',
+      fieldErrors: { email: 'emailIsCurrent' },
+    });
+  }
+
+  try {
+    const emailUsedByOtherUser = await UserModel.exists({ emailLower: newEmail.toLowerCase() });
+    if (emailUsedByOtherUser) {
+      return res.status(409).json({
+        message: 'validationFailed',
+        fieldErrors: { email: 'emailAlreadyUsed' },
+      });
+    }
+
+    user.pendingEmail = newEmail;
+    await user.save();
+    await sendChangeEmailEmail(user, newEmail);
+
+    return res.status(200).json({ message: 'emailChangeSent' });
+  } catch (error) {
+    console.error('request email change failed:', error);
+    return res.status(500).json({ message: 'somethingWentWrong' });
+  }
+}
+
+export async function confirmEmailChange(req: Request, res: Response) {
+  // same body as verify-email: { token }
+  const parsedBody = VerifyEmailSchema.safeParse(req.body);
+  if (!parsedBody.success) {
+    return res.status(400).json({ message: 'invalidOrExpiredLink' });
+  }
+
+  try {
+    const userId = await consumeAuthToken(parsedBody.data.token, 'changeEmail');
+    if (!userId) return res.status(400).json({ message: 'invalidOrExpiredLink' });
+
+    const user = await UserModel.findById(userId);
+    if (!user || !user.pendingEmail) {
+      return res.status(400).json({ message: 'invalidOrExpiredLink' });
+    }
+
+    user.email = user.pendingEmail;
+    user.emailVerified = true;
+    user.pendingEmail = null;
+    await user.save();
+
+    return res.status(200).json({ message: 'emailChanged' });
+  } catch (error) {
+    const duplicateFieldErrors = toDuplicateFieldErrors(error);
+    if (duplicateFieldErrors) {
+      return res.status(409).json({
+        message: 'validationFailed',
+        fieldErrors: duplicateFieldErrors,
+      });
+    }
+
+    console.error('confirm email change failed:', error);
+    return res.status(500).json({ message: 'somethingWentWrong' });
+  }
+}
 
 const ApiUpdateUserSchema = z.object({
   username: usernameField.optional(),
@@ -76,7 +158,7 @@ export async function updateProfile(req: Request, res: Response) {
     console.error('update profile failed:', error);
     return res.status(500).json({ message: 'somethingWentWrong' });
   }
-};
+}
 
 export const getUsers = async (_req: Request, res: Response) => {
   try {

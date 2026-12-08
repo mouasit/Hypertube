@@ -1,5 +1,6 @@
 import { createBrowserRouter, Navigate } from 'react-router-dom';
 import { RootLayout } from './components/RootLayout';
+import ConfirmEmail from './routes/Auth/ConfirmEmail';
 import ForgetPassword from './routes/Auth/ForgetPassword';
 import Login from './routes/Auth/Login';
 import Register from './routes/Auth/Register';
@@ -32,6 +33,10 @@ export const routeConfig = createBrowserRouter([
       {
         path: '/VerifyEmail',
         element: <VerifyEmail />,
+      },
+      {
+        path: '/ConfirmEmail',
+        element: <ConfirmEmail />,
       },
       {
         path: '/ResetPassword',

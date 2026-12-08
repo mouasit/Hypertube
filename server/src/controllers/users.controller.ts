@@ -18,7 +18,7 @@ const ApiUpdateUserSchema = z.object({
   profilePictureUrl: z.url({ protocol: /^https?$/ }).optional(),
 });
 
-export const updateProfile = async (req: Request, res: Response) => {
+export async function updateProfile(req: Request, res: Response) {
   const id = req.params.id;
   if (!isValidObjectId(id)) {
     return res.status(404).json({ message: 'userNotFound' });

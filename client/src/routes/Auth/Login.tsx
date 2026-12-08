@@ -17,7 +17,9 @@ import { AuthContext } from '../../context/AuthContextProvider';
 import { isValidPassword, isValidUsername } from '../../Helpers';
 
 export default function Login() {
+  const { setUser } = useContext(AuthContext);
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const [username, setUsername] = useState<string>('');
   const [password, setPassword] = useState<string>('');
   const [formTrail, setFormTrail] = useState<boolean>(false);
@@ -38,8 +40,6 @@ export default function Login() {
     errorMessageFromUrl,
   );
   const [showVerifyEmailNotice, setShowVerifyEmailNotice] = useState<boolean>(false);
-  const { setUser } = useContext(AuthContext);
-  const navigate = useNavigate();
 
   const errorUsernameMessage: string | null = isValidUsername(username, t);
   const errorPasswordMessage: string | null = isValidPassword(password, t);

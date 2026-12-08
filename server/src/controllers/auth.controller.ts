@@ -9,7 +9,7 @@ import {
   VerifyEmailSchema,
 } from '../../../common/schema/Auth.schema';
 import { env } from '../config/env';
-import { SESSION_COOKIE_NAME } from '../config/session';
+import { sessionCookieName } from '../constants';
 import { UserModel } from '../models/User.model';
 import { sendPasswordResetEmail, sendVerificationEmail } from '../services/authEmails';
 import { consumeAuthToken } from '../services/authToken';
@@ -39,7 +39,7 @@ import {
 } from '../utils/session';
 import { toDuplicateFieldErrors, toFieldErrors, toPublicUser } from '../utils/user';
 
-export const register = async (req: Request, res: Response) => {
+export async function register(req: Request, res: Response) {
   const parsedBody = RegisterSchema.safeParse(req.body);
   if (!parsedBody.success) {
     return res.status(400).json({
@@ -88,9 +88,9 @@ export const register = async (req: Request, res: Response) => {
     console.error('register failed:', error);
     return res.status(500).json({ message: 'somethingWentWrong' });
   }
-};
+}
 
-export const login = async (req: Request, res: Response) => {
+export async function login(req: Request, res: Response) {
   const parsedBody = LoginSchema.safeParse(req.body);
   if (!parsedBody.success) {
     return res.status(400).json({
@@ -117,9 +117,9 @@ export const login = async (req: Request, res: Response) => {
     console.error('login failed:', error);
     return res.status(500).json({ message: 'somethingWentWrong' });
   }
-};
+}
 
-export const verifyEmail = async (req: Request, res: Response) => {
+export async function verifyEmail(req: Request, res: Response) {
   const parsedBody = VerifyEmailSchema.safeParse(req.body);
   if (!parsedBody.success) {
     return res.status(400).json({ message: 'invalidOrExpiredLink' });
@@ -135,9 +135,9 @@ export const verifyEmail = async (req: Request, res: Response) => {
     console.error('verify email failed:', error);
     return res.status(500).json({ message: 'somethingWentWrong' });
   }
-};
+}
 
-export const resendVerification = async (req: Request, res: Response) => {
+export async function resendVerification(req: Request, res: Response) {
   const parsedBody = ResendVerificationSchema.safeParse(req.body);
   if (!parsedBody.success) {
     return res.status(400).json({
@@ -160,9 +160,9 @@ export const resendVerification = async (req: Request, res: Response) => {
     console.error('resend verification failed:', error);
     return res.status(500).json({ message: 'somethingWentWrong' });
   }
-};
+}
 
-export const forgotPassword = async (req: Request, res: Response) => {
+export async function forgotPassword(req: Request, res: Response) {
   const parsedBody = ForgotPasswordSchema.safeParse(req.body);
   if (!parsedBody.success) {
     return res.status(400).json({
@@ -185,9 +185,9 @@ export const forgotPassword = async (req: Request, res: Response) => {
     console.error('forgot password failed:', error);
     return res.status(500).json({ message: 'somethingWentWrong' });
   }
-};
+}
 
-export const resetPassword = async (req: Request, res: Response) => {
+export async function resetPassword(req: Request, res: Response) {
   const parsedBody = ResetPasswordSchema.safeParse(req.body);
   if (!parsedBody.success) {
     return res.status(400).json({
@@ -215,22 +215,22 @@ export const resetPassword = async (req: Request, res: Response) => {
     console.error('reset password failed:', error);
     return res.status(500).json({ message: 'somethingWentWrong' });
   }
-};
+}
 
-export const me = (req: Request, res: Response) => {
+export function me(req: Request, res: Response) {
   return res.status(200).json({ user: toPublicUser(req.user!) });
-};
+}
 
-export const logout = async (req: Request, res: Response) => {
+export async function logout(req: Request, res: Response) {
   try {
     await destroySession(req);
-    res.clearCookie(SESSION_COOKIE_NAME);
+    res.clearCookie(sessionCookieName);
     return res.status(204).end();
   } catch (error) {
     console.error('logout failed:', error);
     return res.status(500).json({ message: 'somethingWentWrong' });
   }
-};
+}
 
 export async function startFortyTwoLogin(req: Request, res: Response) {
   try {

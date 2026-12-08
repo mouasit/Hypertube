@@ -53,6 +53,7 @@
   "settings": "paramètres",
   "language": "langue",
   "watchNow": "Regarder",
+  "watched": "Vu",
   "newReleasesMovies": "Nouveaux films",
   "allMovies": "Tous les films",
   "sort": "trier",
@@ -133,5 +134,6 @@
   "generateApiCredentials": "générer des identifiants API",
   "clientId": "ID client",
   "clientSecret": "secret client",
-  "clientSecretShownOnce": "copiez le secret maintenant, il ne sera plus affiché. générer de nouveaux identifiants remplace ceux-ci."
+  "clientSecretShownOnce": "copiez le secret maintenant, il ne sera plus affiché. générer de nouveaux identifiants remplace ceux-ci.",
+  "movieUnavailable": "Ce film n'est pas disponible pour le moment."
 }

@@ -53,6 +53,7 @@
   "settings": "settings",
   "language": "language",
   "watchNow": "Watch now",
+  "watched": "Watched",
   "newReleasesMovies": "New releases movies",
   "allMovies": "All movies",
   "sort": "sort",
@@ -133,5 +134,6 @@
   "generateApiCredentials": "generate API credentials",
   "clientId": "client ID",
   "clientSecret": "client secret",
-  "clientSecretShownOnce": "copy the secret now, it will not be shown again. generating new credentials replaces these."
+  "clientSecretShownOnce": "copy the secret now, it will not be shown again. generating new credentials replaces these.",
+  "movieUnavailable": "This movie is not available right now."
 }

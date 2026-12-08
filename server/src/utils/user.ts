@@ -31,6 +31,7 @@ export function toPublicUser(user: UserDocument): PublicUser {
     email: user.email,
     emailVerified: user.emailVerified,
     profilePicture: user.profilePicture,
+    watchedMovies: user.watchedMovies,
   };
 }
 

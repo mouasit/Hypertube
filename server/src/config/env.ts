@@ -1,5 +1,5 @@
 import dotenv from 'dotenv';
-import z from 'zod';
+import { EnvSchema } from '../schemas/Env.schema';
 
 dotenv.config();
 

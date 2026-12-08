@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import notFoundTv from '../assets/not-found-tv.svg';
 import { LinkPrimary } from '../components/layouts/Links';
 
-export default function NotFound() {
+export default function NotFound({ message }: { message?: string }) {
   const { t } = useTranslation();
 
   return (
@@ -12,7 +12,7 @@ export default function NotFound() {
         <h1 className="font-bricolageGrotesque mb-3 text-2xl font-medium tracking-tight first-letter:uppercase">
           {t('notFound')}
         </h1>
-        <p className="text-grayText mb-9 leading-relaxed">{t('pageDoesNotExist')}</p>
+        <p className="text-grayText mb-9 leading-relaxed">{message ?? t('pageDoesNotExist')}</p>
         <LinkPrimary to="/" title={t('homePage')} className="w-45" />
       </div>
     </div>

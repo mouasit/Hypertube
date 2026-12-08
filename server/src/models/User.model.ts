@@ -6,8 +6,8 @@ import {
   NAME_MAX,
   USERNAME_MAX,
 } from '../../../common/schema/Fields.schema';
-import type { Identity, User } from '../../../common/types/User.types';
 import { env } from '../config/env';
+import type { Identity, User } from '../../../common/types/User.types';
 
 export type UserDocument = HydratedDocument<User>;
 
@@ -35,6 +35,7 @@ const userSchemaDefinition: UserSchemaDefinition = {
   emailVerified: { type: Boolean, default: false },
   profilePicture: { type: String, default: null },
   identities: { type: [identitySchema], default: [] },
+  watchedMovies: { type: [String], default: [] },
 };
 
 const userSchema = new Schema<User>(userSchemaDefinition, {

@@ -2,9 +2,7 @@ import { randomUUID } from 'crypto';
 import { mkdir, unlink, writeFile } from 'fs/promises';
 import path from 'path';
 import { PROFILE_PICTURE_MAX_BYTES } from '../../../common/schema/Fields.schema';
-
-export const UPLOADS_DIR = path.resolve(__dirname, '../../uploads');
-export const UPLOADS_URL_PREFIX = '/uploads';
+import { uploadsDir, uploadsUrlPrefix } from '../constants';
 
 type ImageExtension = 'jpg' | 'png' | 'webp';
 
@@ -49,14 +47,14 @@ export async function saveProfilePicture(dataUrl: string): Promise<string> {
   const extension = detectImageExtension(buffer);
   if (!extension) throw new Error('saveProfilePicture: not a JPG, PNG or WebP image');
 
-  await mkdir(UPLOADS_DIR, { recursive: true });
+  await mkdir(uploadsDir, { recursive: true });
   const fileName = `${randomUUID()}.${extension}`;
-  await writeFile(path.join(UPLOADS_DIR, fileName), buffer);
-  return `${UPLOADS_URL_PREFIX}/${fileName}`;
+  await writeFile(path.join(uploadsDir, fileName), buffer);
+  return `${uploadsUrlPrefix}/${fileName}`;
 }
 
 export async function deleteProfilePicture(url: string): Promise<void> {
-  if (!url.startsWith(`${UPLOADS_URL_PREFIX}/`)) return;
+  if (!url.startsWith(`${uploadsUrlPrefix}/`)) return;
   const fileName = path.basename(url);
-  await unlink(path.join(UPLOADS_DIR, fileName)).catch(() => {});
+  await unlink(path.join(uploadsDir, fileName)).catch(() => {});
 }

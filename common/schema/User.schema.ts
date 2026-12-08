@@ -23,6 +23,7 @@ export const UserSchema = z.object({
   emailVerified: z.boolean().default(false),
   profilePicture: z.string().nullable().default(null),
   identities: z.array(IdentitySchema).default([]),
+  watchedMovies: z.array(z.string()).default([]),
 });
 
 export const PublicUserSchema = UserSchema.pick({
@@ -32,6 +33,7 @@ export const PublicUserSchema = UserSchema.pick({
   email: true,
   emailVerified: true,
   profilePicture: true,
+  watchedMovies: true,
 }).extend({
   id: z.string(),
 });

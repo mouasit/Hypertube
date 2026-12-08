@@ -51,6 +51,7 @@
   "settings": "ajustes",
   "language": "idioma",
   "watchNow": "Ver ahora",
+  "watched": "Visto",
   "newReleasesMovies": "Nuevos estrenos",
   "allMovies": "Todas las películas",
   "sort": "ordenar",
@@ -125,5 +126,6 @@
   "saveNewPassword": "guardar nueva contraseña",
   "passwordChanged": "contraseña cambiada",
   "passwordChangedHint": "ya puedes iniciar sesión con tu nueva contraseña. se ha cerrado tu sesión en todos tus dispositivos.",
-  "requestNewResetLink": "solicitar un nuevo enlace"
+  "requestNewResetLink": "solicitar un nuevo enlace",
+  "movieUnavailable": "Esta película no está disponible en este momento."
 }

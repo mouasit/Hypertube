@@ -28,12 +28,13 @@ const languages: Language[] = [
 ];
 
 export default function Header() {
+  const { searchValue, setSearchValue } = useContext(SearchContext);
+  const { user } = useContext(AuthContext);
   const [showMobileSearchBar, setShowMobileSearchBar] = useState<boolean>(false);
   const [showMobileNav, setShowMobileNav] = useState<boolean>(false);
   const [isScrolled, setIsScrolled] = useState<boolean>(false);
-  const { searchValue, setSearchValue } = useContext(SearchContext);
+
   const isSearchViewOpen: boolean = searchValue.length > 0;
-  const { user } = useContext(AuthContext);
   const isUserAuthenticated: boolean = user !== null;
 
   function handleClickLogoCloseSearchView() {
@@ -107,9 +108,10 @@ function AuthenticatedUserHeaderLayouts({
   showMobileSearchBar: boolean;
   setShowMobileNav: React.Dispatch<React.SetStateAction<boolean>>;
 }) {
-  const { pathname } = useLocation();
   const { setUser } = useContext(AuthContext);
+  const { pathname } = useLocation();
   const navigate = useNavigate();
+
   const showSearchBar: boolean = ['/', '/home'].includes(pathname.toLowerCase());
 
   function handleClickSearch() {
@@ -175,8 +177,9 @@ function SearchBar({
   className?: string;
 }) {
   const { searchValue, setSearchValue } = useContext(SearchContext);
-  const inputRef = useRef<HTMLInputElement | null>(null);
   const { t } = useTranslation();
+  const inputRef = useRef<HTMLInputElement | null>(null);
+
   const showClearSearchTextButton: boolean = searchValue.length > 0 || showMobileSearchBar;
 
   function handleChangeSearchText(event: React.ChangeEvent<HTMLInputElement>) {
@@ -222,7 +225,9 @@ function LanguageSwitchDropdown() {
   const { i18n } = useTranslation();
   const dropdownRef = useRef<HTMLDivElement | null>(null);
   const [showDropdown, setShowDropdown] = useState<boolean>(false);
+
   const currentLanguageCode: string = i18n.language;
+
   function handleClickShowDropdown() {
     setShowDropdown(!showDropdown);
   }
@@ -234,11 +239,11 @@ function LanguageSwitchDropdown() {
   }
 
   useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
+    function handleClickOutside(event: MouseEvent) {
       if (dropdownRef.current && !event.composedPath().includes(dropdownRef.current)) {
         setShowDropdown(false);
       }
-    };
+    }
     document.addEventListener('click', handleClickOutside);
     return () => document.removeEventListener('click', handleClickOutside);
   }, []);
@@ -395,24 +400,25 @@ function UserImage({ user, className }: { user: PublicUser; className?: string }
 }
 
 function UserDropdown() {
-  const { t } = useTranslation();
   const { user } = useContext(AuthContext);
+  const { t } = useTranslation();
   const [showDropdown, setShowDropdown] = useState<boolean>(false);
   const dropdownRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (dropdownRef.current && !event.composedPath().includes(dropdownRef.current)) {
-        setShowDropdown(false);
-      }
-    };
-    document.addEventListener('click', handleClickOutside);
-    return () => document.removeEventListener('click', handleClickOutside);
-  }, []);
 
   function handleClickDropdown() {
     setShowDropdown(!showDropdown);
   }
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (dropdownRef.current && !event.composedPath().includes(dropdownRef.current)) {
+        setShowDropdown(false);
+      }
+    }
+    document.addEventListener('click', handleClickOutside);
+    return () => document.removeEventListener('click', handleClickOutside);
+  }, []);
+
   return (
     <div className="relative" ref={dropdownRef}>
       <button type="button" className="rounded-full" onClick={handleClickDropdown}>

@@ -1,6 +1,10 @@
 import z from 'zod';
 
+export const LanguageCodeSchema = z.enum(['en', 'fr', 'es']);
+
+export const LanguageCodesSchema = z.array(LanguageCodeSchema);
+
 export const LanguageSchema = z.object({
-  code: z.enum(['en', 'fr', 'es']),
+  code: LanguageCodeSchema,
   name: z.string(),
 });

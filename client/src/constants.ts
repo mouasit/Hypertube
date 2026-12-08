@@ -1,0 +1,43 @@
+import type { LanguageCode } from '../../common/types/Languages.types';
+
+export const serverUrl: string = import.meta.env.VITE_API_URL ?? 'http://localhost:3000';
+export const moviesPerPage: number = 30;
+export const oldestMovieYear: number = 1900;
+export const searchDebounceDelayMs: number = 500;
+export const maxRating: number = 9;
+export const movieCategories: string[] = [
+  'Action',
+  'Adventure',
+  'Animation',
+  'Biography',
+  'Comedy',
+  'Crime',
+  'Documentary',
+  'Drama',
+  'Family',
+  'Fantasy',
+  'Film-Noir',
+  'Game-Show',
+  'History',
+  'Horror',
+  'Music',
+  'Musical',
+  'Mystery',
+  'News',
+  'Reality-TV',
+  'Romance',
+  'Sci-Fi',
+  'Sport',
+  'Talk-Show',
+  'Thriller',
+  'War',
+  'Western',
+];
+
+export const subtitleLabels: Record<LanguageCode, string> = {
+  en: 'English',
+  fr: 'Français',
+  es: 'Español',
+};
+
+export const megabyte: number = 1024 * 1024;

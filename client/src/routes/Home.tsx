@@ -1,4 +1,4 @@
-import { getAllMovies } from '@/Api';
+import { getAllMovies } from '@/api/movies';
 import Footer from '@/components/Footer';
 import {
   Carousel,
@@ -10,6 +10,7 @@ import {
 import { SearchContext } from '@/context/SearchContextProvider';
 import { useContext, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
 import { twMerge } from 'tailwind-merge';
 import { CriterionSortSchema } from '../../../common/schema/Criteria.schema';
 import {
@@ -19,43 +20,25 @@ import {
   CriterionSort,
 } from '../../../common/types/Criteria.types';
 import { Movie } from '../../../common/types/Movie.types';
-import { ChevDownIcon, ClockIcon, PlayIcon, SearchIcon, StarIcon } from '../components/Icons';
+import {
+  ChevDownIcon,
+  ClockIcon,
+  EyeIcon,
+  PlayIcon,
+  SearchIcon,
+  StarIcon,
+} from '../components/Icons';
 import { ButtonWithIconPrimary } from '../components/layouts/Buttons';
+import {
+  maxRating,
+  movieCategories,
+  moviesPerPage,
+  oldestMovieYear,
+  searchDebounceDelayMs,
+} from '../constants';
+import { AuthContext } from '../context/AuthContextProvider';
 import { MoviesContext } from '../context/MoviesContextProvider';
 import { controlBorderRadius, glassShape } from '../ui.constants';
-
-const MOVIES_PER_PAGE = 30;
-const OLDEST_MOVIE_YEAR = 1900;
-const SEARCH_DEBOUNCE_DELAY_MS = 500;
-const MAX_RATING = 9;
-const CATEGORIES: string[] = [
-  'Action',
-  'Adventure',
-  'Animation',
-  'Biography',
-  'Comedy',
-  'Crime',
-  'Documentary',
-  'Drama',
-  'Family',
-  'Fantasy',
-  'Film-Noir',
-  'Game-Show',
-  'History',
-  'Horror',
-  'Music',
-  'Musical',
-  'Mystery',
-  'News',
-  'Reality-TV',
-  'Romance',
-  'Sci-Fi',
-  'Sport',
-  'Talk-Show',
-  'Thriller',
-  'War',
-  'Western',
-];
 
 export function Home() {
   const { newReleasesMovies } = useContext(MoviesContext);
@@ -75,8 +58,8 @@ export function Home() {
 }
 
 function HeroSection() {
-  const { t } = useTranslation();
   const { popularMovie } = useContext(MoviesContext);
+  const { t } = useTranslation();
   if (popularMovie)
     return (
       <div className="absolute inset-0 h-150">
@@ -122,8 +105,8 @@ function HeroSection() {
 }
 
 function NewReleasesMoviesSection() {
-  const { t } = useTranslation();
   const { newReleasesMovies } = useContext(MoviesContext);
+  const { t } = useTranslation();
   if (newReleasesMovies)
     return (
       <Carousel
@@ -157,6 +140,7 @@ function NewReleasesMoviesSection() {
 }
 export function SearchResultsView({ searchValue }: { searchValue: string }) {
   const [debouncedSearchValue, setDebouncedSearchValue] = useState<string>('');
+
   useEffect(() => {
     document.body.style.overflow = 'hidden';
 
@@ -165,10 +149,7 @@ export function SearchResultsView({ searchValue }: { searchValue: string }) {
     };
   }, []);
   useEffect(() => {
-    const timeout = setTimeout(
-      () => setDebouncedSearchValue(searchValue),
-      SEARCH_DEBOUNCE_DELAY_MS,
-    );
+    const timeout = setTimeout(() => setDebouncedSearchValue(searchValue), searchDebounceDelayMs);
     return () => clearTimeout(timeout);
   }, [searchValue]);
   return (
@@ -201,47 +182,10 @@ function AllMovies({
   const loadMoreRef = useRef<HTMLDivElement | null>(null);
   const [allMovies, setAllMovies] = useState<Movie[] | null>(null);
   const [isLoadingMovies, setIsLoadingMovies] = useState<boolean>(false);
-  const currentYear: number = new Date().getFullYear();
-  const sortOptions: CriterionSort[] = CriterionSortSchema.options;
-  const defaultCriteria: Criterion[] = [
-    {
-      id: 'sort',
-      options: sortOptions.map((sortOption, index) => ({
-        value: sortOption,
-        selected: index === 0,
-      })),
-    },
-    {
-      id: 'genre',
-      options: [
-        { value: 'all', selected: true },
-        ...CATEGORIES.map((category) => ({ value: category, selected: false })),
-      ],
-    },
-    {
-      id: 'year',
-      options: [
-        { value: 'all', selected: true },
-        ...Array.from({ length: currentYear - OLDEST_MOVIE_YEAR + 1 }, (_, index) => ({
-          value: currentYear - index,
-          selected: false,
-        })),
-      ],
-    },
-    {
-      id: 'rating',
-      options: [
-        { value: 'all', selected: true },
-        ...Array.from({ length: MAX_RATING }, (_, index) => ({
-          value: MAX_RATING - index,
-          selected: false,
-        })),
-      ],
-    },
-  ];
-  const [criteria, setCriteria] = useState<Criterion[]>(defaultCriteria);
+  const [criteria, setCriteria] = useState<Criterion[]>(getDefaultCriteria);
   const [hasMoreMovies, setHasMoreMovies] = useState(true);
   const [pageNumber, setPageNumber] = useState<number>(1);
+
   const selectedCriteria: CriteriaParamsToDb = {
     sort: getSelectedSortOptionValue({ criteria }),
     category: getSelectedFilterOptionValue({ criteria, criterionId: 'genre' }),
@@ -270,7 +214,7 @@ function AllMovies({
     setIsLoadingMovies(true);
     getAllMovies({ pageNumber, criteria: selectedCriteria, signal: controller.signal })
       .then((movies) => {
-        if (movies.length < MOVIES_PER_PAGE) setHasMoreMovies(false);
+        if (movies.length < moviesPerPage) setHasMoreMovies(false);
         const moviesOfSelectedYear: Movie[] =
           selectedCriteria.year === 'all'
             ? movies
@@ -383,10 +327,13 @@ function AllMovies({
 }
 
 function MovieCard({ movie, className }: { movie: Movie; className?: string }) {
+  const { user } = useContext(AuthContext);
   const { t } = useTranslation();
+
+  const isWatched: boolean = user?.watchedMovies.includes(movie.imdbCode) ?? false;
   return (
-    <button
-      type="button"
+    <Link
+      to={`/Watch/${movie.imdbCode}`}
       className={twMerge(
         'hover:bg-blackLight border-grayBorder group flex w-full flex-col overflow-hidden transition hover:rounded-xl hover:border',
         className,
@@ -401,6 +348,12 @@ function MovieCard({ movie, className }: { movie: Movie; className?: string }) {
         <div className="bg-whitePrimary absolute hidden size-10 items-center justify-center rounded-full group-hover:flex">
           <PlayIcon className="text-blackDark absolute size-5" />
         </div>
+        {isWatched ? (
+          <div className="bg-blackDark/80 absolute top-2 left-2 flex items-center gap-1 rounded-full px-2 py-1 text-xs">
+            <EyeIcon className="text-whitePrimary size-3" />
+            {t('watched')}
+          </div>
+        ) : null}
       </div>
       <div className="hidden flex-col gap-4 px-4 pt-4 text-xs group-hover:flex">
         <div className="flex items-center gap-2">
@@ -455,7 +408,7 @@ function MovieCard({ movie, className }: { movie: Movie; className?: string }) {
           ) : null}
         </div>
       </div>
-    </button>
+    </Link>
   );
 }
 
@@ -522,11 +475,11 @@ function CriterionItem({
     setShowOptions(false);
   }
   useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
+    function handleClickOutside(event: MouseEvent) {
       if (dropdownRef.current && !event.composedPath().includes(dropdownRef.current)) {
         setShowOptions(false);
       }
-    };
+    }
     document.addEventListener('click', handleClickOutside);
     return () => document.removeEventListener('click', handleClickOutside);
   }, []);
@@ -660,4 +613,45 @@ function getSelectedSortOptionValue({ criteria }: { criteria: Criterion[] }): Cr
     unparsedSelectedSortOptionValue,
   );
   return parsedSelectedSortOptionValue || 'recentlyAdded';
+}
+
+function getDefaultCriteria(): Criterion[] {
+  const currentYear: number = new Date().getFullYear();
+  const sortOptions: CriterionSort[] = CriterionSortSchema.options;
+  return [
+    {
+      id: 'sort',
+      options: sortOptions.map((sortOption, index) => ({
+        value: sortOption,
+        selected: index === 0,
+      })),
+    },
+    {
+      id: 'genre',
+      options: [
+        { value: 'all', selected: true },
+        ...movieCategories.map((category) => ({ value: category, selected: false })),
+      ],
+    },
+    {
+      id: 'year',
+      options: [
+        { value: 'all', selected: true },
+        ...Array.from({ length: currentYear - oldestMovieYear + 1 }, (_, index) => ({
+          value: currentYear - index,
+          selected: false,
+        })),
+      ],
+    },
+    {
+      id: 'rating',
+      options: [
+        { value: 'all', selected: true },
+        ...Array.from({ length: maxRating }, (_, index) => ({
+          value: maxRating - index,
+          selected: false,
+        })),
+      ],
+    },
+  ];
 }

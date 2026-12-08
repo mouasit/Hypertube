@@ -69,6 +69,10 @@ export const MovieSchema = z.object({
   cast: CastSchema.optional(),
 });
 
+export const YtsMoviesSchema = z.array(YtsMovieSchema);
+
+export const MoviesSchema = z.array(MovieSchema);
+
 export const ApiErrorSchema = z.object({
   message: z.string(),
 });

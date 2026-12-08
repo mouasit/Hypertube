@@ -10,7 +10,6 @@ import { InputWithIcon } from './layouts/Inputs';
 const backLinkClassName =
   'hover:text-orangePrimary text-sm underline underline-offset-4 first-letter:uppercase';
 
-
 export function VerifyEmailNotice({
   email,
   onClickBack,

@@ -51,6 +51,7 @@
   "settings": "paramètres",
   "language": "langue",
   "watchNow": "Regarder",
+  "watched": "Vu",
   "newReleasesMovies": "Nouveaux films",
   "allMovies": "Tous les films",
   "sort": "trier",
@@ -125,5 +126,6 @@
   "saveNewPassword": "enregistrer le mot de passe",
   "passwordChanged": "mot de passe modifié",
   "passwordChangedHint": "vous pouvez maintenant vous connecter avec votre nouveau mot de passe. vous avez été déconnecté de tous vos appareils.",
-  "requestNewResetLink": "demander un nouveau lien"
+  "requestNewResetLink": "demander un nouveau lien",
+  "movieUnavailable": "Ce film n'est pas disponible pour le moment."
 }

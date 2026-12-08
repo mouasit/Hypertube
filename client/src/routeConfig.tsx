@@ -1,4 +1,4 @@
-import { createBrowserRouter } from 'react-router-dom';
+import { createBrowserRouter, Navigate } from 'react-router-dom';
 import { RootLayout } from './components/RootLayout';
 import ForgetPassword from './routes/Auth/ForgetPassword';
 import Login from './routes/Auth/Login';
@@ -10,6 +10,7 @@ import { Home } from './routes/Home';
 import LandinPage from './routes/LandinPage';
 import NotFound from './routes/NotFound';
 import Settings from './routes/Settings';
+import Watch from './routes/Watch';
 
 export const routeConfig = createBrowserRouter([
   {
@@ -55,6 +56,14 @@ export const routeConfig = createBrowserRouter([
       {
         path: '/LandingPage',
         element: <LandinPage />,
+      },
+      {
+        path: '/Watch/:movieId',
+        element: <Watch />,
+      },
+      {
+        path: '/Watch',
+        element: <Navigate to="/" replace />,
       },
       {
         path: '*',

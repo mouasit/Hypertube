@@ -17,6 +17,8 @@ import {
   buildAuthorizeUrl,
   exchangeCodeForToken,
   fetchFortyTwoProfile,
+  FORTY_TWO_CDN_URL,
+  saveFortyTwoPicture,
 } from '../services/fortyTwo';
 import {
   buildGoogleAuthorizeUrl,
@@ -265,6 +267,12 @@ export async function finishFortyTwoLogin(req: Request, res: Response) {
       lastName: profile.last_name,
       profilePicture: profile.image.link,
     });
+
+    const currentPicture = user.profilePicture;
+    if (currentPicture !== null && currentPicture.startsWith(FORTY_TWO_CDN_URL)) {
+      user.profilePicture = await saveFortyTwoPicture(currentPicture, accessToken);
+      await user.save();
+    }
 
     await startUserSession(req, user);
     res.redirect(env.CLIENT_URL);

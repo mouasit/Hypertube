@@ -44,6 +44,11 @@ export function getProfilePictureError(
 
 export async function saveProfilePicture(dataUrl: string): Promise<string> {
   const buffer = decodeDataUrl(dataUrl);
+  return saveProfilePictureBuffer(buffer);
+}
+
+export async function saveProfilePictureBuffer(buffer: Buffer): Promise<string> {
+  if (buffer.length > PROFILE_PICTURE_MAX_BYTES) throw new Error('profile picture too large');
   const extension = detectImageExtension(buffer);
   if (!extension) throw new Error('saveProfilePicture: not a JPG, PNG or WebP image');
 

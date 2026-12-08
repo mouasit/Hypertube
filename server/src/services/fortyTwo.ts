@@ -1,7 +1,9 @@
 import z from 'zod';
 import { env } from '../config/env';
+import { saveProfilePictureBuffer } from '../utils/profilePicture';
 
 const FORTY_TWO_URL = 'https://api.intra.42.fr';
+export const FORTY_TWO_CDN_URL = 'https://cdn.intra.42.fr/';
 
 const FortyTwoTokenSchema = z.object({
   access_token: z.string(),
@@ -25,7 +27,6 @@ export function buildAuthorizeUrl(state: string): string {
   });
   return `${FORTY_TWO_URL}/oauth/authorize?${params}`;
 }
-
 
 export type FortyTwoProfile = z.infer<typeof FortyTwoProfileSchema>;
 
@@ -54,4 +55,27 @@ export async function fetchFortyTwoProfile(accessToken: string): Promise<FortyTw
   if (!response.ok) throw new Error(`42 profile fetch failed: ${response.status}`);
 
   return FortyTwoProfileSchema.parse(await response.json());
+}
+
+export async function saveFortyTwoPicture(
+  pictureUrl: string,
+  accessToken: string,
+): Promise<string | null> {
+  try {
+    const response = await fetch(pictureUrl, {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    });
+    if (!response.ok) {
+      console.error(`42 picture download failed: ${response.status}`);
+      return null;
+    }
+
+    const pictureBytes = await response.arrayBuffer();
+    const picture = Buffer.from(pictureBytes);
+    const savedPictureUrl = await saveProfilePictureBuffer(picture);
+    return savedPictureUrl;
+  } catch (error) {
+    console.error('Could not save 42 picture:', error);
+    return null;
+  }
 }

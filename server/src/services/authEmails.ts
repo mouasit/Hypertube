@@ -1,13 +1,11 @@
 import { env } from '../config/env';
+import { resetPasswordLifetimeMs, verifyEmailLifetimeMs } from '../constants';
 import { UserDocument } from '../models/User.model';
 import { createAuthToken } from './authToken';
 import { sendMail } from './mail';
 
-const VERIFY_EMAIL_LIFETIME_MS = 24 * 60 * 60 * 1000; // 24 hours
-const RESET_PASSWORD_LIFETIME_MS = 30 * 60 * 1000; // 30 minutes
-
 export async function sendVerificationEmail(user: UserDocument): Promise<void> {
-  const token = await createAuthToken(user._id, 'verifyEmail', VERIFY_EMAIL_LIFETIME_MS);
+  const token = await createAuthToken(user._id, 'verifyEmail', verifyEmailLifetimeMs);
   const link = `${env.CLIENT_URL}/VerifyEmail?token=${token}`;
 
   await sendMail(
@@ -21,7 +19,7 @@ export async function sendVerificationEmail(user: UserDocument): Promise<void> {
 }
 
 export async function sendPasswordResetEmail(user: UserDocument): Promise<void> {
-  const token = await createAuthToken(user._id, 'resetPassword', RESET_PASSWORD_LIFETIME_MS);
+  const token = await createAuthToken(user._id, 'resetPassword', resetPasswordLifetimeMs);
   const link = `${env.CLIENT_URL}/ResetPassword?token=${token}`;
 
   await sendMail(

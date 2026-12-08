@@ -1,37 +1,31 @@
 import { env } from '../config/env';
+import { cleanupEveryMs, dayMs } from '../constants';
 import { releaseEngine } from './torrent/manager';
-import { deleteMovieRecord, getUnwatchedMovieIds } from './torrent/movieRecord';
-import { isImdbCode } from './torrent/movieTorrent';
+import { deleteMovieFromDb, getUnwatchedMovieIdsFromDb } from './torrent/movieDb';
 import { deleteMovieFiles } from './torrent/storage';
+import { isImdbCode } from './torrent/torrentFile';
 
-const DAY_MS: number = 24 * 60 * 60 * 1000;
-const CLEANUP_EVERY_MS: number = DAY_MS; // once a day
-
-// once now (a server restarted every day would otherwise never clean), then once a day
 export function startCleanup(): void {
   deleteUnwatchedMovies();
-  setInterval(deleteUnwatchedMovies, CLEANUP_EVERY_MS);
+  setInterval(deleteUnwatchedMovies, cleanupEveryMs);
 }
 
-// every movie nobody watched for CLEANUP_AFTER_DAYS: files + DB record deleted.
-// The users' "watched" marks stay: they did watch it. Playing it again just downloads it again
 async function deleteUnwatchedMovies(): Promise<void> {
   try {
-    const before: Date = new Date(Date.now() - env.CLEANUP_AFTER_DAYS * DAY_MS);
-    const movieIds: string[] = await getUnwatchedMovieIds({ before });
+    const before: Date = new Date(Date.now() - env.CLEANUP_AFTER_DAYS * dayMs);
+    const movieIds: string[] = await getUnwatchedMovieIdsFromDb({ before });
 
     for (const movieId of movieIds) {
-      if (!isImdbCode({ movieId })) continue; // the path is built from it: only tt + digits
+      if (!isImdbCode({ movieId })) continue;
       if (!(await releaseEngine({ movieId }))) {
         logCleanup(`${movieId} kept (still downloading)`);
         continue;
       }
       await deleteMovieFiles({ movieId });
-      await deleteMovieRecord({ movieId });
+      await deleteMovieFromDb({ movieId });
       logCleanup(`${movieId} deleted (not watched for ${env.CLEANUP_AFTER_DAYS} days)`);
     }
   } catch (error) {
-    // never crash the server: the next run tries again
     logCleanup(`failed (${error instanceof Error ? error.message : String(error)})`);
   }
 }

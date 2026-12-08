@@ -1,6 +1,6 @@
 import { Request } from 'express';
 import mongoose, { Types } from 'mongoose';
-import { SESSIONS_COLLECTION } from '../config/session';
+import { sessionsCollection } from '../constants';
 import { UserDocument } from '../models/User.model';
 
 export async function startUserSession(req: Request, user: UserDocument): Promise<void> {
@@ -16,7 +16,7 @@ export function destroySession(req: Request): Promise<void> {
 }
 
 export async function destroyAllUserSessions(userId: Types.ObjectId): Promise<void> {
-  await mongoose.connection.collection(SESSIONS_COLLECTION).deleteMany({
+  await mongoose.connection.collection(sessionsCollection).deleteMany({
     session: { $regex: `"userId":"${userId.toString()}"` },
   });
 }

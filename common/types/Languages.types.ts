@@ -1,4 +1,5 @@
 import z from 'zod';
-import { LanguageSchema } from '../schema/Languages.schema';
+import { LanguageCodeSchema, LanguageSchema } from '../schema/Languages.schema';
 
+export type LanguageCode = z.infer<typeof LanguageCodeSchema>;
 export type Language = z.infer<typeof LanguageSchema>;

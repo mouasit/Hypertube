@@ -62,7 +62,7 @@ export const routeConfig = createBrowserRouter([
         element: <Watch />,
       },
       {
-        path: '/Watch', // no movie id → home
+        path: '/Watch',
         element: <Navigate to="/" replace />,
       },
       {

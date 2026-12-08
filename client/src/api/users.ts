@@ -1,4 +1,4 @@
-import { API_URL } from './auth';
+import { serverUrl } from '../constants';
 import type { FieldErrors, PublicUser } from '../../../common/types/Auth.types';
 import type { UpdateProfileInput } from '../../../common/types/User.types';
 
@@ -11,7 +11,7 @@ export async function updateProfile(
   input: UpdateProfileInput,
 ): Promise<UpdateProfileResult> {
   try {
-    const response = await fetch(`${API_URL}/users/${encodeURIComponent(userId)}`, {
+    const response = await fetch(`${serverUrl}/users/${encodeURIComponent(userId)}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       credentials: 'include',

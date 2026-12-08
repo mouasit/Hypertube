@@ -13,15 +13,15 @@ const linkClassName =
 export default function ResetPassword() {
   const { t } = useTranslation();
   const [searchParams] = useSearchParams();
-  const token: string | null = searchParams.get('token');
   const [password, setPassword] = useState<string>('');
   const [confirmedPassword, setConfirmedPassword] = useState<string>('');
   const [formTrail, setFormTrail] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [serverErrorMessage, setServerErrorMessage] = useState<string | null>(null);
-  const [isLinkInvalid, setIsLinkInvalid] = useState<boolean>(!token);
+  const [isLinkInvalid, setIsLinkInvalid] = useState<boolean>(false);
   const [isPasswordChanged, setIsPasswordChanged] = useState<boolean>(false);
 
+  const token: string | null = searchParams.get('token');
   const errorPasswordMessage: string | null = isValidPassword(password, t);
   const errorConfirmedPasswordMessage: string | null = isValidConfirmedPassword({
     password,
@@ -73,7 +73,7 @@ export default function ResetPassword() {
       </div>
     );
   }
-  if (isLinkInvalid) {
+  if (!token || isLinkInvalid) {
     return (
       <div className="mx-auto flex w-full flex-1 flex-col justify-center gap-6 sm:w-100">
         <h1 className="font-bricolageGrotesque text-4xl first-letter:uppercase">

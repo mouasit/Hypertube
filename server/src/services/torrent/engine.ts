@@ -1,447 +1,172 @@
-import { open } from 'node:fs/promises';
-import { join } from 'node:path';
-import { downloadPiece, getPeersFromTrackers, getUnchokedPeer } from './connection';
-import {
-  closeFiles,
-  createDownloadFolder,
-  getPiecesOnDisk,
-  openFiles,
-  writePiece,
-} from './storage';
-import {
-  createHandshake,
-  getFilesPositions,
-  getPieceIndexFromFilePosition,
-  getVideoEdgePieces,
-  getVideoFile,
-  logTorrent,
-  pickPiece,
-} from './utils';
-import type { DownloadedPiece, PeerConnection } from './connection';
-import type { DecodedTorrentFile, FilePosition, Peer, PiecePriority } from './utils';
+import { logEveryPieces, maxPeers, ourPeerId } from '../../constants';
+import { connectToPeer, downloadPiece } from './peer';
+import { createVideoFile, openVideoFile, writePiece } from './storage';
+import { getPeers } from './tracker';
+import type { PeerConnection } from './peer';
+import type { FileInfo, TorrentFile } from './torrentFile';
+import type { Peer } from './tracker';
 import type { FileHandle } from 'node:fs/promises';
 
-export type RangeWaiter = {
-  pieces: number[]; // the pieces this waiter still needs
-  resolve: () => void; // call it when they are all on disk
-  reject: (error: Error) => void; // call it if the download crashed: these pieces will never come
-};
-
-// what the outside (index.ts today, the HTTP server on Day 10) can use
-export type DownloadEngine = {
-  videoFile: FilePosition;
-  startDownload: () => Promise<void>; // resolves when every piece is on disk
-  setPlayhead: ({ filePosition }: { filePosition: number }) => void; // the viewer jumped to this byte of the video
-  waitForRange: ({
-    start,
-    end,
-    signal,
-  }: {
-    start: number;
-    end: number;
-    signal?: AbortSignal;
-  }) => Promise<void>; // resolves when bytes start → end (included) are on disk. signal aborted = the viewer left: stop waiting
+export type Engine = {
+  videoFile: FileInfo;
+  startDownload: () => Promise<void>;
+  waitForRange: ({ start, end }: { start: number; end: number }) => Promise<void>;
+  readVideo: ({ start, end }: { start: number; end: number }) => Promise<Buffer>;
   isComplete: () => boolean;
-  readVideo: ({ start, end }: { start: number; end: number }) => Promise<Buffer>; // reads bytes start → end (included) of the video from disk
-  close: () => Promise<void>; // closes the video file: the engine is not used anymore (cleanup)
+  close: () => Promise<void>;
 };
 
-const MAX_REQUESTS_IN_FLIGHT: number = 5;
-const MAX_PEERS: number = 5; // how many workers (peers) download at the same time
-const URGENT_WINDOW: number = 20; // the next 20 pieces after the playhead (≈ 5 MB) are urgent
-const URGENT_STUCK_MS: number = 5000; // an urgent piece slower than this gets a 2nd worker
-const PROGRESS_EVERY: number = 10; // print the progress every 10 pieces
+type Waiter = {
+  pieces: number[];
+  resolve: () => void;
+  reject: (error: Error) => void;
+};
 
-// prepares one download: files, resume, peers. Nothing is downloaded before startDownload()
-// isAlreadyComplete: the DB says the movie is complete AND its files are on disk → trust them:
-// no SHA-1 check of every piece, no trackers. The engine only reads from disk
 export async function createEngine({
   movieId,
   torrentFile,
-  myPeerId,
-  isAlreadyComplete = false,
+  isAlreadyComplete,
 }: {
   movieId: string;
-  torrentFile: DecodedTorrentFile;
-  myPeerId: string;
-  isAlreadyComplete?: boolean;
-}): Promise<DownloadEngine> {
-  const totalPieces: number = torrentFile.info.pieces.length / 20;
-  const handshake: Buffer = createHandshake({ infoHash: torrentFile.infoHash, myPeerId });
-  const filesPositions: FilePosition[] = getFilesPositions({ torrentFile });
-  const videoFile: FilePosition = getVideoFile({ filesPositions });
-  const edgePieces: number[] = getVideoEdgePieces({ torrentFile, videoFile });
+  torrentFile: TorrentFile;
+  isAlreadyComplete: boolean;
+}): Promise<Engine> {
+  const { videoFile } = torrentFile;
+  const videoHandle: FileHandle = isAlreadyComplete
+    ? await openVideoFile({ movieId, torrentFile })
+    : await createVideoFile({ movieId, torrentFile });
 
-  const folder: string = await createDownloadFolder({ movieId });
-  const fileHandles: Map<string, FileHandle> = await openFiles({ folder, filesPositions });
-  // claimed by a worker (or on disk from a previous run)
-  const donePieces: Set<number> = isAlreadyComplete
-    ? new Set(Array.from({ length: totalPieces }, (_, pieceIndex: number) => pieceIndex))
-    : await getPiecesOnDisk({ torrentFile, filesPositions, fileHandles });
-  const writtenPieces: Set<number> = new Set(donePieces); // really written on disk: waitForRange only trusts this one
-  logTorrent(`resume: ${donePieces.size} / ${totalPieces} pieces already on disk`);
-  logTorrent(`video file: ${videoFile.path} (${videoFile.length} bytes)`);
-  logTorrent(`first + last pieces of the video: ${edgePieces.join(', ')}`);
+  const firstPiece: number = getPieceIndex({ position: 0 });
+  const lastPiece: number = getPieceIndex({ position: videoFile.length - 1 });
+  const videoPieces: number = lastPiece - firstPiece + 1;
 
-  // the server's OWN way to read the video: read-only ("r"), never closed by startDownload,
-  // so reading still works after the download is finished and the write files are closed
-  const videoReadHandle: FileHandle = await open(join(folder, videoFile.path), 'r');
+  const donePieces: Set<number> = new Set();
+  if (isAlreadyComplete)
+    for (let pieceIndex = firstPiece; pieceIndex <= lastPiece; pieceIndex++)
+      donePieces.add(pieceIndex);
+  const piecesInProgress: Set<number> = new Set();
+  const waiters: Waiter[] = [];
+  let playhead: number = firstPiece;
+  let downloadError: Error | null = null;
 
-  // all trackers, merged, no duplicates. Everything on disk already: no need for peers
-  // no tracker answered: close the files opened above before failing (otherwise they stay open forever)
-  const peersList: Peer[] =
-    donePieces.size === totalPieces
-      ? []
-      : await getPeersFromTrackers({ torrentFile, myPeerId }).catch(async (error: Error) => {
-          await closeFiles({ fileHandles });
-          await videoReadHandle.close();
-          throw error;
-        });
-
-  // piece → the workers downloading it right now (more than 1 only in endgame). Not in donePieces nor here = waiting
-  // each worker is an AbortController: calling abort() tells that worker "stop, someone else got this piece"
-  const piecesInProgress: Map<number, Set<AbortController>> = new Map();
-  const pieceStartTimes: Map<number, number> = new Map(); // piece in progress → when its first worker started (urgent endgame)
-  const triedPeers: Set<string> = new Set(); // "ip:port" of every peer already tried
-  const waiters: RangeWaiter[] = []; // the waitForRange calls still waiting for pieces
-
-  const activeWorkers: Set<Promise<void>> = new Set(); // the jobs running right now (looking for a peer OR downloading)
-  let downloadingWorkers: number = 0; // only the workers downloading right now
-  let noMorePeers: boolean = false;
-  let downloadError: Error | null = null; // set if the download crashed: new waitForRange calls fail right away
-  let playhead: number = 0; // the piece where the viewer is watching: pickPiece starts here
-
-  let startTime: number = Date.now();
-  let downloadedBytes: number = 0;
-
-  return {
-    videoFile,
-    startDownload,
-    setPlayhead,
-    waitForRange,
-    isComplete,
-    readVideo,
-    close,
-  };
+  return { videoFile, startDownload, waitForRange, readVideo, isComplete, close };
 
   async function startDownload(): Promise<void> {
-    startTime = Date.now();
+    if (isComplete()) return;
     try {
-      while (donePieces.size < totalPieces) {
-        // fill the pool, but only while there is a free piece (otherwise new peers are wasted at the end)
-        while (
-          activeWorkers.size < MAX_PEERS &&
-          !noMorePeers &&
-          totalPieces - donePieces.size - piecesInProgress.size > 0
-        )
-          launchWorker();
+      const peers: Peer[] = await getPeers({ torrentFile, myPeerId: ourPeerId });
+      const workers: Promise<void>[] = [];
+      for (let index = 0; index < maxPeers; index++) workers.push(runWorker({ peers }));
+      await Promise.all(workers);
 
-        if (activeWorkers.size === 0)
-          throw new Error(`No more peers to try: ${donePieces.size} / ${totalPieces} pieces done`);
-
-        await Promise.race(activeWorkers); // wait until ONE job ends, then loop to refill the pool
-      }
-      await Promise.all(activeWorkers); // let the last workers see there is nothing left and close their socket
-      logTorrent(`all ${totalPieces} pieces downloaded`);
+      if (!isComplete())
+        throw new Error(`no more peers (${donePieces.size} / ${videoPieces} pieces)`);
+      console.log(`[torrent] ${movieId}: download complete`);
     } catch (error) {
-      // the download crashed: tell everyone waiting "sorry, it failed", instead of letting them wait forever
       downloadError = error instanceof Error ? error : new Error(String(error));
-      rejectWaiters();
+      for (const waiter of waiters) waiter.reject(downloadError);
+      waiters.length = 0;
       throw downloadError;
-    } finally {
-      await closeFiles({ fileHandles }); // always runs: on success and on error
-      logTorrent(`files closed in ${folder}`);
     }
   }
 
-  // seek: the next pickPiece starts from this byte of the video. Pieces in progress just finish (no cancel)
-  function setPlayhead({ filePosition }: { filePosition: number }): void {
-    setPlayheadPiece({
-      pieceIndex: getPieceIndexFromFilePosition({ torrentFile, videoFile, filePosition }),
-    });
+  async function runWorker({ peers }: { peers: Peer[] }): Promise<void> {
+    while (!isComplete()) {
+      const peer: Peer | undefined = peers.shift();
+      if (!peer) return;
+      const connection: PeerConnection | null = await connectToPeer({
+        peer,
+        torrentFile,
+        myPeerId: ourPeerId,
+      });
+      if (!connection) continue;
+      await downloadFromPeer({ connection });
+      connection.socket.destroy();
+    }
   }
 
-  function setPlayheadPiece({ pieceIndex }: { pieceIndex: number }): void {
-    if (pieceIndex === playhead) return;
-    playhead = pieceIndex;
-    logTorrent(`playhead: piece ${playhead}`);
+  async function downloadFromPeer({ connection }: { connection: PeerConnection }): Promise<void> {
+    while (true) {
+      const pieceIndex: number | undefined = pickPiece({ connection });
+      if (pieceIndex === undefined) return;
+      piecesInProgress.add(pieceIndex);
+      try {
+        const piece: Buffer = await downloadPiece({ connection, torrentFile, pieceIndex });
+        await writePiece({ torrentFile, videoHandle, pieceIndex, piece });
+        donePieces.add(pieceIndex);
+        wakeUpWaiters();
+        if (donePieces.size % logEveryPieces === 0)
+          console.log(`[torrent] ${movieId}: ${donePieces.size} / ${videoPieces} pieces`);
+      } catch (error) {
+        const reason: string = error instanceof Error ? error.message : String(error);
+        console.log(
+          `[torrent] ${movieId}: piece ${pieceIndex} failed with ${connection.address} (${reason})`,
+        );
+        return;
+      } finally {
+        piecesInProgress.delete(pieceIndex);
+      }
+    }
   }
 
-  // resolves when bytes start → end (included, like an HTTP Range) of the video are on disk
-  function waitForRange({
-    start,
-    end,
-    signal,
-  }: {
-    start: number;
-    end: number;
-    signal?: AbortSignal;
-  }): Promise<void> {
-    const firstPiece: number = getPieceIndexFromFilePosition({
-      torrentFile,
-      videoFile,
-      filePosition: start,
-    });
-    const lastPiece: number = getPieceIndexFromFilePosition({
-      torrentFile,
-      videoFile,
-      filePosition: end,
-    });
-    return waitForPieces({ firstPiece, lastPiece, signal });
+  function pickPiece({ connection }: { connection: PeerConnection }): number | undefined {
+    function isFree(pieceIndex: number): boolean {
+      return (
+        connection.pieces.has(pieceIndex) &&
+        !donePieces.has(pieceIndex) &&
+        !piecesInProgress.has(pieceIndex)
+      );
+    }
+
+    for (const waiter of waiters)
+      for (const pieceIndex of waiter.pieces) if (isFree(pieceIndex)) return pieceIndex;
+    for (let offset = 0; offset < videoPieces; offset++) {
+      const pieceIndex: number = firstPiece + ((playhead - firstPiece + offset) % videoPieces);
+      if (isFree(pieceIndex)) return pieceIndex;
+    }
+    return undefined;
   }
 
-  // resolves when every piece from firstPiece to lastPiece is on disk.
-  // signal: the viewer's "stop button". Pressed (the browser left) = remove this waiter, so the workers don't download for nobody
-  function waitForPieces({
-    firstPiece,
-    lastPiece,
-    signal,
-  }: {
-    firstPiece: number;
-    lastPiece: number;
-    signal?: AbortSignal;
-  }): Promise<void> {
+  function waitForRange({ start, end }: { start: number; end: number }): Promise<void> {
     const missingPieces: number[] = [];
-    for (let pieceIndex = firstPiece; pieceIndex <= lastPiece; pieceIndex++)
-      if (!writtenPieces.has(pieceIndex)) missingPieces.push(pieceIndex);
+    for (
+      let pieceIndex = getPieceIndex({ position: start });
+      pieceIndex <= getPieceIndex({ position: end });
+      pieceIndex++
+    )
+      if (!donePieces.has(pieceIndex)) missingPieces.push(pieceIndex);
 
-    if (missingPieces.length === 0) return Promise.resolve(); // already on disk: no wait (works even if the download crashed)
-    if (downloadError) return Promise.reject(downloadError); // missing AND the download is dead: they will never come
-    if (signal?.aborted) return Promise.reject(new Error('viewer left')); // the viewer already left: don't even add a waiter
-
-    // a request is also a seek: if the missing part is far from the playhead, move the playhead there
-    const firstMissing: number = missingPieces[0];
-    if (firstMissing < playhead || firstMissing >= playhead + URGENT_WINDOW)
-      setPlayheadPiece({ pieceIndex: firstMissing });
-
-    return new Promise((resolve, reject) => {
-      // the viewer left: erase this waiter from the list (its pieces are not "wanted" anymore) and stop waiting
-      const handleAbortRemoveWaiter = (): void => {
-        const index: number = waiters.indexOf(waiter);
-        if (index !== -1) waiters.splice(index, 1);
-        reject(new Error('viewer left'));
-      };
-      // resolve / reject also stop listening to the stop button (cleanup)
-      const waiter: RangeWaiter = {
-        pieces: missingPieces,
-        resolve: () => {
-          signal?.removeEventListener('abort', handleAbortRemoveWaiter);
-          resolve();
-        },
-        reject: (error: Error) => {
-          signal?.removeEventListener('abort', handleAbortRemoveWaiter);
-          reject(error);
-        },
-      };
-      waiters.push(waiter);
-      signal?.addEventListener('abort', handleAbortRemoveWaiter, { once: true });
-    });
+    if (missingPieces.length === 0) return Promise.resolve();
+    if (downloadError) return Promise.reject(downloadError);
+    playhead = missingPieces[0];
+    return new Promise((resolve, reject) =>
+      waiters.push({ pieces: missingPieces, resolve, reject }),
+    );
   }
 
-  // reads bytes start → end (included) of the video. Call it only after waitForRange, so the bytes are really there
+  function wakeUpWaiters(): void {
+    for (const waiter of [...waiters]) {
+      if (!waiter.pieces.every((pieceIndex) => donePieces.has(pieceIndex))) continue;
+      waiters.splice(waiters.indexOf(waiter), 1);
+      waiter.resolve();
+    }
+  }
+
+  function getPieceIndex({ position }: { position: number }): number {
+    return Math.floor((videoFile.start + position) / torrentFile.pieceLength);
+  }
+
   async function readVideo({ start, end }: { start: number; end: number }): Promise<Buffer> {
     const buffer: Buffer = Buffer.alloc(end - start + 1);
-    const { bytesRead } = await videoReadHandle.read(buffer, 0, buffer.length, start);
+    const { bytesRead } = await videoHandle.read(buffer, 0, buffer.length, start);
     return buffer.subarray(0, bytesRead);
   }
 
-  async function close(): Promise<void> {
-    await videoReadHandle.close();
-  }
-
   function isComplete(): boolean {
-    return writtenPieces.size === totalPieces;
+    return donePieces.size === videoPieces;
   }
 
-  // every piece someone is waiting for, oldest request first (so nobody waits forever), without duplicates
-  function getWantedPieces(): number[] {
-    const wantedPieces: Set<number> = new Set(); // Set: keeps the order of insertion, and drops duplicates
-    for (const waiter of waiters) // waiters are added at the end: the first one is the oldest
-      for (const pieceIndex of waiter.pieces)
-        if (!writtenPieces.has(pieceIndex)) wantedPieces.add(pieceIndex);
-    return [...wantedPieces];
-  }
-
-  // a piece was just written: wake up every waiter that now has all its pieces
-  function notifyWaiters(): void {
-    for (let index = waiters.length - 1; index >= 0; index--) {
-      // backwards: removing doesn't skip the next one
-      const waiter: RangeWaiter = waiters[index];
-      if (waiter.pieces.every((pieceIndex: number) => writtenPieces.has(pieceIndex))) {
-        waiters.splice(index, 1);
-        waiter.resolve();
-      }
-    }
-  }
-
-  // the download crashed: every waiter gets the error, and the list is emptied
-  function rejectWaiters(): void {
-    for (const waiter of waiters) waiter.reject(downloadError ?? new Error('download stopped'));
-    waiters.length = 0;
-  }
-
-  // one worker = one peer: again and again, take the best piece this peer has, download it, write it
-  async function runWorker({ peerConnection }: { peerConnection: PeerConnection }): Promise<void> {
-    const { socket, peer, peerState } = peerConnection;
-    let received: Buffer = peerConnection.received; // this peer's leftover bytes: not shared with other workers
-
-    while (true) {
-      // 1 + 2: check and mark TOGETHER, no await between them (so no other worker can take the same piece)
-      const priority: PiecePriority = {
-        edgePieces,
-        wantedPieces: getWantedPieces(),
-        playhead,
-        urgentWindow: URGENT_WINDOW,
-        pieceStartTimes,
-        urgentStuckMs: URGENT_STUCK_MS,
-      };
-      const pieceIndex: number | undefined = pickPiece({
-        peerState,
-        donePieces,
-        piecesInProgress,
-        totalPieces,
-        priority,
-      });
-      if (pieceIndex === undefined) {
-        logTorrent(`peer ${peer.ip}:${peer.port} has nothing left to give`);
-        break;
-      }
-      if (piecesInProgress.has(pieceIndex)) {
-        // another worker already has it: we are helping
-        const isUrgent: boolean = totalPieces - donePieces.size - piecesInProgress.size > 0; // free pieces still exist
-        logTorrent(
-          `${isUrgent ? 'urgent endgame' : 'endgame'}: peer ${peer.ip}:${peer.port} also downloads piece ${pieceIndex}`,
-        );
-      }
-      const controller: AbortController = new AbortController();
-      addToProgress({ pieceIndex, controller });
-
-      // 3: download (other workers run while we wait here)
-      const downloadedPiece: DownloadedPiece | null = await downloadPiece({
-        socket,
-        received,
-        peerState,
-        torrentFile,
-        pieceIndex,
-        maxRequestsInFlight: MAX_REQUESTS_IN_FLIGHT,
-        signal: controller.signal,
-      }).catch((error: Error) => {
-        logTorrent(
-          `piece ${pieceIndex} failed with peer ${peer.ip}:${peer.port} (${error.message})`,
-        );
-        return null;
-      });
-      removeFromProgress({ pieceIndex, controller }); // if nobody else is on it anymore, the piece is free again
-
-      if (!downloadedPiece) return; // failed: downloadPiece already closed the socket
-      received = downloadedPiece.received; // keep the bytes after this piece for the next download
-
-      if (!downloadedPiece.piece || donePieces.has(pieceIndex))
-        // canceled, or another worker won: ignore it
-        continue;
-
-      // 4: we won this piece. Claim it, stop the other workers on it (they send cancel), then write it
-      donePieces.add(pieceIndex); // right away (no await before), so no other worker writes it too
-      piecesInProgress
-        .get(pieceIndex)
-        ?.forEach((otherController: AbortController) => otherController.abort());
-      piecesInProgress.delete(pieceIndex);
-      pieceStartTimes.delete(pieceIndex);
-
-      // if the disk write fails, give the piece back: it goes back to waiting and a worker downloads it again later
-      const isWritten: boolean = await writePiece({
-        piece: downloadedPiece.piece,
-        pieceIndex,
-        torrentFile,
-        filesPositions,
-        fileHandles,
-      })
-        .then(() => true)
-        .catch((error: Error) => {
-          logTorrent(
-            `piece ${pieceIndex}: write failed (${error.message}), it goes back to waiting`,
-          );
-          donePieces.delete(pieceIndex);
-          return false;
-        });
-      if (!isWritten) continue;
-
-      writtenPieces.add(pieceIndex); // now it's really on disk: the waiters can read it
-      notifyWaiters();
-
-      downloadedBytes += downloadedPiece.piece.length;
-      logTorrent(`piece ${pieceIndex} from ${peer.ip}:${peer.port}`);
-
-      if (donePieces.size % PROGRESS_EVERY === 0 || donePieces.size === totalPieces) {
-        const percent: number = Math.floor((donePieces.size / totalPieces) * 100);
-        const seconds: number = (Date.now() - startTime) / 1000;
-        const speed: number = downloadedBytes / seconds / 1024 / 1024; // bytes per second → MB per second
-        logTorrent(
-          `${donePieces.size} / ${totalPieces} pieces (${percent}%), ${speed.toFixed(1)} MB/s, ${downloadingWorkers} workers`,
-        );
-      }
-    }
-    socket.destroy(); // done with this peer
-  }
-
-  // one job = find a new peer, then run a worker with it
-  async function startWorker(): Promise<void> {
-    const peerConnection: PeerConnection | null = await getUnchokedPeer({
-      peers: peersList,
-      handshake,
-      infoHash: torrentFile.infoHash,
-      totalPieces,
-      triedPeers,
-    });
-    if (!peerConnection) {
-      noMorePeers = true; // every peer has been tried
-      return;
-    }
-    downloadingWorkers += 1; // the peer is found: now this worker really downloads
-    logTorrent(
-      `worker started: peer ${peerConnection.peer.ip}:${peerConnection.peer.port} (${downloadingWorkers} downloading)`,
-    );
-    try {
-      await runWorker({ peerConnection });
-    } finally {
-      downloadingWorkers -= 1; // always: nothing left, failure or error
-    }
-  }
-
-  // launch a job WITHOUT await, keep its promise, and remove it from the Set when it ends
-  function launchWorker(): void {
-    const job: Promise<void> = startWorker().finally(() => activeWorkers.delete(job));
-    activeWorkers.add(job);
-  }
-
-  // mark: this worker downloads this piece (create the Set if it is the first worker on it)
-  function addToProgress({
-    pieceIndex,
-    controller,
-  }: {
-    pieceIndex: number;
-    controller: AbortController;
-  }): void {
-    const workers: Set<AbortController> = piecesInProgress.get(pieceIndex) ?? new Set();
-    if (workers.size === 0) pieceStartTimes.set(pieceIndex, Date.now()); // first worker on it: start the clock
-    workers.add(controller);
-    piecesInProgress.set(pieceIndex, workers);
-  }
-
-  // unmark: this worker stopped on this piece. If it was the last one, the piece goes back to waiting
-  function removeFromProgress({
-    pieceIndex,
-    controller,
-  }: {
-    pieceIndex: number;
-    controller: AbortController;
-  }): void {
-    const workers: Set<AbortController> | undefined = piecesInProgress.get(pieceIndex);
-    if (!workers) return; // already removed (the winner removes the whole piece)
-    workers.delete(controller);
-    if (workers.size === 0) {
-      piecesInProgress.delete(pieceIndex);
-      pieceStartTimes.delete(pieceIndex);
-    }
+  async function close(): Promise<void> {
+    await videoHandle.close();
   }
 }

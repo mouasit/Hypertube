@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { megabyte } from '../../constants';
 import { CameraIcon, PlusIcon } from '../Icons';
 
 export function DownloadImage({
@@ -13,21 +14,22 @@ export function DownloadImage({
   const [errorImageMessage, setErrorImageMessage] = useState<string | null>(null);
   const inputFileRef = useRef<HTMLInputElement | null>(null);
 
-  const KB = 1024;
-  const MB = KB * 1024;
-  const maxSize = 6 * MB;
+  const maxSize = 6 * megabyte;
   const extensionsAllowed: string[] = ['jpeg', 'jpg', 'png', 'webp'];
 
   function handleClickUploadImage() {
     inputFileRef?.current?.click();
   }
 
-  const handleChangeFile = (event: React.ChangeEvent<HTMLInputElement>) => {
+  function handleChangeFile(event: React.ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     if (file) {
       if (file.size > maxSize) {
         setErrorImageMessage(
-          t('fileSizeExceedsLimit', { size: (file.size / MB).toFixed(2), max: maxSize / MB }),
+          t('fileSizeExceedsLimit', {
+            size: (file.size / megabyte).toFixed(2),
+            max: maxSize / megabyte,
+          }),
         );
         setImageBuffer(undefined);
         return;
@@ -48,7 +50,7 @@ export function DownloadImage({
       };
       reader.readAsDataURL(file);
     }
-  };
+  }
 
   return (
     <div className="flex items-center gap-4">

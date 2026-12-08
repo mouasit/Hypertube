@@ -2,11 +2,12 @@ import 'dotenv/config';
 import cors from 'cors';
 import express, { NextFunction, Request, Response } from 'express';
 import { sessionMiddleware } from './config/session';
+import { uploadsDir, uploadsUrlPrefix } from './constants';
 import authRoutes from './routes/auth.routes';
 import moviesRoutes from './routes/movies.routes';
 import streamRoutes from './routes/stream.routes';
+import subtitlesRoutes from './routes/subtitles.routes';
 import usersRoutes from './routes/users.routes';
-import { UPLOADS_DIR, UPLOADS_URL_PREFIX } from './utils/profilePicture';
 
 const app = express();
 app.use(
@@ -19,8 +20,8 @@ app.use(sessionMiddleware);
 app.use(['/auth/register', '/users'], express.json({ limit: '9mb' }));
 app.use(express.json());
 app.use(
-  UPLOADS_URL_PREFIX,
-  express.static(UPLOADS_DIR, {
+  uploadsUrlPrefix,
+  express.static(uploadsDir, {
     setHeaders: (res) => res.setHeader('X-Content-Type-Options', 'nosniff'),
   }),
 );
@@ -28,7 +29,7 @@ app.use('/auth', authRoutes);
 app.use('/movies', moviesRoutes);
 app.use('/users', usersRoutes);
 app.use('/stream', streamRoutes);
-// app.use('/api', authMiddleware);
+app.use('/subtitles', subtitlesRoutes);
 
 app.use((error: unknown, _req: Request, res: Response, _next: NextFunction) => {
   if (error instanceof SyntaxError && 'body' in error) {

@@ -32,16 +32,6 @@ export default function Register() {
   const [serverErrorMessage, setServerErrorMessage] = useState<string | null>(null);
   const [registeredEmail, setRegisteredEmail] = useState<string | null>(null);
 
-  useEffect(() => {
-    setServerFieldErrors({});
-    setServerErrorMessage(null);
-  }, [firstName, lastName, email, username, password, confirmedPassword, profileImageBuffer]);
-
-  function translateServerError(field: string): string | null {
-    const errorKey = serverFieldErrors[field];
-    return errorKey ? t(errorKey) : null;
-  }
-
   const errorFirstNameMessage: string | null =
     isValidName(firstName, t) ?? translateServerError('firstName');
   const errorLastNameMessage: string | null =
@@ -58,6 +48,11 @@ export default function Register() {
       t,
     }) ?? translateServerError('confirmedPassword');
   const errorProfilePictureMessage: string | null = translateServerError('profilePicture');
+
+  function translateServerError(field: string): string | null {
+    const errorKey = serverFieldErrors[field];
+    return errorKey ? t(errorKey) : null;
+  }
 
   async function handleClickRegister() {
     setFormTrail(true);
@@ -91,6 +86,11 @@ export default function Register() {
     }
     setRegisteredEmail(result.user.email);
   }
+
+  useEffect(() => {
+    setServerFieldErrors({});
+    setServerErrorMessage(null);
+  }, [firstName, lastName, email, username, password, confirmedPassword, profileImageBuffer]);
 
   if (registeredEmail) {
     return (

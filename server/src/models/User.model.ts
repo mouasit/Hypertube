@@ -35,6 +35,7 @@ const userSchemaDefinition: UserSchemaDefinition = {
   emailVerified: { type: Boolean, default: false },
   profilePicture: { type: String, default: null },
   identities: { type: [identitySchema], default: [] },
+  watchedMovies: { type: [String], default: [] },
 };
 
 const userSchema = new Schema<User>(userSchemaDefinition, {

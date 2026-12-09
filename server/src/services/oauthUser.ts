@@ -1,6 +1,6 @@
 import { NAME_MAX, USERNAME_MAX } from '../../../common/schema/Fields.schema';
-import type { Identity } from '../../../common/types/User.types';
 import { UserDocument, UserModel } from '../models/User.model';
+import type { Identity } from '../../../common/types/User.types';
 
 export type OAuthProfile = {
   providerUserId: string;

@@ -4,11 +4,10 @@ import {
   TmdbMovieCreditsSchema,
   TmdbMovieWithoutCreditsSchema,
   YtsMovieSchema,
-  YtsMoviesSchema,
 } from '../../../common/schema/Movie.schema';
 import { Cast, Movie, TmdbMovie, YtsMovie } from '../../../common/types/Movie.types';
-import { CommentModel } from '../models/Comment.model';
 import { tmdbApiUrl, tmdbBackdropUrl, tmdbImageUrl, ytsApiUrl } from '../constants';
+import { CommentModel } from '../models/Comment.model';
 import type { CriteriaParamsToDb } from '../../../common/types/Criteria.types';
 
 async function getPopularMovieFromYts(): Promise<YtsMovie> {
@@ -53,8 +52,7 @@ async function getNewReleasesMoviesFromYts(limit: number): Promise<YtsMovie[]> {
   const response = await fetch(`${ytsApiUrl}?sort_by=date_added&limit=50`);
   const responseJson = await response.json();
   const unparsedMovies = responseJson.data.movies;
-  const { data: parsedMovies, error } = YtsMoviesSchema.safeParse(unparsedMovies);
-  if (error) throw error;
+  const parsedMovies: YtsMovie[] = getValidYtsMovies(unparsedMovies);
   const currentYear = new Date().getFullYear();
 
   const moviesReleasedInCurrentYear: YtsMovie[] = [];
@@ -117,8 +115,7 @@ async function getAllMoviesFromYts({
 
   if (!unparsedMovies && criteria.searchedMovieName !== undefined) unparsedMovies = [];
 
-  const { data: parsedMovies, error } = YtsMoviesSchema.safeParse(unparsedMovies);
-  if (error) throw error;
+  const parsedMovies: YtsMovie[] = getValidYtsMovies(unparsedMovies);
   return parsedMovies;
 }
 
@@ -201,14 +198,10 @@ function getMappedMovieInfo({
     tmdbMovieInfo?.credits?.overview || ytsMovieInfo.summary;
   const thumbUrl: string | undefined = tmdbMovieInfo?.poster_path
     ? `${tmdbImageUrl}${tmdbMovieInfo.poster_path}`
-    : ytsMovieInfo.large_cover_image
-      ? `${tmdbImageUrl}${ytsMovieInfo.large_cover_image}`
-      : undefined;
+    : ytsMovieInfo.large_cover_image || undefined;
   const backdropImageUrl: string | undefined = tmdbMovieInfo?.backdrop_path
     ? `${tmdbBackdropUrl}${tmdbMovieInfo.backdrop_path}`
-    : ytsMovieInfo.large_cover_image
-      ? `${tmdbBackdropUrl}${ytsMovieInfo.large_cover_image}`
-      : undefined;
+    : ytsMovieInfo.large_cover_image || undefined;
   const cast: Cast | undefined = tmdbMovieInfo?.credits?.credits
     ? {
         actors: tmdbMovieInfo.credits.credits.cast?.slice(0, 5).map((person) => ({
@@ -279,4 +272,12 @@ export async function getMovieById(req: Request, res: Response) {
     console.error(error);
     return res.status(502).json({ message: 'Failed to reach movies API' });
   }
+}
+
+function getValidYtsMovies(unparsedMovies: unknown): YtsMovie[] {
+  if (!Array.isArray(unparsedMovies)) throw new Error('YTS: unexpected answer');
+  return unparsedMovies.flatMap((unparsedMovie) => {
+    const { data: parsedMovie, success } = YtsMovieSchema.safeParse(unparsedMovie);
+    return success ? [parsedMovie] : [];
+  });
 }

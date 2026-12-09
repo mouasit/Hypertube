@@ -28,7 +28,7 @@ import {
   SearchIcon,
   StarIcon,
 } from '../components/Icons';
-import { ButtonWithIconPrimary } from '../components/layouts/Buttons';
+import { LinkWithIconPrimary } from '../components/layouts/Links';
 import {
   maxRating,
   movieCategories,
@@ -94,7 +94,8 @@ function HeroSection() {
           <p className="text-grayText max-h-16 overflow-auto text-left md:max-h-none lg:w-200">
             {popularMovie.description}
           </p>
-          <ButtonWithIconPrimary
+          <LinkWithIconPrimary
+            to={`/Watch/${popularMovie.imdbCode}`}
             icon={<PlayIcon className="text-blackDark" />}
             title={t('watchNow')}
             className="w-45 flex-row-reverse"
@@ -182,7 +183,9 @@ function AllMovies({
   const loadMoreRef = useRef<HTMLDivElement | null>(null);
   const [allMovies, setAllMovies] = useState<Movie[] | null>(null);
   const [isLoadingMovies, setIsLoadingMovies] = useState<boolean>(false);
-  const [criteria, setCriteria] = useState<Criterion[]>(getDefaultCriteria);
+  const [criteria, setCriteria] = useState<Criterion[]>(() =>
+    getDefaultCriteria({ defaultSort: searchValue ? 'titleAZ' : 'recentlyAdded' }),
+  );
   const [hasMoreMovies, setHasMoreMovies] = useState(true);
   const [pageNumber, setPageNumber] = useState<number>(1);
 
@@ -341,7 +344,7 @@ function MovieCard({ movie, className }: { movie: Movie; className?: string }) {
     >
       <div className="relative flex h-45 items-center justify-center">
         <img
-          src={movie.thumbUrl ?? movie.backdropImageUrl}
+          src={movie.thumbUrl || movie.backdropImageUrl}
           alt="movie"
           className={`bg-blackLight size-full object-cover ${controlBorderRadius} border-grayBorder border group-hover:rounded-none group-hover:border-none`}
         />
@@ -529,7 +532,7 @@ function CriterionItem({
 function SkeletonLoadingWithCriteria() {
   const { t } = useTranslation();
   const defaultCriteriaLabels: { id: CriterionId; value: string }[] = [
-    { id: 'sort', value: t(`sortOptions.${CriterionSortSchema.options[0]}`) },
+    { id: 'sort', value: t('sortOptions.titleAZ') },
     { id: 'genre', value: t('all') },
     { id: 'year', value: t('all') },
     { id: 'rating', value: t('all') },
@@ -615,15 +618,15 @@ function getSelectedSortOptionValue({ criteria }: { criteria: Criterion[] }): Cr
   return parsedSelectedSortOptionValue || 'recentlyAdded';
 }
 
-function getDefaultCriteria(): Criterion[] {
+function getDefaultCriteria({ defaultSort }: { defaultSort: CriterionSort }): Criterion[] {
   const currentYear: number = new Date().getFullYear();
   const sortOptions: CriterionSort[] = CriterionSortSchema.options;
   return [
     {
       id: 'sort',
-      options: sortOptions.map((sortOption, index) => ({
+      options: sortOptions.map((sortOption) => ({
         value: sortOption,
-        selected: index === 0,
+        selected: sortOption === defaultSort,
       })),
     },
     {

@@ -37,7 +37,7 @@ export const TmdbMovieCreditsSchema = z.object({
 
 export const YtsMovieSchema = z.object({
   imdb_code: z.string(),
-  title: z.string(),
+  title: z.string().trim().min(1),
   year: z.number().nullish(),
   rating: z.number().nullish(),
   genres: z.array(z.string()).nullish(),
@@ -68,8 +68,6 @@ export const MovieSchema = z.object({
   categories: z.array(z.string()).optional(),
   cast: CastSchema.optional(),
 });
-
-export const YtsMoviesSchema = z.array(YtsMovieSchema);
 
 export const MoviesSchema = z.array(MovieSchema);
 

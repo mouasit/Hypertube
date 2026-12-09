@@ -13,7 +13,7 @@
   "continueWith42": "continuar con 42",
   "continueWithGoogle": "continuar con Google",
   "fieldRequired": "este campo es obligatorio.",
-  "passwordRequirements": "la contraseña debe tener al menos 6 caracteres e incluir letras y números.",
+  "passwordRequirements": "la contraseña debe tener al menos 6 caracteres e incluir letras, números y un carácter especial (como ! ? @ #).",
   "createAccount": "crear cuenta",
   "alreadyHaveAnAccount": "¿ya tienes una cuenta?",
   "firstName": "nombre",

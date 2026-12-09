@@ -21,12 +21,14 @@ const UpdateCommentSchema = z.object({
   comment: commentField,
 });
 
+type CommentAuthor = { username: string; profilePicture: string | null } | null;
+
 type CommentWithAuthor = {
   _id: unknown;
   movieId: string;
   content: string;
   createdAt: Date;
-  userId: { username: string } | null;
+  userId: CommentAuthor;
 };
 
 function toApiComment(comment: CommentWithAuthor) {
@@ -34,6 +36,7 @@ function toApiComment(comment: CommentWithAuthor) {
     id: comment._id,
     movieId: comment.movieId,
     author: comment.userId?.username ?? null,
+    authorProfilePicture: comment.userId?.profilePicture ?? null,
     date: comment.createdAt,
     content: comment.content,
   };
@@ -44,7 +47,7 @@ export async function getLatestComments(_req: Request, res: Response) {
     const comments = await CommentModel.find()
       .sort({ createdAt: -1 })
       .limit(LATEST_COMMENTS_LIMIT)
-      .populate<{ userId: { username: string } | null }>('userId', 'username');
+      .populate<{ userId: CommentAuthor }>('userId', 'username profilePicture');
     return res.status(200).json(comments.map(toApiComment));
   } catch (error) {
     console.error('get latest comments failed:', error);
@@ -56,7 +59,7 @@ export async function getMovieComments(req: Request, res: Response) {
   try {
     const comments = await CommentModel.find({ movieId: String(req.params.id) })
       .sort({ createdAt: -1 })
-      .populate<{ userId: { username: string } | null }>('userId', 'username');
+      .populate<{ userId: CommentAuthor }>('userId', 'username profilePicture');
     return res.status(200).json(comments.map(toApiComment));
   } catch (error) {
     console.error('get movie comments failed:', error);
@@ -69,9 +72,10 @@ export async function getComment(req: Request, res: Response) {
   if (!isValidObjectId(id)) return res.status(404).json({ message: 'commentNotFound' });
 
   try {
-    const comment = await CommentModel.findById(id).populate<{
-      userId: { username: string } | null;
-    }>('userId', 'username');
+    const comment = await CommentModel.findById(id).populate<{ userId: CommentAuthor }>(
+      'userId',
+      'username profilePicture',
+    );
     if (!comment) return res.status(404).json({ message: 'commentNotFound' });
 
     return res.status(200).json(toApiComment(comment));
@@ -96,9 +100,12 @@ export async function createComment(req: Request, res: Response) {
       userId: req.user!._id,
       content: parsedBody.data.comment,
     });
-    return res
-      .status(201)
-      .json(toApiComment({ ...comment.toObject(), userId: { username: req.user!.username } }));
+    return res.status(201).json(
+      toApiComment({
+        ...comment.toObject(),
+        userId: { username: req.user!.username, profilePicture: req.user!.profilePicture },
+      }),
+    );
   } catch (error) {
     console.error('create comment failed:', error);
     return res.status(500).json({ message: 'somethingWentWrong' });
@@ -126,9 +133,12 @@ export async function updateComment(req: Request, res: Response) {
 
     comment.content = parsedBody.data.comment;
     await comment.save();
-    return res
-      .status(200)
-      .json(toApiComment({ ...comment.toObject(), userId: { username: req.user!.username } }));
+    return res.status(200).json(
+      toApiComment({
+        ...comment.toObject(),
+        userId: { username: req.user!.username, profilePicture: req.user!.profilePicture },
+      }),
+    );
   } catch (error) {
     console.error('update comment failed:', error);
     return res.status(500).json({ message: 'somethingWentWrong' });

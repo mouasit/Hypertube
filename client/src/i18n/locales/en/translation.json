@@ -13,7 +13,7 @@
   "continueWith42": "continue with 42",
   "continueWithGoogle": "continue with Google",
   "fieldRequired": "this field is required.",
-  "passwordRequirements": "password must be at least 6 characters and contain letters and numbers.",
+  "passwordRequirements": "password must be at least 6 characters and contain letters, numbers and a special character (like ! ? @ #).",
   "createAccount": "create account",
   "alreadyHaveAnAccount": "already have an account?",
   "firstName": "first name",

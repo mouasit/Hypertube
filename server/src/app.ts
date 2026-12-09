@@ -4,6 +4,7 @@ import { sessionMiddleware } from './config/session';
 import { uploadsDir, uploadsUrlPrefix } from './constants';
 import apiRoutes from './routes/api.routes';
 import authRoutes from './routes/auth.routes';
+import commentsRoutes from './routes/comments.routes';
 import moviesRoutes from './routes/movies.routes';
 import streamRoutes from './routes/stream.routes';
 import subtitlesRoutes from './routes/subtitles.routes';
@@ -29,6 +30,7 @@ app.use('/auth', authRoutes);
 app.use('/movies', moviesRoutes);
 app.use('/users', usersRoutes);
 app.use('/api', apiRoutes);
+app.use('/comments', commentsRoutes);
 app.use('/stream', streamRoutes);
 app.use('/subtitles', subtitlesRoutes);
 

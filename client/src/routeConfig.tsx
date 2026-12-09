@@ -8,7 +8,6 @@ import ResetPassword from './routes/Auth/ResetPassword';
 import VerifyEmail from './routes/Auth/VerifyEmail';
 import EditProfile from './routes/EditProfile';
 import { Home } from './routes/Home';
-import LandinPage from './routes/LandinPage';
 import NotFound from './routes/NotFound';
 import Settings from './routes/Settings';
 import Watch from './routes/Watch';
@@ -57,10 +56,6 @@ export const routeConfig = createBrowserRouter([
       {
         path: '/Home',
         element: <Home />,
-      },
-      {
-        path: '/LandingPage',
-        element: <LandinPage />,
       },
       {
         path: '/Watch/:movieId',

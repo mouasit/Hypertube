@@ -1,8 +1,8 @@
 import { Request, Response } from 'express';
 import { isValidObjectId } from 'mongoose';
 import z from 'zod';
-import { emailField, passwordField, usernameField } from '../../../common/schema/Fields.schema';
 import { VerifyEmailSchema } from '../../../common/schema/Auth.schema';
+import { emailField, passwordField, usernameField } from '../../../common/schema/Fields.schema';
 import { UpdateProfileSchema } from '../../../common/schema/User.schema';
 import { UserModel } from '../models/User.model';
 import { sendChangeEmailEmail } from '../services/authEmails';

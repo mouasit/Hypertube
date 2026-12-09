@@ -88,11 +88,16 @@ export default function Header() {
 
 function GuestUserHeaderLayouts() {
   const { t } = useTranslation();
+  const { pathname } = useLocation();
+
+  const showSignInLink: boolean = ['/', '/home'].includes(pathname.toLowerCase());
 
   return (
     <div className="flex items-center gap-3">
       <LanguageSwitchDropdown />
-      <LinkPrimary to="/login" title={t('sign in')} className="w-22 md:w-32" />
+      {showSignInLink ? (
+        <LinkPrimary to="/login" title={t('sign in')} className="w-22 md:w-32" />
+      ) : null}
     </div>
   );
 }
@@ -226,7 +231,7 @@ function LanguageSwitchDropdown() {
   const dropdownRef = useRef<HTMLDivElement | null>(null);
   const [showDropdown, setShowDropdown] = useState<boolean>(false);
 
-  const currentLanguageCode: string = i18n.language;
+  const currentLanguageCode: string = i18n.resolvedLanguage ?? 'en';
 
   function handleClickShowDropdown() {
     setShowDropdown(!showDropdown);
@@ -355,7 +360,7 @@ function UserCard() {
 
 function LanguagesMobileSwitch() {
   const { i18n } = useTranslation();
-  const currentLanguageCode: string = i18n.language;
+  const currentLanguageCode: string = i18n.resolvedLanguage ?? 'en';
 
   function handleClickSwitchLanguage(event: React.MouseEvent<HTMLButtonElement>) {
     const languageCode: string = event.currentTarget.value;

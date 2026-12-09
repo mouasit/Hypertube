@@ -39,11 +39,15 @@ import {
 import { AuthContext } from '../context/AuthContextProvider';
 import { MoviesContext } from '../context/MoviesContextProvider';
 import { controlBorderRadius, glassShape } from '../ui.constants';
+import LandinPage from './LandinPage';
 
 export function Home() {
+  const { user } = useContext(AuthContext);
   const { newReleasesMovies } = useContext(MoviesContext);
   const { searchValue } = useContext(SearchContext);
   const { t } = useTranslation();
+
+  if (!user) return <LandinPage />;
 
   return (
     <>

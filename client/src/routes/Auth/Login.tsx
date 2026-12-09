@@ -1,6 +1,6 @@
 import { useContext, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { loginUser } from '../../api/auth';
 import {
   ArrowRightIcon,
@@ -18,7 +18,7 @@ import { AuthContext } from '../../context/AuthContextProvider';
 import { isValidPassword, isValidUsername } from '../../Helpers';
 
 export default function Login() {
-  const { user, setUser } = useContext(AuthContext);
+  const { setUser } = useContext(AuthContext);
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [username, setUsername] = useState<string>('');
@@ -79,8 +79,6 @@ export default function Login() {
     setFormTrail(false);
     setShowVerifyEmailNotice(false);
   }
-
-  if (user) return <Navigate to="/" replace />;
 
   if (showVerifyEmailNotice) {
     return (

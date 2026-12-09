@@ -1,6 +1,6 @@
-import { useContext, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, Navigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { registerUser } from '../../api/auth';
 import { ArrowRightIcon, FortyTwoIcon, GoogleIcon } from '../../components/Icons';
 import { ButtonWithIconPrimary } from '../../components/layouts/Buttons';
@@ -9,7 +9,6 @@ import { Input, InputPassword } from '../../components/layouts/Inputs';
 import { LinkWithIconSecondary } from '../../components/layouts/Links';
 import { VerifyEmailNotice } from '../../components/VerifyEmailNotice';
 import { serverUrl } from '../../constants';
-import { AuthContext } from '../../context/AuthContextProvider';
 import {
   isValidConfirmedPassword,
   isValidEmail,
@@ -20,7 +19,6 @@ import {
 import type { FieldErrors } from '../../../../common/types/Auth.types';
 
 export default function Register() {
-  const { user } = useContext(AuthContext);
   const { t } = useTranslation();
   const [profileImageBuffer, setProfileImageBuffer] = useState<string | undefined>();
   const [firstName, setFirstName] = useState<string>('');
@@ -94,8 +92,6 @@ export default function Register() {
     setServerFieldErrors({});
     setServerErrorMessage(null);
   }, [firstName, lastName, email, username, password, confirmedPassword, profileImageBuffer]);
-
-  if (user) return <Navigate to="/" replace />;
 
   if (registeredEmail) {
     return (

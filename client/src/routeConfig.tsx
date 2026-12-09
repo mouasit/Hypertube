@@ -1,4 +1,5 @@
 import { createBrowserRouter, Navigate } from 'react-router-dom';
+import { RequireGuest } from './components/RequireGuest';
 import { RequireLogin } from './components/RequireLogin';
 import { RootLayout } from './components/RootLayout';
 import ConfirmEmail from './routes/Auth/ConfirmEmail';
@@ -20,11 +21,19 @@ export const routeConfig = createBrowserRouter([
     children: [
       {
         path: '/Login',
-        element: <Login />,
+        element: (
+          <RequireGuest>
+            <Login />
+          </RequireGuest>
+        ),
       },
       {
         path: '/Register',
-        element: <Register />,
+        element: (
+          <RequireGuest>
+            <Register />
+          </RequireGuest>
+        ),
       },
       {
         path: '/ForgetPassword',
@@ -44,31 +53,35 @@ export const routeConfig = createBrowserRouter([
       },
       {
         path: '/EditProfile',
-        element: <EditProfile />,
+        element: (
+          <RequireLogin>
+            <EditProfile />
+          </RequireLogin>
+        ),
       },
       {
         path: '/Settings',
-        element: <Settings />,
+        element: (
+          <RequireLogin>
+            <Settings />
+          </RequireLogin>
+        ),
       },
       {
         path: '',
-        element: (
-          <RequireLogin>
-            <Home />
-          </RequireLogin>
-        ),
+        element: <Home />,
       },
       {
         path: '/Home',
-        element: (
-          <RequireLogin>
-            <Home />
-          </RequireLogin>
-        ),
+        element: <Home />,
       },
       {
         path: '/Watch/:movieId',
-        element: <Watch />,
+        element: (
+          <RequireLogin>
+            <Watch />
+          </RequireLogin>
+        ),
       },
       {
         path: '/Watch',

@@ -1,7 +1,6 @@
 import { LinkBack } from '@/components/layouts/Links';
 import { useContext, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Navigate } from 'react-router-dom';
 import { requestEmailChange } from '../api/users';
 import { ApiCredentialsSection } from '../components/ApiCredentialsSection';
 import { ButtonPrimary } from '../components/layouts/Buttons';
@@ -12,8 +11,7 @@ import type { FieldErrors, PublicUser } from '../../../common/types/Auth.types';
 
 export default function Settings() {
   const { user } = useContext(AuthContext);
-  if (!user) return <Navigate to="/login" replace />;
-  return <SettingsForm user={user} />;
+  if (user) return <SettingsForm user={user} />;
 }
 
 function SettingsForm({ user }: { user: PublicUser }) {

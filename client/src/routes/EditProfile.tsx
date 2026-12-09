@@ -1,7 +1,6 @@
 import { LinkBack } from '@/components/layouts/Links';
 import { useContext, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Navigate } from 'react-router-dom';
 import { toProfilePictureUrl } from '../api/auth';
 import { updateProfile } from '../api/users';
 import { ButtonPrimary } from '../components/layouts/Buttons';
@@ -13,8 +12,7 @@ import type { FieldErrors, PublicUser } from '../../../common/types/Auth.types';
 
 export default function EditProfile() {
   const { user } = useContext(AuthContext);
-  if (!user) return <Navigate to="/login" replace />;
-  return <EditProfileForm user={user} />;
+  if (user) return <EditProfileForm user={user} />;
 }
 
 function EditProfileForm({ user }: { user: PublicUser }) {

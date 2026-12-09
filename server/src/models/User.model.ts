@@ -33,6 +33,7 @@ const userSchemaDefinition: UserSchemaDefinition = {
   emailLower: { type: String, required: true },
   password: { type: String, select: false },
   emailVerified: { type: Boolean, default: false },
+  pendingEmail: { type: String, default: null },
   profilePicture: { type: String, default: null },
   identities: { type: [identitySchema], default: [] },
   watchedMovies: { type: [String], default: [] },

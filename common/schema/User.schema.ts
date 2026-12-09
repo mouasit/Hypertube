@@ -21,6 +21,7 @@ export const UserSchema = z.object({
   emailLower: z.string().min(1),
   password: z.string().optional(),
   emailVerified: z.boolean().default(false),
+  pendingEmail: z.string().nullable().default(null),
   profilePicture: z.string().nullable().default(null),
   identities: z.array(IdentitySchema).default([]),
   watchedMovies: z.array(z.string()).default([]),

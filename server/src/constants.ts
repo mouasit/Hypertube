@@ -7,7 +7,8 @@ export const sessionMaxAgeMs: number = 7 * 24 * 60 * 60 * 1000;
 
 export const verifyEmailLifetimeMs: number = 24 * 60 * 60 * 1000;
 export const resetPasswordLifetimeMs: number = 30 * 60 * 1000;
-export const authTokenTypes = ['verifyEmail', 'resetPassword', 'apiAccess'] as const;
+export const changeEmailLifetimeMs: number = 24 * 60 * 60 * 1000;
+export const authTokenTypes = ['verifyEmail', 'resetPassword', 'changeEmail', 'apiAccess'] as const;
 
 export const uploadsDir: string = path.resolve(__dirname, '../uploads');
 export const uploadsUrlPrefix: string = '/uploads';

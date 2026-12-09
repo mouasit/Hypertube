@@ -23,10 +23,10 @@ import { Movie } from '../../../common/types/Movie.types';
 import {
   ChevDownIcon,
   ClockIcon,
-  EyeIcon,
   PlayIcon,
   SearchIcon,
   StarIcon,
+  WatchedIcon,
 } from '../components/Icons';
 import { LinkWithIconPrimary } from '../components/layouts/Links';
 import {
@@ -160,7 +160,7 @@ export function SearchResultsView({ searchValue }: { searchValue: string }) {
   return (
     <div
       data-scroll-container
-      className="bg-blackDark fixed inset-0 flex flex-col overflow-auto px-4 pt-21 md:px-6"
+      className="bg-blackDark fixed inset-0 z-10 flex flex-col overflow-auto px-4 pt-21 md:px-6"
     >
       <div className="flex flex-1 flex-col">
         {debouncedSearchValue ? (
@@ -350,14 +350,21 @@ function MovieCard({ movie, className }: { movie: Movie; className?: string }) {
         <img
           src={movie.thumbUrl || movie.backdropImageUrl}
           alt="movie"
-          className={`bg-blackLight size-full object-cover ${controlBorderRadius} border-grayBorder border group-hover:rounded-none group-hover:border-none`}
+          className={`bg-blackLight size-full object-cover ${controlBorderRadius} border-grayBorder border group-hover:rounded-none group-hover:border-none ${isWatched ? 'brightness-[0.78] saturate-[0.55]' : ''}`}
         />
         <div className="bg-whitePrimary absolute hidden size-10 items-center justify-center rounded-full group-hover:flex">
           <PlayIcon className="text-blackDark absolute size-5" />
         </div>
         {isWatched ? (
-          <div className="bg-blackDark/80 absolute top-2 left-2 flex items-center gap-1 rounded-full px-2 py-1 text-xs">
-            <EyeIcon className="text-whitePrimary size-3" />
+          <div
+            className={twMerge(
+              `font-geistMono text-whiteText/90 absolute top-2.5 right-2.5 flex items-center gap-1.5 ${controlBorderRadius} ${glassShape} py-1 pr-2.5 pl-1 text-[9.5px] font-medium tracking-widest uppercase`,
+              'bg-white/5 backdrop-blur-sm',
+            )}
+          >
+            <div className="bg-orangePrimary flex size-4.5 items-center justify-center rounded-full">
+              <WatchedIcon className="text-blackText size-3" />
+            </div>
             {t('watched')}
           </div>
         ) : null}

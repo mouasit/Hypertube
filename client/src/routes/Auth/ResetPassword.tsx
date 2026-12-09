@@ -116,7 +116,7 @@ export default function ResetPassword() {
           type="submit"
           title={t('saveNewPassword')}
           icon={<ArrowRightIcon className="text-blackText size-4" />}
-          disabled={isSubmitting}
+          isLoading={isSubmitting}
           onClick={handleClickSaveNewPassword}
         />
       </div>

@@ -73,7 +73,8 @@ export function VerifyEmailNotice({
       <ButtonWithIconPrimary
         title={t('resendVerificationEmail')}
         icon={<MailIcon className="text-blackText size-4" />}
-        disabled={isSending || isSent}
+        disabled={isSent}
+        isLoading={isSending}
         onClick={handleClickResendEmail}
       />
       {onClickBack ? (

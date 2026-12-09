@@ -338,3 +338,19 @@ export function ClockIcon({ className }: { className?: string }) {
     </svg>
   );
 }
+
+export function WatchedIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      className={twMerge('text-grayText size-6 shrink-0', className)}
+    >
+      <path
+        fillRule="evenodd"
+        d="M12 4.5c-4.7 0-8.6 3-10.2 7.1a1.1 1.1 0 0 0 0 .8C3.4 16.5 7.3 19.5 12 19.5s8.6-3 10.2-7.1a1.1 1.1 0 0 0 0-.8C20.6 7.5 16.7 4.5 12 4.5Zm0 12a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9Z"
+      />
+      <circle cx="12" cy="12" r="2.25" />
+    </svg>
+  );
+}

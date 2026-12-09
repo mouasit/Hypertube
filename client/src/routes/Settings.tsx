@@ -82,7 +82,12 @@ function SettingsForm({ user }: { user: PublicUser }) {
             {t('emailChangeSentTo', { email: sentTo })}
           </span>
         ) : null}
-        <ButtonPrimary type="submit" title={t('saveChanges')} onClick={handleClickSave} />
+        <ButtonPrimary
+          type="submit"
+          title={t('saveChanges')}
+          isLoading={isSubmitting}
+          onClick={handleClickSave}
+        />
       </div>
       <ApiCredentialsSection />
       <div className="mt-9 flex justify-center">

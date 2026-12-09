@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { twMerge } from 'tailwind-merge';
 import { Language } from '../../../../common/types/Languages.types';
 import { controlBorderRadius, controlHeight, glassShape } from '../../ui.constants';
@@ -7,11 +8,13 @@ export function ButtonPrimary({
   title,
   className,
   type,
+  isLoading = false,
   onClick,
 }: {
   title: string;
   className?: string;
   type?: 'button' | 'submit';
+  isLoading?: boolean;
   onClick?: (event: React.MouseEvent<HTMLButtonElement>) => void | {};
 }) {
   function handleClickButton(event: React.MouseEvent<HTMLButtonElement>) {
@@ -25,13 +28,14 @@ export function ButtonPrimary({
   return (
     <button
       type={type || 'button'}
+      disabled={isLoading}
       className={twMerge(
-        `bg-whitePrimary text-blackText ${controlHeight} flex w-full items-center justify-center gap-3 ${controlBorderRadius} px-3 font-semibold`,
+        `bg-whitePrimary text-blackText ${controlHeight} flex w-full items-center justify-center gap-3 ${controlBorderRadius} px-3 font-semibold disabled:cursor-wait`,
         className,
       )}
       onClick={handleClickButton}
     >
-      <span className="first-letter:uppercase">{title}</span>
+      {isLoading ? <LoadingContent /> : <span className="first-letter:uppercase">{title}</span>}
     </button>
   );
 }
@@ -41,7 +45,8 @@ export function ButtonWithIconPrimary({
   icon,
   className,
   type,
-  disabled,
+  disabled = false,
+  isLoading = false,
   onClick,
 }: {
   title: string;
@@ -49,6 +54,7 @@ export function ButtonWithIconPrimary({
   className?: string;
   type?: 'button' | 'submit';
   disabled?: boolean;
+  isLoading?: boolean;
   onClick?: (event: React.MouseEvent<HTMLButtonElement>) => void | {};
 }) {
   function handleClickButton(event: React.MouseEvent<HTMLButtonElement>) {
@@ -62,15 +68,22 @@ export function ButtonWithIconPrimary({
   return (
     <button
       type={type || 'button'}
-      disabled={disabled}
+      disabled={disabled || isLoading}
       className={twMerge(
         `bg-whitePrimary text-blackText ${controlHeight} flex w-full items-center justify-center gap-3 ${controlBorderRadius} cursor-pointer px-3 font-semibold disabled:cursor-not-allowed disabled:opacity-60`,
+        isLoading ? 'disabled:cursor-wait disabled:opacity-100' : '',
         className,
       )}
       onClick={handleClickButton}
     >
-      <span className="first-letter:uppercase">{title}</span>
-      {icon}
+      {isLoading ? (
+        <LoadingContent />
+      ) : (
+        <>
+          <span className="first-letter:uppercase">{title}</span>
+          {icon}
+        </>
+      )}
     </button>
   );
 }
@@ -129,5 +142,15 @@ export function LanguageSwitchButton({
         {language.code}
       </span>
     </button>
+  );
+}
+
+function LoadingContent() {
+  const { t } = useTranslation();
+  return (
+    <>
+      <span className="border-blackText/20 border-t-blackText size-4 shrink-0 animate-spin rounded-full border-2" />
+      <span className="first-letter:uppercase">{t('inProgress')}</span>
+    </>
   );
 }

@@ -90,7 +90,7 @@ export default function ForgetPassword() {
           type="submit"
           title={t('sendResetLink')}
           icon={<ArrowRightIcon className="text-blackText size-4" />}
-          disabled={isSubmitting}
+          isLoading={isSubmitting}
           onClick={handleClickSendResetLink}
         />
       </div>

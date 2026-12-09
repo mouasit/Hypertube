@@ -130,7 +130,7 @@ export default function Login() {
           type="submit"
           title={t('sign in')}
           icon={<ArrowRightIcon className="text-blackText size-4" />}
-          disabled={isSubmitting}
+          isLoading={isSubmitting}
           onClick={handleClickSignIn}
         />
       </div>

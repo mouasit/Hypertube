@@ -15,7 +15,7 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
   } catch (error) {
     next(error);
   }
-};
+}
 
 export const requireApiAuth = async (req: Request, res: Response, next: NextFunction) => {
   const authorizationHeader = req.headers.authorization;

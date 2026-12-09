@@ -76,7 +76,7 @@ export async function updateProfile(req: Request, res: Response) {
     console.error('update profile failed:', error);
     return res.status(500).json({ message: 'somethingWentWrong' });
   }
-};
+}
 
 export const getUsers = async (_req: Request, res: Response) => {
   try {

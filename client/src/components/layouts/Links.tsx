@@ -27,6 +27,31 @@ export function LinkPrimary({
   );
 }
 
+export function LinkWithIconPrimary({
+  to,
+  title,
+  icon,
+  className,
+}: {
+  to: string;
+  title: string;
+  icon: JSX.Element;
+  className?: string;
+}) {
+  return (
+    <Link
+      to={to}
+      className={twMerge(
+        `bg-whitePrimary text-blackText ${controlHeight} flex w-full items-center justify-center gap-3 ${controlBorderRadius} px-3 font-semibold`,
+        className,
+      )}
+    >
+      <span className="first-letter:uppercase">{title}</span>
+      {icon}
+    </Link>
+  );
+}
+
 export function LinkWithIconSecondary({
   to,
   title,

@@ -1,4 +1,5 @@
 import { createBrowserRouter, Navigate } from 'react-router-dom';
+import { RequireLogin } from './components/RequireLogin';
 import { RootLayout } from './components/RootLayout';
 import ConfirmEmail from './routes/Auth/ConfirmEmail';
 import ForgetPassword from './routes/Auth/ForgetPassword';
@@ -52,11 +53,19 @@ export const routeConfig = createBrowserRouter([
       },
       {
         path: '',
-        element: <Home />,
+        element: (
+          <RequireLogin>
+            <Home />
+          </RequireLogin>
+        ),
       },
       {
         path: '/Home',
-        element: <Home />,
+        element: (
+          <RequireLogin>
+            <Home />
+          </RequireLogin>
+        ),
       },
       {
         path: '/LandingPage',

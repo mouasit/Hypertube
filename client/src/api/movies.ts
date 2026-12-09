@@ -59,6 +59,7 @@ export async function getAllMovies({
   });
   if (criteria.searchedMovieName) searchParams.set('searchedMovieName', criteria.searchedMovieName);
   const response = await fetch(`${serverUrl}/movies/all?${searchParams}`, {
+    credentials: 'include',
     signal,
   });
   const responseJson = await response.json();

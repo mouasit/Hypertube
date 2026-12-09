@@ -10,7 +10,7 @@ import { requireAuth } from '../middlewares/auth.middleware';
 const router = Router();
 router.get('/popular', getPopularMovie);
 router.get('/newReleases', getNewReleasesMovies);
-router.get('/all', getAllMovies);
+router.get('/all', requireAuth, getAllMovies);
 router.get('/:id/comments', requireAuth, getMovieComments);
 
 export default router;

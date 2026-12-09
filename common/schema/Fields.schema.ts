@@ -40,7 +40,8 @@ export const passwordField = z
   .min(6, 'passwordRequirements')
   .max(PASSWORD_MAX, 'passwordTooLong')
   .regex(/[a-zA-Z]/, 'passwordRequirements')
-  .regex(/\d/, 'passwordRequirements');
+  .regex(/\d/, 'passwordRequirements')
+  .regex(/[^a-zA-Z0-9]/, 'passwordRequirements');
 
 export const profilePictureField = z
   .string()

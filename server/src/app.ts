@@ -1,5 +1,6 @@
 import cors from 'cors';
 import express, { NextFunction, Request, Response } from 'express';
+import passport from './config/passport';
 import { sessionMiddleware } from './config/session';
 import { uploadsDir, uploadsUrlPrefix } from './constants';
 import apiRoutes from './routes/api.routes';
@@ -18,6 +19,7 @@ app.use(
   }),
 );
 app.use(sessionMiddleware);
+app.use(passport.initialize());
 app.use(['/auth/register', '/users'], express.json({ limit: '9mb' }));
 app.use(express.json());
 app.use(

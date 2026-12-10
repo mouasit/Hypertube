@@ -1,5 +1,4 @@
-import crypto from 'crypto';
-import { Request, Response } from 'express';
+import { NextFunction, Request, Response } from 'express';
 import {
   ForgotPasswordSchema,
   LoginSchema,
@@ -9,36 +8,18 @@ import {
   VerifyEmailSchema,
 } from '../../../common/schema/Auth.schema';
 import { env } from '../config/env';
+import passport from '../config/passport';
 import { sessionCookieName } from '../constants';
 import { UserModel } from '../models/User.model';
 import { sendPasswordResetEmail, sendVerificationEmail } from '../services/authEmails';
 import { consumeAuthToken } from '../services/authToken';
-import {
-  buildAuthorizeUrl,
-  exchangeCodeForToken,
-  fetchFortyTwoProfile,
-  FORTY_TWO_CDN_URL,
-  saveFortyTwoPicture,
-} from '../services/fortyTwo';
-import {
-  buildGoogleAuthorizeUrl,
-  exchangeGoogleCodeForToken,
-  fetchGoogleProfile,
-  makeUsernameFromGoogleEmail,
-} from '../services/google';
-import { findOrCreateOAuthUser } from '../services/oauthUser';
 import { verifyPassword } from '../utils/password';
 import {
   deleteProfilePicture,
   getProfilePictureError,
   saveProfilePicture,
 } from '../utils/profilePicture';
-import {
-  destroyAllUserSessions,
-  destroySession,
-  saveSession,
-  startUserSession,
-} from '../utils/session';
+import { destroyAllUserSessions, destroySession, startUserSession } from '../utils/session';
 import { toDuplicateFieldErrors, toFieldErrors, toPublicUser } from '../utils/user';
 
 export async function register(req: Request, res: Response) {
@@ -234,112 +215,52 @@ export async function logout(req: Request, res: Response) {
   }
 }
 
-export async function startFortyTwoLogin(req: Request, res: Response) {
-  try {
-    const state = crypto.randomBytes(16).toString('hex');
-    req.session.oauthState = state;
-    await saveSession(req);
-    const fortyTwoAuthorizeUrl = buildAuthorizeUrl(state);
-    res.redirect(fortyTwoAuthorizeUrl);
-  } catch (error) {
-    console.error('Could not start 42 login:', error);
-    res.redirect(`${env.CLIENT_URL}/Login?error=oauthFailed`);
-  }
+export function startFortyTwoLogin(req: Request, res: Response, next: NextFunction) {
+  passport.authenticate('42', { session: false })(req, res, next);
 }
 
-export async function finishFortyTwoLogin(req: Request, res: Response) {
-  const { code, state } = req.query;
-  const expectedState = req.session.oauthState;
-  delete req.session.oauthState;
-  if (typeof code !== 'string' || !expectedState || state !== expectedState) {
-    return res.redirect(`${env.CLIENT_URL}/Login?error=oauthFailed`);
-  }
+export function finishFortyTwoLogin(req: Request, res: Response, next: NextFunction) {
+  const loginPageWithError = `${env.CLIENT_URL}/Login?error=oauthFailed`;
 
-  try {
-    const accessToken = await exchangeCodeForToken(code);
-    const profile = await fetchFortyTwoProfile(accessToken);
-
-    const user = await findOrCreateOAuthUser('42', {
-      providerUserId: String(profile.id),
-      email: profile.email,
-      username: profile.login,
-      firstName: profile.first_name,
-      lastName: profile.last_name,
-      profilePicture: profile.image.link,
-    });
-
-    const currentPicture = user.profilePicture;
-    if (currentPicture !== null && currentPicture.startsWith(FORTY_TWO_CDN_URL)) {
-      user.profilePicture = await saveFortyTwoPicture(currentPicture, accessToken);
-      await user.save();
+  async function handleFortyTwoResult(error: unknown, user: Express.User | false) {
+    if (error || !user) {
+      console.error('42 login failed:', error ?? 'no user');
+      return res.redirect(loginPageWithError);
     }
 
-    await startUserSession(req, user);
-    res.redirect(env.CLIENT_URL);
-  } catch (error) {
-    console.error('42 login failed:', error);
-    res.redirect(`${env.CLIENT_URL}/Login?error=oauthFailed`);
+    try {
+      await startUserSession(req, user);
+      return res.redirect(env.CLIENT_URL);
+    } catch (sessionError) {
+      console.error('42 login failed:', sessionError);
+      return res.redirect(loginPageWithError);
+    }
   }
+
+  passport.authenticate('42', { session: false }, handleFortyTwoResult)(req, res, next);
 }
 
-export async function startGoogleLogin(req: Request, res: Response) {
-  const loginPageWithGoogleError = `${env.CLIENT_URL}/Login?error=googleLoginFailed`;
-
-  try {
-    const randomState = crypto.randomBytes(16).toString('hex');
-    req.session.oauthState = randomState;
-    await saveSession(req);
-
-    const googleAuthorizeUrl = buildGoogleAuthorizeUrl(randomState);
-    res.redirect(googleAuthorizeUrl);
-  } catch (error) {
-    console.error('Could not start Google login:', error);
-    res.redirect(loginPageWithGoogleError);
-  }
+export function startGoogleLogin(req: Request, res: Response, next: NextFunction) {
+  passport.authenticate('google', { session: false, prompt: 'select_account' })(req, res, next);
 }
 
-export async function finishGoogleLogin(req: Request, res: Response) {
-  const loginPageWithGoogleError = `${env.CLIENT_URL}/Login?error=googleLoginFailed`;
+export function finishGoogleLogin(req: Request, res: Response, next: NextFunction) {
+  const loginPageWithError = `${env.CLIENT_URL}/Login?error=googleLoginFailed`;
 
-  const codeFromGoogle = req.query.code;
-  const stateFromGoogle = req.query.state;
-  const stateSavedInSession = req.session.oauthState;
-  delete req.session.oauthState;
-
-  const codeIsMissing = typeof codeFromGoogle !== 'string';
-  const stateWasNeverSaved = !stateSavedInSession;
-  const stateDoesNotMatch = stateFromGoogle !== stateSavedInSession;
-  if (codeIsMissing || stateWasNeverSaved || stateDoesNotMatch) {
-    return res.redirect(loginPageWithGoogleError);
-  }
-
-  try {
-    const googleAccessToken = await exchangeGoogleCodeForToken(codeFromGoogle);
-    const googleProfile = await fetchGoogleProfile(googleAccessToken);
-
-    if (!googleProfile.email_verified) {
-      console.error('Google login refused: the Google email is not verified');
-      return res.redirect(loginPageWithGoogleError);
+  async function handleGoogleResult(error: unknown, user: Express.User | false) {
+    if (error || !user) {
+      console.error('Google login failed:', error ?? 'no user');
+      return res.redirect(loginPageWithError);
     }
 
-    const usernameFromEmail = makeUsernameFromGoogleEmail(googleProfile.email);
-    const firstName = googleProfile.given_name || usernameFromEmail;
-    const lastName = googleProfile.family_name || firstName;
-    const profilePicture = googleProfile.picture || null;
-
-    const user = await findOrCreateOAuthUser('google', {
-      providerUserId: googleProfile.sub,
-      email: googleProfile.email,
-      username: usernameFromEmail,
-      firstName: firstName,
-      lastName: lastName,
-      profilePicture: profilePicture,
-    });
-
-    await startUserSession(req, user);
-    res.redirect(env.CLIENT_URL);
-  } catch (error) {
-    console.error('Google login failed:', error);
-    res.redirect(loginPageWithGoogleError);
+    try {
+      await startUserSession(req, user);
+      return res.redirect(env.CLIENT_URL);
+    } catch (sessionError) {
+      console.error('Google login failed:', sessionError);
+      return res.redirect(loginPageWithError);
+    }
   }
+
+  passport.authenticate('google', { session: false }, handleGoogleResult)(req, res, next);
 }

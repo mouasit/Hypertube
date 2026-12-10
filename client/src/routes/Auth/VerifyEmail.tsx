@@ -33,34 +33,34 @@ export default function VerifyEmail() {
   }, [searchParams]);
 
   return (
-    <div className="flex flex-1 items-center justify-center">
-      <div className="flex max-w-140 flex-col items-center gap-3 text-center">
-        {status === 'verifying' ? (
-          <p className="text-grayText first-letter:uppercase">{t('verifyingEmail')}</p>
-        ) : null}
-        {status === 'verified' ? (
-          <>
-            <h1 className="font-bricolageGrotesque text-2xl font-medium first-letter:uppercase">
-              {t('emailVerified')}
-            </h1>
-            <p className="text-grayText mb-6 first-letter:uppercase">{t('emailVerifiedHint')}</p>
-            <LinkPrimary to="/login" title={t('sign in')} className="w-45" />
-          </>
-        ) : null}
-        {status === 'failed' ? (
-          <>
-            <h1 className="font-bricolageGrotesque text-2xl font-medium first-letter:uppercase">
-              {t(errorMessage)}
-            </h1>
-            {errorMessage === 'invalidOrExpiredLink' ? (
-              <p className="text-grayText mb-6 first-letter:uppercase">
-                {t('invalidOrExpiredLinkHint')}
-              </p>
-            ) : null}
-            <LinkPrimary to="/login" title={t('sign in')} className="w-45" />
-          </>
-        ) : null}
-      </div>
+    <div className="mx-auto my-8 flex w-full flex-1 flex-col items-center justify-center gap-8 text-center sm:w-100">
+      {status === 'verifying' ? (
+        <p className="text-whiteText/80 text-sm first-letter:uppercase">{t('verifyingEmail')}</p>
+      ) : null}
+      {status === 'verified' ? (
+        <>
+          <h1 className="font-bricolageGrotesque text-4xl first-letter:uppercase">
+            {t('emailVerified')}
+          </h1>
+          <p className="text-whiteText/80 text-sm first-letter:uppercase">
+            {t('emailVerifiedHint')}
+          </p>
+          <LinkPrimary to="/login" title={t('sign in')} className="w-45" />
+        </>
+      ) : null}
+      {status === 'failed' ? (
+        <>
+          <h1 className="font-bricolageGrotesque text-4xl first-letter:uppercase">
+            {t(errorMessage)}
+          </h1>
+          {errorMessage === 'invalidOrExpiredLink' ? (
+            <p className="text-whiteText/80 text-sm first-letter:uppercase">
+              {t('invalidOrExpiredLinkHint')}
+            </p>
+          ) : null}
+          <LinkPrimary to="/login" title={t('sign in')} className="w-45" />
+        </>
+      ) : null}
     </div>
   );
 }

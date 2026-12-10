@@ -44,34 +44,36 @@ export default function ConfirmEmail() {
   );
 
   return (
-    <div className="flex flex-1 items-center justify-center">
-      <div className="flex max-w-140 flex-col items-center gap-3 text-center">
-        {status === 'confirming' ? (
-          <p className="text-grayText first-letter:uppercase">{t('confirmingEmailChange')}</p>
-        ) : null}
-        {status === 'confirmed' ? (
-          <>
-            <h1 className="font-bricolageGrotesque text-2xl font-medium first-letter:uppercase">
-              {t('emailChanged')}
-            </h1>
-            <p className="text-grayText mb-6 first-letter:uppercase">{t('emailChangedHint')}</p>
-            {nextLink}
-          </>
-        ) : null}
-        {status === 'failed' ? (
-          <>
-            <h1 className="font-bricolageGrotesque text-2xl font-medium first-letter:uppercase">
-              {t(errorMessage)}
-            </h1>
-            {errorMessage === 'invalidOrExpiredLink' ? (
-              <p className="text-grayText mb-6 first-letter:uppercase">
-                {t('emailChangeLinkHint')}
-              </p>
-            ) : null}
-            {nextLink}
-          </>
-        ) : null}
-      </div>
+    <div className="mx-auto my-8 flex w-full flex-1 flex-col justify-center gap-8 sm:w-100">
+      {status === 'confirming' ? (
+        <p className="text-whiteText/80 text-sm first-letter:uppercase">
+          {t('confirmingEmailChange')}
+        </p>
+      ) : null}
+      {status === 'confirmed' ? (
+        <>
+          <h1 className="font-bricolageGrotesque text-4xl first-letter:uppercase">
+            {t('emailChanged')}
+          </h1>
+          <p className="text-whiteText/80 text-sm first-letter:uppercase">
+            {t('emailChangedHint')}
+          </p>
+          {nextLink}
+        </>
+      ) : null}
+      {status === 'failed' ? (
+        <>
+          <h1 className="font-bricolageGrotesque text-4xl first-letter:uppercase">
+            {t(errorMessage)}
+          </h1>
+          {errorMessage === 'invalidOrExpiredLink' ? (
+            <p className="text-whiteText/80 text-sm first-letter:uppercase">
+              {t('emailChangeLinkHint')}
+            </p>
+          ) : null}
+          {nextLink}
+        </>
+      ) : null}
     </div>
   );
 }

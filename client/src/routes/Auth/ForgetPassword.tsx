@@ -2,9 +2,10 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { requestPasswordReset } from '../../api/auth';
-import { ArrowRightIcon, MailIcon } from '../../components/Icons';
-import { ButtonWithIconPrimary } from '../../components/layouts/Buttons';
+import { MailIcon } from '../../components/Icons';
+import { ButtonPrimary } from '../../components/layouts/Buttons';
 import { InputWithIcon } from '../../components/layouts/Inputs';
+import { LinkBack } from '../../components/layouts/Links';
 import { isValidEmail } from '../../Helpers';
 
 export default function ForgetPassword() {
@@ -39,19 +40,16 @@ export default function ForgetPassword() {
 
   if (sentToEmail) {
     return (
-      <div className="mx-auto flex w-full flex-1 flex-col justify-center gap-6 sm:w-100">
+      <div className="mx-auto my-8 flex w-full flex-1 flex-col justify-center gap-8 sm:w-100">
         <h1 className="font-bricolageGrotesque text-4xl first-letter:uppercase">
           {t('checkYourEmail')}
         </h1>
         <p className="text-whiteText/80 text-sm first-letter:uppercase">
           {t('passwordResetEmailSent', { email: sentToEmail })}
         </p>
-        <Link
-          to={'/login'}
-          className="hover:text-orangePrimary self-start text-sm underline underline-offset-4 first-letter:uppercase"
-        >
-          {t('backToSignIn')}
-        </Link>
+        <div className="mt-9 flex justify-center">
+          <LinkBack to="/login" title={t('backToSignIn')} />
+        </div>
       </div>
     );
   }
@@ -86,10 +84,9 @@ export default function ForgetPassword() {
             {serverErrorMessage}
           </span>
         ) : null}
-        <ButtonWithIconPrimary
+        <ButtonPrimary
           type="submit"
           title={t('sendResetLink')}
-          icon={<ArrowRightIcon className="text-blackText size-4" />}
           isLoading={isSubmitting}
           onClick={handleClickSendResetLink}
         />

@@ -1,4 +1,5 @@
-import { startTransition } from 'react';
+import { startTransition, useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { twMerge } from 'tailwind-merge';
 import { controlBorderRadius, controlHeight } from '../../ui.constants';
@@ -65,20 +66,41 @@ export function LinkWithIconSecondary({
   className?: string;
   external?: boolean;
 }) {
+  const { t } = useTranslation();
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+
   const classes = twMerge(
     `bg-blackLight border-grayBorder ${controlHeight} flex w-full items-center justify-center gap-4 ${controlBorderRadius} border px-3`,
+    isLoading ? 'pointer-events-none cursor-wait' : '',
     className,
   );
-  const content = (
+  const content = isLoading ? (
+    <>
+      <span className="border-whiteText/20 border-t-whiteText size-4 shrink-0 animate-spin rounded-full border-2" />
+      <span className="first-letter:uppercase">{t('inProgress')}</span>
+    </>
+  ) : (
     <>
       {icon}
       <span className="first-letter:uppercase">{title}</span>
     </>
   );
 
+  function handleClickShowLoading() {
+    setIsLoading(true);
+  }
+
+  useEffect(() => {
+    function handlePageShowResetLoading() {
+      setIsLoading(false);
+    }
+    window.addEventListener('pageshow', handlePageShowResetLoading);
+    return () => window.removeEventListener('pageshow', handlePageShowResetLoading);
+  }, []);
+
   if (external) {
     return (
-      <a href={to} className={classes}>
+      <a href={to} className={classes} onClick={handleClickShowLoading}>
         {content}
       </a>
     );
@@ -122,14 +144,17 @@ export function LinkBack({
   title,
   to,
   className,
+  onClick,
 }: {
   title: string;
   to: string;
   className?: string;
+  onClick?: () => void;
 }) {
   return (
     <Link
       to={to}
+      onClick={onClick}
       className={twMerge(
         'text-grayText hover:text-whitePrimary group flex items-center gap-2 text-sm',
         className,

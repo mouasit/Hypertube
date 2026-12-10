@@ -5,7 +5,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { twMerge } from 'tailwind-merge';
 import { logoutUser, toProfilePictureUrl } from '../api/auth';
 import { AuthContext } from '../context/AuthContextProvider';
-import { controlBorderRadius, controlHeight, glassShape } from '../ui.constants';
+import { controlBorderRadius, controlHeight, glassShape, headerMaxWidth } from '../ui.constants';
 import {
   ChevDownIcon,
   CloseIcon,
@@ -60,7 +60,7 @@ export default function Header() {
 
   return (
     <div
-      className={`fixed top-0 left-0 z-20 flex h-20 w-full items-center justify-between gap-3 px-4 md:px-6 ${showMobileNav ? 'bg-blackDark' : ''}`}
+      className={`fixed inset-x-0 top-0 z-20 mx-auto flex h-20 w-full ${headerMaxWidth} items-center justify-between gap-3 px-4 md:px-6 ${showMobileNav ? 'bg-blackDark' : ''}`}
     >
       {isScrolled && !showMobileNav ? (
         <div className="absolute inset-0 -z-10 bg-white/1 shadow-2xl backdrop-blur-lg" />

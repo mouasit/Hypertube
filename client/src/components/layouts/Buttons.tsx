@@ -8,12 +8,14 @@ export function ButtonPrimary({
   title,
   className,
   type,
+  disabled = false,
   isLoading = false,
   onClick,
 }: {
   title: string;
   className?: string;
   type?: 'button' | 'submit';
+  disabled?: boolean;
   isLoading?: boolean;
   onClick?: (event: React.MouseEvent<HTMLButtonElement>) => void | {};
 }) {
@@ -28,9 +30,10 @@ export function ButtonPrimary({
   return (
     <button
       type={type || 'button'}
-      disabled={isLoading}
+      disabled={disabled || isLoading}
       className={twMerge(
-        `bg-whitePrimary text-blackText ${controlHeight} flex w-full items-center justify-center gap-3 ${controlBorderRadius} px-3 font-semibold disabled:cursor-wait`,
+        `bg-whitePrimary text-blackText ${controlHeight} flex w-full items-center justify-center gap-3 ${controlBorderRadius} cursor-pointer px-3 font-semibold disabled:cursor-not-allowed disabled:opacity-60`,
+        isLoading ? 'disabled:cursor-wait disabled:opacity-100' : '',
         className,
       )}
       onClick={handleClickButton}

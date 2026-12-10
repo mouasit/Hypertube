@@ -1,14 +1,12 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { resetPassword } from '../../api/auth';
-import { ArrowRightIcon, LockIcon } from '../../components/Icons';
-import { ButtonWithIconPrimary } from '../../components/layouts/Buttons';
+import { LockIcon } from '../../components/Icons';
+import { ButtonPrimary } from '../../components/layouts/Buttons';
 import { InputPasswordWithIcon } from '../../components/layouts/Inputs';
+import { LinkBack } from '../../components/layouts/Links';
 import { isValidConfirmedPassword, isValidPassword } from '../../Helpers';
-
-const linkClassName =
-  'hover:text-orangePrimary self-start text-sm underline underline-offset-4 first-letter:uppercase';
 
 export default function ResetPassword() {
   const { t } = useTranslation();
@@ -60,36 +58,41 @@ export default function ResetPassword() {
 
   if (isPasswordChanged) {
     return (
-      <div className="mx-auto flex w-full flex-1 flex-col justify-center gap-6 sm:w-100">
+      <div className="mx-auto my-8 flex w-full flex-1 flex-col justify-center gap-8 sm:w-100">
         <h1 className="font-bricolageGrotesque text-4xl first-letter:uppercase">
           {t('passwordChanged')}
         </h1>
         <p className="text-whiteText/80 text-sm first-letter:uppercase">
           {t('passwordChangedHint')}
         </p>
-        <Link to="/login" className={linkClassName}>
-          {t('sign in')}
-        </Link>
+        <div className="mt-9 flex justify-center">
+          <LinkBack to="/login" title={t('backToSignIn')} />
+        </div>
       </div>
     );
   }
   if (!token || isLinkInvalid) {
     return (
-      <div className="mx-auto flex w-full flex-1 flex-col justify-center gap-6 sm:w-100">
+      <div className="mx-auto my-8 flex w-full flex-1 flex-col justify-center gap-8 sm:w-100">
         <h1 className="font-bricolageGrotesque text-4xl first-letter:uppercase">
           {t('invalidOrExpiredLink')}
         </h1>
-        <Link to="/ForgetPassword" className={linkClassName}>
-          {t('requestNewResetLink')}
-        </Link>
+        <div className="mt-9 flex justify-center">
+          <LinkBack to="/ForgetPassword" title={t('requestNewResetLink')} />
+        </div>
       </div>
     );
   }
   return (
-    <form className="mx-auto flex w-full flex-1 flex-col justify-center gap-8 sm:w-100">
-      <h1 className="font-bricolageGrotesque text-4xl first-letter:uppercase">
-        {t('chooseNewPassword')}
-      </h1>
+    <form className="mx-auto my-8 flex w-full flex-1 flex-col justify-center gap-8 sm:w-100">
+      <div className="flex flex-col gap-4">
+        <h1 className="font-bricolageGrotesque text-4xl first-letter:uppercase">
+          {t('chooseNewPassword')}
+        </h1>
+        <h2 className="text-grayText text-sm first-letter:uppercase">
+          {t('chooseNewPasswordHint')}
+        </h2>
+      </div>
       <div className="flex flex-col gap-5">
         <InputPasswordWithIcon
           label={t('newPassword')}
@@ -112,10 +115,9 @@ export default function ResetPassword() {
             {serverErrorMessage}
           </span>
         ) : null}
-        <ButtonWithIconPrimary
+        <ButtonPrimary
           type="submit"
           title={t('saveNewPassword')}
-          icon={<ArrowRightIcon className="text-blackText size-4" />}
           isLoading={isSubmitting}
           onClick={handleClickSaveNewPassword}
         />

@@ -38,7 +38,7 @@ import {
 } from '../constants';
 import { AuthContext } from '../context/AuthContextProvider';
 import { MoviesContext } from '../context/MoviesContextProvider';
-import { controlBorderRadius, glassShape } from '../ui.constants';
+import { appMaxWidth, controlBorderRadius, glassShape } from '../ui.constants';
 import LandinPage from './LandinPage';
 
 export function Home() {
@@ -74,7 +74,9 @@ function HeroSection() {
         />
         <div className="from-blackDark absolute inset-x-0 top-0 h-32 bg-linear-to-b to-transparent" />
         <div className="from-blackDark via-blackDark/80 absolute inset-x-0 bottom-0 h-96 bg-linear-to-t to-transparent" />
-        <div className="absolute bottom-10 left-0 flex flex-col gap-6 px-12 text-sm">
+        <div
+          className={`absolute inset-x-0 bottom-10 mx-auto flex w-full flex-col gap-6 px-12 text-sm ${appMaxWidth}`}
+        >
           <h1 className="font-bricolageGrotesque text-4xl md:text-5xl">{popularMovie.name}</h1>
           <div className="font-geistMono flex items-center gap-5 font-light">
             {popularMovie.rating !== undefined ? (
@@ -130,11 +132,11 @@ function NewReleasesMoviesSection() {
             <CarouselNext className="bg-blackLight border-grayBorder focus-visible:border-grayBorder static size-9 border shadow-none focus-visible:ring-0" />
           </div>
         </div>
-        <CarouselContent className="mt-6 items-start">
+        <CarouselContent className="mt-6 -ml-5 items-start">
           {newReleasesMovies.map((movie) => (
             <CarouselItem
               key={movie.imdbCode}
-              className="basis-1/2 sm:basis-1/3 lg:basis-1/4 xl:basis-1/5 2xl:basis-1/6"
+              className="basis-1/2 pl-5 sm:basis-1/3 lg:basis-1/4 xl:basis-1/5 2xl:basis-1/6"
             >
               <MovieCard movie={movie} className="h-87 hover:scale-105" />
             </CarouselItem>
@@ -162,7 +164,7 @@ export function SearchResultsView({ searchValue }: { searchValue: string }) {
       data-scroll-container
       className="bg-blackDark fixed inset-0 z-10 flex flex-col overflow-auto px-4 pt-21 md:px-6"
     >
-      <div className="flex flex-1 flex-col">
+      <div className={`mx-auto flex w-full flex-1 flex-col ${appMaxWidth}`}>
         {debouncedSearchValue ? (
           <AllMovies searchValue={debouncedSearchValue} />
         ) : (

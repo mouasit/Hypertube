@@ -21,6 +21,7 @@ export const routeConfig = createBrowserRouter([
     children: [
       {
         path: '/Login',
+        handle: { titleKey: 'sign in' },
         element: (
           <RequireGuest>
             <Login />
@@ -29,6 +30,7 @@ export const routeConfig = createBrowserRouter([
       },
       {
         path: '/Register',
+        handle: { titleKey: 'createAccount' },
         element: (
           <RequireGuest>
             <Register />
@@ -37,22 +39,27 @@ export const routeConfig = createBrowserRouter([
       },
       {
         path: '/ForgetPassword',
+        handle: { titleKey: 'resetPassword' },
         element: <ForgetPassword />,
       },
       {
         path: '/VerifyEmail',
+        handle: { titleKey: 'emailVerification' },
         element: <VerifyEmail />,
       },
       {
         path: '/ConfirmEmail',
+        handle: { titleKey: 'emailChange' },
         element: <ConfirmEmail />,
       },
       {
         path: '/ResetPassword',
+        handle: { titleKey: 'chooseNewPassword' },
         element: <ResetPassword />,
       },
       {
         path: '/EditProfile',
+        handle: { titleKey: 'editProfile' },
         element: (
           <RequireLogin>
             <EditProfile />
@@ -61,6 +68,7 @@ export const routeConfig = createBrowserRouter([
       },
       {
         path: '/Settings',
+        handle: { titleKey: 'settings' },
         element: (
           <RequireLogin>
             <Settings />
@@ -77,6 +85,7 @@ export const routeConfig = createBrowserRouter([
       },
       {
         path: '/Watch/:movieId',
+        handle: { titleKey: 'watch' },
         element: (
           <RequireLogin>
             <Watch />
@@ -89,6 +98,7 @@ export const routeConfig = createBrowserRouter([
       },
       {
         path: '*',
+        handle: { titleKey: 'notFound' },
         element: <NotFound />,
       },
     ],

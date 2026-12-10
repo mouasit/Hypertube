@@ -1,20 +1,19 @@
 import { LinkBack } from '@/components/layouts/Links';
 import { useContext, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Navigate } from 'react-router-dom';
 import { toProfilePictureUrl } from '../api/auth';
 import { updateProfile } from '../api/users';
 import { ButtonPrimary } from '../components/layouts/Buttons';
 import { DownloadImage } from '../components/layouts/DownloadImage';
 import { Input } from '../components/layouts/Inputs';
+import { Toast } from '../components/Toast';
 import { AuthContext } from '../context/AuthContextProvider';
 import { isValidName, isValidUsername } from '../Helpers';
 import type { FieldErrors, PublicUser } from '../../../common/types/Auth.types';
 
 export default function EditProfile() {
   const { user } = useContext(AuthContext);
-  if (!user) return <Navigate to="/login" replace />;
-  return <EditProfileForm user={user} />;
+  if (user) return <EditProfileForm user={user} />;
 }
 
 function EditProfileForm({ user }: { user: PublicUser }) {
@@ -31,6 +30,7 @@ function EditProfileForm({ user }: { user: PublicUser }) {
   const [serverFieldErrors, setServerFieldErrors] = useState<FieldErrors>({});
   const [serverErrorMessage, setServerErrorMessage] = useState<string | null>(null);
   const [isSaved, setIsSaved] = useState<boolean>(false);
+  const [toastKey, setToastKey] = useState<number>(0);
 
   function clearServerFeedback() {
     setServerFieldErrors({});
@@ -93,6 +93,11 @@ function EditProfileForm({ user }: { user: PublicUser }) {
     }
     setUser(result.user);
     setIsSaved(true);
+    setToastKey((key) => key + 1);
+  }
+
+  function handleCloseToast() {
+    setIsSaved(false);
   }
 
   return (
@@ -144,11 +149,14 @@ function EditProfileForm({ user }: { user: PublicUser }) {
           </span>
         ) : null}
         {isSaved ? (
-          <span className="text-orangePrimary text-xs first-letter:uppercase">
-            {t('profileUpdated')}
-          </span>
+          <Toast key={toastKey} message={t('profileUpdated')} onClose={handleCloseToast} />
         ) : null}
-        <ButtonPrimary type="submit" title={t('saveChanges')} onClick={handleClickSave} />
+        <ButtonPrimary
+          type="submit"
+          title={t('saveChanges')}
+          isLoading={isSubmitting}
+          onClick={handleClickSave}
+        />
       </div>
       <div className="mt-9 flex justify-center">
         <LinkBack to="/" title={t('backToWatchingMovies')} />

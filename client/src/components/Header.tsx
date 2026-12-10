@@ -5,7 +5,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { twMerge } from 'tailwind-merge';
 import { logoutUser, toProfilePictureUrl } from '../api/auth';
 import { AuthContext } from '../context/AuthContextProvider';
-import { controlBorderRadius, controlHeight, glassShape } from '../ui.constants';
+import { controlBorderRadius, controlHeight, glassShape, headerMaxWidth } from '../ui.constants';
 import {
   ChevDownIcon,
   CloseIcon,
@@ -60,39 +60,48 @@ export default function Header() {
 
   return (
     <div
-      className={`fixed top-0 left-0 z-20 flex h-20 w-full items-center justify-between gap-3 px-4 md:px-6 ${showMobileNav ? 'bg-blackDark' : ''}`}
+      className={`fixed inset-x-0 top-0 z-20 h-20 w-full ${showMobileNav ? 'bg-blackDark' : ''}`}
     >
       {isScrolled && !showMobileNav ? (
         <div className="absolute inset-0 -z-10 bg-white/1 shadow-2xl backdrop-blur-lg" />
       ) : null}
-      <Link
-        to="/"
-        className={`shrink-0 ${showMobileSearchBar ? 'hidden' : ''} lg:block`}
-        onClick={handleClickLogoCloseSearchView}
+      <div
+        className={`mx-auto flex h-full w-full ${headerMaxWidth} items-center justify-between gap-3 px-4 md:px-6`}
       >
-        <img src="/logo.svg" alt="logo" className="w-[9.54rem]" />
-      </Link>
-      {isUserAuthenticated ? (
-        <AuthenticatedUserHeaderLayouts
-          showMobileSearchBar={showMobileSearchBar}
-          setShowMobileSearchBar={setShowMobileSearchBar}
-          showMobileNav={showMobileNav}
-          setShowMobileNav={setShowMobileNav}
-        />
-      ) : (
-        <GuestUserHeaderLayouts />
-      )}
+        <Link
+          to="/"
+          className={`shrink-0 ${showMobileSearchBar ? 'hidden' : ''} lg:block`}
+          onClick={handleClickLogoCloseSearchView}
+        >
+          <img src="/logo.svg" alt="logo" className="w-[9.54rem]" />
+        </Link>
+        {isUserAuthenticated ? (
+          <AuthenticatedUserHeaderLayouts
+            showMobileSearchBar={showMobileSearchBar}
+            setShowMobileSearchBar={setShowMobileSearchBar}
+            showMobileNav={showMobileNav}
+            setShowMobileNav={setShowMobileNav}
+          />
+        ) : (
+          <GuestUserHeaderLayouts />
+        )}
+      </div>
     </div>
   );
 }
 
 function GuestUserHeaderLayouts() {
   const { t } = useTranslation();
+  const { pathname } = useLocation();
+
+  const showSignInLink: boolean = ['/', '/home'].includes(pathname.toLowerCase());
 
   return (
     <div className="flex items-center gap-3">
       <LanguageSwitchDropdown />
-      <LinkPrimary to="/login" title={t('sign in')} className="w-22 md:w-32" />
+      {showSignInLink ? (
+        <LinkPrimary to="/login" title={t('sign in')} className="w-22 md:w-32" />
+      ) : null}
     </div>
   );
 }
@@ -127,7 +136,7 @@ function AuthenticatedUserHeaderLayouts({
     setShowMobileNav(false);
     await logoutUser();
     setUser(null);
-    navigate('/login');
+    navigate('/');
   }
   return (
     <>
@@ -226,7 +235,7 @@ function LanguageSwitchDropdown() {
   const dropdownRef = useRef<HTMLDivElement | null>(null);
   const [showDropdown, setShowDropdown] = useState<boolean>(false);
 
-  const currentLanguageCode: string = i18n.language;
+  const currentLanguageCode: string = i18n.resolvedLanguage ?? 'en';
 
   function handleClickShowDropdown() {
     setShowDropdown(!showDropdown);
@@ -355,7 +364,7 @@ function UserCard() {
 
 function LanguagesMobileSwitch() {
   const { i18n } = useTranslation();
-  const currentLanguageCode: string = i18n.language;
+  const currentLanguageCode: string = i18n.resolvedLanguage ?? 'en';
 
   function handleClickSwitchLanguage(event: React.MouseEvent<HTMLButtonElement>) {
     const languageCode: string = event.currentTarget.value;

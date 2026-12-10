@@ -338,3 +338,52 @@ export function ClockIcon({ className }: { className?: string }) {
     </svg>
   );
 }
+
+export function WatchedIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      className={twMerge('text-grayText size-6 shrink-0', className)}
+    >
+      <path
+        fillRule="evenodd"
+        d="M12 4.5c-4.7 0-8.6 3-10.2 7.1a1.1 1.1 0 0 0 0 .8C3.4 16.5 7.3 19.5 12 19.5s8.6-3 10.2-7.1a1.1 1.1 0 0 0 0-.8C20.6 7.5 16.7 4.5 12 4.5Zm0 12a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9Z"
+      />
+      <circle cx="12" cy="12" r="2.25" />
+    </svg>
+  );
+}
+
+export function CopyIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      stroke="currentColor"
+      className={twMerge('size-4 shrink-0', className)}
+    >
+      <rect x="9" y="9" width="12" height="12" rx="2.5" />
+      <path d="M5 15H4.5A1.5 1.5 0 0 1 3 13.5v-9A1.5 1.5 0 0 1 4.5 3h9A1.5 1.5 0 0 1 15 4.5V5" />
+    </svg>
+  );
+}
+
+export function CheckIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      stroke="currentColor"
+      className={twMerge('size-4 shrink-0', className)}
+    >
+      <path d="M5 12.5l4.5 4.5L19 7.5" />
+    </svg>
+  );
+}

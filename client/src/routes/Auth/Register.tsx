@@ -176,7 +176,7 @@ export default function Register() {
           type="submit"
           title={t('createAccount')}
           icon={<ArrowRightIcon className="text-blackText size-4" />}
-          disabled={isSubmitting}
+          isLoading={isSubmitting}
           onClick={handleClickRegister}
         />
       </div>

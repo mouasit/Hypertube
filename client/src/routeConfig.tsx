@@ -1,4 +1,5 @@
 import { createBrowserRouter, Navigate } from 'react-router-dom';
+import { RequireGuest } from './components/RequireGuest';
 import { RequireLogin } from './components/RequireLogin';
 import { RootLayout } from './components/RootLayout';
 import ConfirmEmail from './routes/Auth/ConfirmEmail';
@@ -9,7 +10,6 @@ import ResetPassword from './routes/Auth/ResetPassword';
 import VerifyEmail from './routes/Auth/VerifyEmail';
 import EditProfile from './routes/EditProfile';
 import { Home } from './routes/Home';
-import LandinPage from './routes/LandinPage';
 import NotFound from './routes/NotFound';
 import Settings from './routes/Settings';
 import Watch from './routes/Watch';
@@ -21,59 +21,76 @@ export const routeConfig = createBrowserRouter([
     children: [
       {
         path: '/Login',
-        element: <Login />,
+        handle: { titleKey: 'sign in' },
+        element: (
+          <RequireGuest>
+            <Login />
+          </RequireGuest>
+        ),
       },
       {
         path: '/Register',
-        element: <Register />,
+        handle: { titleKey: 'createAccount' },
+        element: (
+          <RequireGuest>
+            <Register />
+          </RequireGuest>
+        ),
       },
       {
         path: '/ForgetPassword',
+        handle: { titleKey: 'resetPassword' },
         element: <ForgetPassword />,
       },
       {
         path: '/VerifyEmail',
+        handle: { titleKey: 'emailVerification' },
         element: <VerifyEmail />,
       },
       {
         path: '/ConfirmEmail',
+        handle: { titleKey: 'emailChange' },
         element: <ConfirmEmail />,
       },
       {
         path: '/ResetPassword',
+        handle: { titleKey: 'chooseNewPassword' },
         element: <ResetPassword />,
       },
       {
         path: '/EditProfile',
-        element: <EditProfile />,
+        handle: { titleKey: 'editProfile' },
+        element: (
+          <RequireLogin>
+            <EditProfile />
+          </RequireLogin>
+        ),
       },
       {
         path: '/Settings',
-        element: <Settings />,
+        handle: { titleKey: 'settings' },
+        element: (
+          <RequireLogin>
+            <Settings />
+          </RequireLogin>
+        ),
       },
       {
         path: '',
-        element: (
-          <RequireLogin>
-            <Home />
-          </RequireLogin>
-        ),
+        element: <Home />,
       },
       {
         path: '/Home',
-        element: (
-          <RequireLogin>
-            <Home />
-          </RequireLogin>
-        ),
-      },
-      {
-        path: '/LandingPage',
-        element: <LandinPage />,
+        element: <Home />,
       },
       {
         path: '/Watch/:movieId',
-        element: <Watch />,
+        handle: { titleKey: 'watch' },
+        element: (
+          <RequireLogin>
+            <Watch />
+          </RequireLogin>
+        ),
       },
       {
         path: '/Watch',
@@ -81,6 +98,7 @@ export const routeConfig = createBrowserRouter([
       },
       {
         path: '*',
+        handle: { titleKey: 'notFound' },
         element: <NotFound />,
       },
     ],

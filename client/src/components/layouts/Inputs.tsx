@@ -13,7 +13,7 @@ export function Input({
   errorMessage,
   formTrail,
 }: {
-  label: string;
+  label?: string;
   placeholder: string;
   value?: string;
   setValue?: (value: string) => void;
@@ -28,7 +28,9 @@ export function Input({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-col gap-2">
-        <label className="text-whiteText/80 text-xs first-letter:uppercase">{label}</label>
+        {label ? (
+          <label className="text-whiteText/80 text-xs first-letter:uppercase">{label}</label>
+        ) : null}
         <input
           type="text"
           className={`placeholder:text-grayDark bg-blackLight flex ${controlHeight} w-full items-center gap-3 ${controlBorderRadius} border px-4 placeholder:text-sm placeholder:first-letter:uppercase ${showErroMessage ? 'border-redPrimary' : 'border-grayBorder'}`}

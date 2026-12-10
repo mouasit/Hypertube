@@ -1,5 +1,6 @@
 import type { LanguageCode } from '../../common/types/Languages.types';
 
+export const appName: string = 'Hypertube';
 export const serverUrl: string = import.meta.env.VITE_API_URL ?? 'http://localhost:3000';
 export const moviesPerPage: number = 30;
 export const oldestMovieYear: number = 1900;
@@ -41,3 +42,9 @@ export const subtitleLabels: Record<LanguageCode, string> = {
 };
 
 export const megabyte: number = 1024 * 1024;
+
+export const landingMinCardsPerRow: number = 20;
+
+export const copiedFeedbackMs: number = 2000;
+
+export const toastDurationMs: number = 4000;

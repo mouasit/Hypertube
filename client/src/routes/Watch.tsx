@@ -74,7 +74,6 @@ export default function Watch() {
       .catch(() => setSubtitleLanguages([]));
   }, [user, movieId, selectedLanguage]);
 
-  if (!user) return <Navigate to="/Login" replace />;
   if (!movieId) return <Navigate to="/" replace />;
 
   if (hasError) return <NotFound message={t('movieUnavailable')} />;

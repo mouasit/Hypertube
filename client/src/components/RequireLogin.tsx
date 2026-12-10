@@ -4,6 +4,6 @@ import { AuthContext } from '../context/AuthContextProvider';
 
 export function RequireLogin({ children }: { children: React.ReactNode }) {
   const { user } = useContext(AuthContext);
-  if (!user) return <Navigate to="/LandingPage" replace />;
+  if (!user) return <Navigate to="/" replace />;
   return children;
 }

@@ -57,6 +57,12 @@
   "watch": "watch",
   "language": "language",
   "watchNow": "Watch now",
+  "play": "Play",
+  "loading": "Loading",
+  "castAndCrew": "Cast & Crew",
+  "director": "Director",
+  "producer": "Producer",
+  "actor": "Actor",
   "watched": "Watched",
   "newReleasesMovies": "New releases movies",
   "allMovies": "All movies",
@@ -151,5 +157,6 @@
   "copy": "copy",
   "copied": "copied",
   "changeEmail": "change email",
-  "close": "close"
+  "close": "close",
+  "watchOtherMovies": "watch other movies"
 }

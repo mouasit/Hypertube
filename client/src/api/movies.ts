@@ -31,6 +31,16 @@ export async function getPopularMovie(): Promise<Movie> {
   return parsedPopularMovie;
 }
 
+export async function getMovie(movieId: string): Promise<Movie> {
+  const response = await fetch(`${serverUrl}/movies/${movieId}`, { credentials: 'include' });
+  const responseJson = await response.json();
+  const { data: apiError } = ApiErrorSchema.safeParse(responseJson);
+  if (apiError) throw new Error(apiError.message);
+  const { data: parsedMovie, error } = MovieSchema.safeParse(responseJson);
+  if (error) throw error;
+  return parsedMovie;
+}
+
 export async function getNewReleasesMovies(): Promise<Movie[]> {
   const response = await fetch(`${serverUrl}/movies/newReleases`);
   const responseJson = await response.json();

@@ -57,6 +57,12 @@
   "watch": "regarder",
   "language": "langue",
   "watchNow": "Regarder",
+  "play": "Lecture",
+  "loading": "Chargement",
+  "castAndCrew": "Distribution & équipe",
+  "director": "Réalisateur",
+  "producer": "Producteur",
+  "actor": "Acteur",
   "watched": "Vu",
   "newReleasesMovies": "Nouveaux films",
   "allMovies": "Tous les films",
@@ -151,5 +157,6 @@
   "copy": "copier",
   "copied": "copié",
   "changeEmail": "changer l’e-mail",
-  "close": "fermer"
+  "close": "fermer",
+  "watchOtherMovies": "regarder d’autres films"
 }

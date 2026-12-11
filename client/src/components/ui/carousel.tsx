@@ -117,7 +117,7 @@ function CarouselContent({ className, ...props }: React.ComponentProps<'div'>) {
   const { carouselRef, orientation } = useCarousel();
 
   return (
-    <div ref={carouselRef} className="-m-4 overflow-hidden p-4" data-slot="carousel-content">
+    <div ref={carouselRef} className="-my-4 overflow-hidden py-4" data-slot="carousel-content">
       <div
         className={cn('flex', orientation === 'horizontal' ? '-ml-4' : '-mt-4 flex-col', className)}
         {...props}

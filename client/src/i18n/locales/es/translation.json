@@ -57,6 +57,12 @@
   "watch": "ver",
   "language": "idioma",
   "watchNow": "Ver ahora",
+  "play": "Reproducir",
+  "loading": "Cargando",
+  "castAndCrew": "Reparto y equipo",
+  "director": "Director",
+  "producer": "Productor",
+  "actor": "Actor",
   "watched": "Visto",
   "newReleasesMovies": "Nuevos estrenos",
   "allMovies": "Todas las películas",
@@ -151,5 +157,6 @@
   "copy": "copiar",
   "copied": "copiado",
   "changeEmail": "cambiar correo",
-  "close": "cerrar"
+  "close": "cerrar",
+  "watchOtherMovies": "ver otras películas"
 }

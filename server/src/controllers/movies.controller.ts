@@ -8,6 +8,7 @@ import {
 import { Cast, Movie, TmdbMovie, YtsMovie } from '../../../common/types/Movie.types';
 import { tmdbApiUrl, tmdbBackdropUrl, tmdbImageUrl, ytsApiUrl } from '../constants';
 import { CommentModel } from '../models/Comment.model';
+import { isImdbCode } from '../services/torrent/torrentFile';
 import type { CriteriaParamsToDb } from '../../../common/types/Criteria.types';
 
 async function getPopularMovieFromYts(): Promise<YtsMovie> {
@@ -187,6 +188,26 @@ export async function getPopularMovie(_: Request, res: Response) {
   return res.status(502).json({ message: 'Failed to reach popular movie API' });
 }
 
+export async function getMovieDetails(req: Request, res: Response) {
+  const imdbCode = String(req.params.id);
+  if (!isImdbCode({ movieId: imdbCode }))
+    return res.status(404).json({ message: 'Movie not found' });
+
+  try {
+    const ytsMovieInfo: YtsMovie | null = await getMovieFromYtsByImdbCode(imdbCode);
+    if (!ytsMovieInfo) return res.status(404).json({ message: 'Movie not found' });
+    const tmdbMovieInfo: TmdbMovie | null = await getMovieFromTmdb(imdbCode).catch((error) => {
+      console.error(error);
+      return null;
+    });
+    const movie: Movie = getMappedMovieInfo({ ytsMovieInfo, tmdbMovieInfo });
+    return res.send(movie);
+  } catch (error) {
+    console.error(error);
+    return res.status(502).json({ message: 'Failed to reach movie API' });
+  }
+}
+
 function getMappedMovieInfo({
   ytsMovieInfo,
   tmdbMovieInfo,
@@ -206,12 +227,22 @@ function getMappedMovieInfo({
     ? {
         actors: tmdbMovieInfo.credits.credits.cast?.slice(0, 5).map((person) => ({
           name: person.name || undefined,
+          character: person.character || undefined,
           profileImageUrl: person.profile_path
             ? `${tmdbImageUrl}${person.profile_path}`
             : undefined,
         })),
         directors: tmdbMovieInfo.credits.credits.crew
           ?.filter((member) => member.job === 'Director')
+          .map((person) => ({
+            name: person.name || undefined,
+            profileImageUrl: person.profile_path
+              ? `${tmdbImageUrl}${person.profile_path}`
+              : undefined,
+          })),
+        producers: tmdbMovieInfo.credits.credits.crew
+          ?.filter((member) => member.job === 'Producer')
+          .slice(0, 3)
           .map((person) => ({
             name: person.name || undefined,
             profileImageUrl: person.profile_path

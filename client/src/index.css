@@ -54,6 +54,70 @@ html {
   scrollbar-gutter: stable;
 }
 
+media-controller {
+  --media-font-family: var(--font-geist);
+  --media-font-size: 13px;
+  --media-primary-color: var(--color-whiteText);
+  --media-secondary-color: transparent;
+  --media-text-color: var(--color-whiteText);
+  --media-icon-color: var(--color-whiteText);
+  --media-control-background: transparent;
+  --media-control-padding: 8px;
+  --media-button-padding: 8px;
+  --media-button-icon-height: 22px;
+  --media-range-bar-color: var(--color-whiteText);
+  --media-range-thumb-background: var(--color-whiteText);
+  --media-range-track-background: rgb(255 255 255 / 0.2);
+  --media-range-track-border-radius: 9999px;
+  --media-range-track-height: 4px;
+  --media-time-range-buffered-color: rgb(255 255 255 / 0.35);
+  --media-menu-background: rgb(29 29 34 / 0.95);
+  --media-menu-border-radius: 12px;
+  --media-loading-indicator-icon-height: 56px;
+  --media-loading-indicator-color: var(--color-whiteText);
+  --media-tooltip-display: none;
+  --media-focus-box-shadow: none;
+  outline: none;
+  --media-preview-box-display: none;
+  --media-control-hover-background: rgb(255 255 255 / 0.12);
+  --media-time-range-hover-display: none;
+  --media-box-arrow-display: none;
+}
+
+media-controller :focus,
+media-controller :focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+media-captions-menu-button[disabled] {
+  --media-control-hover-background: transparent;
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+media-controller :is(media-play-button, media-captions-menu-button, media-fullscreen-button) {
+  border-radius: 0.5rem;
+  margin-inline: 2px;
+}
+
+media-controller :is(media-play-button, media-captions-menu-button, media-fullscreen-button) {
+  padding: 10px;
+}
+
+media-controller :is(media-mute-button, media-volume-range, media-time-display) {
+  --media-control-hover-background: transparent;
+}
+
+media-controller media-time-display {
+  --media-cursor: default;
+  pointer-events: none;
+}
+
+media-time-range {
+  --media-control-hover-background: transparent;
+}
+
 body {
   @apply bg-blackDark font-geist text-whiteText px-4 md:px-6;
 }

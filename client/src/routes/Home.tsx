@@ -29,6 +29,7 @@ import {
   WatchedIcon,
 } from '../components/Icons';
 import { LinkWithIconPrimary } from '../components/layouts/Links';
+import { formatMovieTime, MovieInfoLine } from '../components/MovieInfoLine';
 import {
   maxRating,
   movieCategories,
@@ -78,25 +79,7 @@ function HeroSection() {
           className={`absolute inset-x-0 bottom-10 mx-auto flex w-full flex-col gap-6 px-12 text-sm ${appMaxWidth}`}
         >
           <h1 className="font-bricolageGrotesque text-4xl md:text-5xl">{popularMovie.name}</h1>
-          <div className="font-geistMono flex items-center gap-5 font-light">
-            {popularMovie.rating !== undefined ? (
-              <div className="flex items-center gap-2">
-                <StarIcon className="text-yellowRating size-4" />
-                <span className="text-yellowRating">{popularMovie.rating.toFixed(1)}</span>
-              </div>
-            ) : null}
-            {popularMovie.productionYear ? (
-              <MovieTag title={`${popularMovie.productionYear}`} />
-            ) : null}
-            {popularMovie.categories ? (
-              <MovieTag
-                title={t(`categories.${popularMovie.categories[0]}`, {
-                  defaultValue: popularMovie.categories[0],
-                })}
-              />
-            ) : null}
-            {popularMovie.time ? <MovieTag title={formatMovieTime(popularMovie.time)} /> : null}
-          </div>
+          <MovieInfoLine movie={popularMovie} />
           <p className="text-grayText max-h-16 overflow-auto text-left md:max-h-none lg:w-200">
             {popularMovie.description}
           </p>
@@ -205,7 +188,7 @@ function AllMovies({
     }),
   };
 
-  const showNoMovieFoundMessage: boolean = Boolean(searchValue && !isLoadingMovies);
+  const isSearchFinished: boolean = Boolean(searchValue && !isLoadingMovies);
 
   const moviesNotInNewReleasesMovies: Movie[] | null = allMovies
     ? newReleasesMovies
@@ -278,7 +261,7 @@ function AllMovies({
   }, [allMovies, isLoadingMovies, hasMoreMovies]);
   if (moviesNotInNewReleasesMovies)
     return (
-      <div className={`mt-13 ${showNoMovieFoundMessage ? 'flex flex-1 flex-col' : ''}`}>
+      <div className={`mt-13 ${isSearchFinished ? 'flex flex-1 flex-col' : ''}`}>
         <div className="flex flex-col justify-between gap-3 sm:flex-row md:flex-row md:items-center">
           {sectionTitle ? (
             <h2 className="font-bricolageGrotesque text-2xl">{sectionTitle}</h2>
@@ -300,7 +283,7 @@ function AllMovies({
           </div>
         </div>
         <div
-          className={`mt-6 flex flex-wrap gap-x-[4%] gap-y-4 sm:gap-x-[2.7%] lg:gap-x-[1.7%] xl:gap-x-[1.3%] 2xl:gap-x-[0.9%] ${showNoMovieFoundMessage ? 'flex-1' : ''}`}
+          className={`mt-6 flex flex-wrap gap-x-[4%] gap-y-4 sm:gap-x-[2.7%] lg:gap-x-[1.7%] xl:gap-x-[1.3%] 2xl:gap-x-[0.9%] ${isSearchFinished && moviesNotInNewReleasesMovies.length === 0 ? 'flex-1' : ''}`}
         >
           {moviesNotInNewReleasesMovies.length ? (
             moviesNotInNewReleasesMovies.map((movie) => (
@@ -314,7 +297,7 @@ function AllMovies({
                 />
               </div>
             ))
-          ) : showNoMovieFoundMessage ? (
+          ) : isSearchFinished ? (
             <div className="flex flex-1 flex-col items-center justify-center">
               <div className="bg-blackLight border-grayBorder flex size-20 items-center justify-center rounded-full border">
                 <SearchIcon className="size-9" />
@@ -592,18 +575,6 @@ function SkeletonLoading({ className }: { className?: string }) {
       ))}
     </div>
   );
-}
-
-function MovieTag({ title }: { title: string }) {
-  return <div className={`${glassShape} ${controlBorderRadius} px-2 py-1.5 text-xs`}>{title}</div>;
-}
-
-function formatMovieTime(minutes: number): string {
-  const hours = Math.floor(minutes / 60);
-  const remainingMinutes = minutes % 60;
-  if (hours === 0) return `${remainingMinutes}m`;
-  if (remainingMinutes === 0) return `${hours}h`;
-  return `${hours}h ${remainingMinutes}m`;
 }
 
 function getSelectedFilterOptionValue({

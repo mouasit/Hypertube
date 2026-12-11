@@ -2,12 +2,14 @@ import z from 'zod';
 
 const CastPersonSchema = z.object({
   name: z.string().optional(),
+  character: z.string().optional(),
   profileImageUrl: z.string().optional(),
 });
 
 export const CastSchema = z.object({
   actors: z.array(CastPersonSchema).optional(),
   directors: z.array(CastPersonSchema).optional(),
+  producers: z.array(CastPersonSchema).optional(),
 });
 
 export const TmdbMovieCreditsSchema = z.object({
@@ -17,6 +19,7 @@ export const TmdbMovieCreditsSchema = z.object({
         .array(
           z.object({
             name: z.string().nullish(),
+            character: z.string().nullish(),
             profile_path: z.string().nullish(),
           }),
         )

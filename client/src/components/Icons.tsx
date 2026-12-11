@@ -387,3 +387,107 @@ export function CheckIcon({ className }: { className?: string }) {
     </svg>
   );
 }
+
+function PlayerSvg({
+  className,
+  isFilled,
+  children,
+}: {
+  className?: string;
+  isFilled?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill={isFilled ? 'currentColor' : 'none'}
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      stroke={isFilled ? 'none' : 'currentColor'}
+      className={twMerge('text-whiteText size-6 shrink-0', className)}
+    >
+      {children}
+    </svg>
+  );
+}
+
+export function PlayerPlayIcon({ className }: { className?: string }) {
+  return (
+    <PlayerSvg className={className} isFilled>
+      <path d="M7 5.1v13.8a1.2 1.2 0 0 0 1.84 1.02l10.9-6.9a1.2 1.2 0 0 0 0-2.04L8.84 4.08A1.2 1.2 0 0 0 7 5.1z" />
+    </PlayerSvg>
+  );
+}
+
+export function PlayerPauseIcon({ className }: { className?: string }) {
+  return (
+    <PlayerSvg className={className} isFilled>
+      <rect x="6" y="4.5" width="4.2" height="15" rx="1.4" />
+      <rect x="13.8" y="4.5" width="4.2" height="15" rx="1.4" />
+    </PlayerSvg>
+  );
+}
+
+export function PlayerVolumeHighIcon({ className }: { className?: string }) {
+  return (
+    <PlayerSvg className={className}>
+      <path d="M11 5.5 6.5 9H4a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h2.5l4.5 3.5z" />
+      <path d="M15.5 9a4.5 4.5 0 0 1 0 6" />
+      <path d="M18.5 6a8.5 8.5 0 0 1 0 12" />
+    </PlayerSvg>
+  );
+}
+
+export function PlayerVolumeLowIcon({ className }: { className?: string }) {
+  return (
+    <PlayerSvg className={className}>
+      <path d="M11 5.5 6.5 9H4a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h2.5l4.5 3.5z" />
+      <path d="M15.5 9a4.5 4.5 0 0 1 0 6" />
+    </PlayerSvg>
+  );
+}
+
+export function PlayerVolumeOffIcon({ className }: { className?: string }) {
+  return (
+    <PlayerSvg className={className}>
+      <path d="M11 5.5 6.5 9H4a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h2.5l4.5 3.5z" />
+      <path d="m16 9.5 5 5" />
+      <path d="m21 9.5-5 5" />
+    </PlayerSvg>
+  );
+}
+
+export function PlayerSubtitlesIcon({ className }: { className?: string }) {
+  return (
+    <PlayerSvg className={className}>
+      <rect x="2" y="4" width="20" height="16" rx="4" />
+      <path d="M6.5 11h3" />
+      <path d="M12 11h5.5" />
+      <path d="M6.5 15h6.5" />
+      <path d="M15.5 15h2" />
+    </PlayerSvg>
+  );
+}
+
+export function PlayerEnterFullscreenIcon({ className }: { className?: string }) {
+  return (
+    <PlayerSvg className={className}>
+      <path d="M4 9V5.5A1.5 1.5 0 0 1 5.5 4H9" />
+      <path d="M15 4h3.5A1.5 1.5 0 0 1 20 5.5V9" />
+      <path d="M20 15v3.5a1.5 1.5 0 0 1-1.5 1.5H15" />
+      <path d="M9 20H5.5A1.5 1.5 0 0 1 4 18.5V15" />
+    </PlayerSvg>
+  );
+}
+
+export function PlayerExitFullscreenIcon({ className }: { className?: string }) {
+  return (
+    <PlayerSvg className={className}>
+      <path d="M9 4v3.5A1.5 1.5 0 0 1 7.5 9H4" />
+      <path d="M20 9h-3.5A1.5 1.5 0 0 1 15 7.5V4" />
+      <path d="M15 20v-3.5a1.5 1.5 0 0 1 1.5-1.5H20" />
+      <path d="M4 15h3.5A1.5 1.5 0 0 1 9 16.5V20" />
+    </PlayerSvg>
+  );
+}

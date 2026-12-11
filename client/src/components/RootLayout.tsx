@@ -1,7 +1,7 @@
 import { SearchContextProvider } from '@/context/SearchContextProvider';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Outlet, useMatches } from 'react-router-dom';
+import { Outlet, ScrollRestoration, useMatches } from 'react-router-dom';
 import Footer from '../components/Footer';
 import Header from '../components/Header';
 import { appName } from '../constants';
@@ -13,6 +13,7 @@ export function RootLayout() {
   return (
     <>
       <DocumentTitle />
+      <ScrollRestoration />
       <AuthContextProvider>
         <div className={`mx-auto flex min-h-screen w-full flex-col ${appMaxWidth}`}>
           <MoviesContextProvider>

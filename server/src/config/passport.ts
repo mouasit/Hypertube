@@ -10,7 +10,6 @@ import { GoogleProfileSchema, makeUsernameFromGoogleEmail } from '../services/go
 import { findOrCreateOAuthUser } from '../services/oauthUser';
 import { env } from './env';
 
-
 type Done = (error: unknown, user?: Express.User | false) => void;
 
 async function verifyFortyTwoUser(
@@ -47,11 +46,10 @@ const fortyTwoStrategy = new FortyTwoStrategy(
     clientID: env.FORTY_TWO_CLIENT_ID,
     clientSecret: env.FORTY_TWO_CLIENT_SECRET,
     callbackURL: env.FORTY_TWO_CALLBACK_URL,
-    state: true, 
+    state: true,
   },
   verifyFortyTwoUser,
 );
-
 
 async function verifyGoogleUser(
   _accessToken: string,

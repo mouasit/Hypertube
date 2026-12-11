@@ -1,14 +1,16 @@
+import { Popover } from '@base-ui/react/popover';
 import { useContext, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toProfilePictureUrl } from '../api/auth';
 import { getMovieComments, postMovieComment } from '../api/comments';
+import { commentMaxLength } from '../constants';
 import { AuthContext } from '../context/AuthContextProvider';
 import { controlBorderRadius } from '../ui.constants';
 import { Avatar } from './Avatar';
 import { ArrowRightIcon } from './Icons';
 import { ButtonWithIconPrimary } from './layouts/Buttons';
-import { UserProfileModal } from './UserProfileModal';
-import type { MovieComment } from '../api/comments';
+import { UserProfileCard, userProfileCardHandle } from './UserProfileCard';
+import type { MovieComment, PostMovieCommentResult } from '../api/comments';
 import type { ChangeEvent } from 'react';
 
 type MovieCommentsProps = {
@@ -22,30 +24,30 @@ export function MovieComments({ movieId }: MovieCommentsProps) {
   const [isLoadingComments, setIsLoadingComments] = useState<boolean>(true);
   const [newComment, setNewComment] = useState<string>('');
   const [isPostingComment, setIsPostingComment] = useState<boolean>(false);
-  const [selectedAuthor, setSelectedAuthor] = useState<MovieComment | null>(null);
+  const [postCommentError, setPostCommentError] = useState<string>('');
 
   const isNewCommentEmpty: boolean = newComment.trim() === '';
 
   function handleChangeNewComment(event: ChangeEvent<HTMLTextAreaElement>) {
     setNewComment(event.target.value);
-  }
-
-  function handleCloseUserProfile() {
-    setSelectedAuthor(null);
+    setPostCommentError('');
   }
 
   async function handleClickPostComment() {
     if (isNewCommentEmpty || isPostingComment) return;
-    setIsPostingComment(true);
-    try {
-      const savedComment: MovieComment = await postMovieComment(movieId, newComment);
-      setComments((currentComments) => [savedComment, ...currentComments]);
-      setNewComment('');
-    } catch (error) {
-      console.error(error);
-    } finally {
-      setIsPostingComment(false);
+    if (newComment.trim().length > commentMaxLength) {
+      setPostCommentError('commentTooLong');
+      return;
     }
+    setIsPostingComment(true);
+    const result: PostMovieCommentResult = await postMovieComment(movieId, newComment);
+    setIsPostingComment(false);
+    if (!result.success) {
+      setPostCommentError(result.message === 'fieldTooLong' ? 'commentTooLong' : result.message);
+      return;
+    }
+    setComments((currentComments) => [result.comment, ...currentComments]);
+    setNewComment('');
   }
 
   useEffect(() => {
@@ -87,14 +89,20 @@ export function MovieComments({ movieId }: MovieCommentsProps) {
                 className="size-10 text-sm"
               />
               <div className="flex flex-1 flex-col items-end gap-3">
-                <textarea
-                  value={newComment}
-                  onChange={handleChangeNewComment}
-                  maxLength={1000}
-                  rows={3}
-                  placeholder={t('shareYourThoughts')}
-                  className={`placeholder:text-grayDark bg-blackLight border-grayBorder w-full resize-none border px-4 py-3 text-sm outline-none placeholder:text-sm ${controlBorderRadius}`}
-                />
+                <div className="flex w-full flex-col gap-1.5">
+                  <textarea
+                    value={newComment}
+                    onChange={handleChangeNewComment}
+                    rows={3}
+                    placeholder={t('shareYourThoughts')}
+                    className={`placeholder:text-grayDark bg-blackLight w-full resize-none border px-4 py-3 text-sm outline-none placeholder:text-sm ${postCommentError ? 'border-redPrimary' : 'border-grayBorder'} ${controlBorderRadius}`}
+                  />
+                  {postCommentError ? (
+                    <span className="text-redPrimary text-xs first-letter:uppercase">
+                      {t(postCommentError, { max: commentMaxLength })}
+                    </span>
+                  ) : null}
+                </div>
                 <ButtonWithIconPrimary
                   title={t('post')}
                   icon={<ArrowRightIcon className="text-blackText size-4" />}
@@ -108,41 +116,25 @@ export function MovieComments({ movieId }: MovieCommentsProps) {
           <ul className="flex flex-col gap-6">
             {comments.map((comment) => (
               <li key={comment.id} className="flex gap-4">
-                {comment.authorId === user?.id ? (
-                  <Avatar
-                    pictureUrl={toProfilePictureUrl(comment.authorProfilePicture)}
-                    firstName={comment.authorFirstName}
-                    lastName={comment.authorLastName}
-                    alt={comment.author}
-                    className="size-10 text-sm"
-                  />
-                ) : (
-                  <button
-                    type="button"
-                    aria-label={comment.author}
-                    className="h-fit shrink-0 rounded-full"
-                    onClick={() => setSelectedAuthor(comment)}
-                  >
-                    <Avatar
-                      pictureUrl={toProfilePictureUrl(comment.authorProfilePicture)}
-                      firstName={comment.authorFirstName}
-                      lastName={comment.authorLastName}
-                      alt={comment.author}
-                      className="size-10 text-sm"
-                    />
-                  </button>
-                )}
+                <Avatar
+                  pictureUrl={toProfilePictureUrl(comment.authorProfilePicture)}
+                  firstName={comment.authorFirstName}
+                  lastName={comment.authorLastName}
+                  alt={comment.author}
+                  variant={comment.authorId === user?.id ? 'gradient' : 'plain'}
+                  className="size-10 text-sm"
+                />
                 <div className="flex min-w-0 flex-col items-start gap-1">
                   {comment.authorId === user?.id ? (
                     <span className="text-whiteText text-sm font-semibold">{comment.author}</span>
                   ) : (
-                    <button
-                      type="button"
-                      className="text-whiteText hover:text-orangePrimary text-sm font-semibold transition-colors"
-                      onClick={() => setSelectedAuthor(comment)}
+                    <Popover.Trigger
+                      handle={userProfileCardHandle}
+                      payload={comment}
+                      className="text-whiteText text-sm font-semibold underline-offset-4 hover:underline data-popup-open:underline"
                     >
                       {comment.author}
-                    </button>
+                    </Popover.Trigger>
                   )}
                   <p className="text-whiteText/80 text-sm break-words whitespace-pre-line">
                     {comment.content}
@@ -153,7 +145,7 @@ export function MovieComments({ movieId }: MovieCommentsProps) {
           </ul>
         </>
       )}
-      <UserProfileModal author={selectedAuthor} onClose={handleCloseUserProfile} />
+      <UserProfileCard />
     </section>
   );
 }

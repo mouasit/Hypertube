@@ -49,3 +49,5 @@ export const copiedFeedbackMs: number = 2000;
 
 export const toastDurationMs: number = 4000;
 export const tapMaxMovePx: number = 10;
+export const commentMaxLength: number = 1000;
+export const commentAvatarSizePx: number = 40;

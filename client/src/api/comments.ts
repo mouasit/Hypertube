@@ -26,15 +26,28 @@ export async function getMovieComments(movieId: string): Promise<MovieComment[]>
   return comments;
 }
 
-export async function postMovieComment(movieId: string, comment: string): Promise<MovieComment> {
-  const response = await fetch(`${serverUrl}/comments`, {
-    method: 'POST',
-    credentials: 'include',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ comment, movie_id: movieId }),
-  });
-  if (!response.ok) throw new Error(`post comment failed: ${response.status}`);
+export type PostMovieCommentResult =
+  | { success: true; comment: MovieComment }
+  | { success: false; message: string };
 
-  const savedComment = MovieCommentSchema.parse(await response.json());
-  return savedComment;
+export async function postMovieComment(
+  movieId: string,
+  comment: string,
+): Promise<PostMovieCommentResult> {
+  try {
+    const response = await fetch(`${serverUrl}/comments`, {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ comment, movie_id: movieId }),
+    });
+    const data = await response.json();
+
+    if (!response.ok) {
+      return { success: false, message: data?.fieldErrors?.comment ?? 'somethingWentWrong' };
+    }
+    return { success: true, comment: MovieCommentSchema.parse(data) };
+  } catch {
+    return { success: false, message: 'somethingWentWrong' };
+  }
 }

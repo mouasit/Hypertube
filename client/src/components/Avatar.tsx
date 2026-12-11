@@ -5,10 +5,18 @@ type AvatarProps = {
   firstName: string | null;
   lastName: string | null;
   alt: string;
+  variant?: 'gradient' | 'plain';
   className?: string;
 };
 
-export function Avatar({ pictureUrl, firstName, lastName, alt, className }: AvatarProps) {
+export function Avatar({
+  pictureUrl,
+  firstName,
+  lastName,
+  alt,
+  variant = 'gradient',
+  className,
+}: AvatarProps) {
   const shortName: string = `${firstName?.charAt(0) ?? ''}${lastName?.charAt(0) ?? ''}`;
 
   if (pictureUrl)
@@ -23,7 +31,10 @@ export function Avatar({ pictureUrl, firstName, lastName, alt, className }: Avat
   return (
     <div
       className={twMerge(
-        'font-geistMono text-blackDark flex size-14 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(140deg,#F6B16B,#D23E57)] text-lg font-bold uppercase',
+        'font-geistMono flex size-14 shrink-0 items-center justify-center rounded-full text-lg uppercase',
+        variant === 'gradient'
+          ? 'text-blackDark bg-[linear-gradient(140deg,#F6B16B,#D23E57)] font-bold'
+          : 'bg-blackLight text-whiteText',
         className,
       )}
     >

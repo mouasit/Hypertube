@@ -1,6 +1,7 @@
 import { Tooltip } from '@base-ui/react/tooltip';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { tapMaxMovePx } from '../constants';
 import {
   Carousel,
   CarouselContent,
@@ -11,6 +12,11 @@ import {
 } from './ui/carousel';
 import type { Cast } from '../../../common/types/Movie.types';
 import type { RefObject } from 'react';
+
+type PointerPosition = {
+  x: number;
+  y: number;
+};
 
 type CastPerson = {
   name: string;
@@ -51,6 +57,7 @@ function CastCarouselArrows() {
 export function CastCarousel({ cast, tooltipContainer, className }: CastCarouselProps) {
   const { t } = useTranslation();
   const [openPersonKey, setOpenPersonKey] = useState<string | null>(null);
+  const tapStartRef = useRef<PointerPosition | null>(null);
 
   const directors: CastPerson[] = (cast.directors ?? []).flatMap((person) =>
     person.name
@@ -109,6 +116,17 @@ export function CastCarousel({ cast, tooltipContainer, className }: CastCarousel
                     aria-label={`${person.role}: ${person.name}`}
                     closeOnClick={false}
                     onClick={() => setOpenPersonKey(getPersonKey(person))}
+                    onPointerDown={(event) => {
+                      tapStartRef.current = { x: event.clientX, y: event.clientY };
+                    }}
+                    onPointerUp={(event) => {
+                      if (event.pointerType === 'mouse' || !tapStartRef.current) return;
+                      const movedDistance: number = Math.hypot(
+                        event.clientX - tapStartRef.current.x,
+                        event.clientY - tapStartRef.current.y,
+                      );
+                      if (movedDistance < tapMaxMovePx) setOpenPersonKey(getPersonKey(person));
+                    }}
                     className="bg-blackLight hover:border-orangePrimary data-popup-open:border-orangePrimary text-whiteText font-geistMono flex size-10 cursor-default! items-center justify-center overflow-hidden rounded-full border-2 border-white/20 text-sm transition-colors md:size-14"
                   >
                     {person.profileImageUrl ? (

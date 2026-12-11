@@ -1,4 +1,3 @@
-import { getMovieComments, postMovieComment } from '@/api/comments';
 import { getMovie, getSubtitleLanguages } from '@/api/movies';
 import { AuthContext } from '@/context/AuthContextProvider';
 import { SearchContext } from '@/context/SearchContextProvider';
@@ -20,7 +19,6 @@ import { useContext, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate, useParams } from 'react-router-dom';
 import { LanguageCodeSchema } from '../../../common/schema/Languages.schema';
-import { toProfilePictureUrl } from '../api/auth';
 import { CastCarousel } from '../components/CastCarousel';
 import {
   PlayerEnterFullscreenIcon,
@@ -35,14 +33,14 @@ import {
 } from '../components/Icons';
 import { ButtonWithIconPrimary } from '../components/layouts/Buttons';
 import { LinkBack } from '../components/layouts/Links';
+import { MovieComments } from '../components/MovieComments';
 import { MovieInfoLine } from '../components/MovieInfoLine';
 import { serverUrl, subtitleLabels } from '../constants';
 import { controlBorderRadius } from '../ui.constants';
 import NotFound from './NotFound';
 import type { LanguageCode } from '../../../common/types/Languages.types';
 import type { Movie } from '../../../common/types/Movie.types';
-import type { MovieComment } from '@/api/comments';
-import type { ChangeEvent, FormEvent, MouseEvent } from 'react';
+import type { MouseEvent } from 'react';
 
 export default function Watch() {
   const { user, setUser } = useContext(AuthContext);
@@ -51,8 +49,6 @@ export default function Watch() {
   const { t, i18n } = useTranslation();
   const [subtitleLanguages, setSubtitleLanguages] = useState<LanguageCode[]>([]);
   const [hasError, setHasError] = useState<boolean>(false);
-  const [comments, setComments] = useState<MovieComment[]>([]);
-  const [newComment, setNewComment] = useState<string>('');
   const [isPaused, setIsPaused] = useState<boolean>(true);
   const [movie, setMovie] = useState<Movie | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -72,7 +68,8 @@ export default function Watch() {
   }
 
   function handleDoubleClickToggleFullscreen(event: MouseEvent<HTMLElement>) {
-    if (event.target instanceof Element && event.target.closest('button')) return;
+    if (event.target instanceof Element && event.target.closest('button, [data-slot="carousel"]'))
+      return;
     const eventName: string = document.fullscreenElement
       ? constants.MediaUIEvents.MEDIA_EXIT_FULLSCREEN_REQUEST
       : constants.MediaUIEvents.MEDIA_ENTER_FULLSCREEN_REQUEST;
@@ -93,7 +90,8 @@ export default function Watch() {
   }
 
   function handleClickOverlayPlayMovie(event: MouseEvent<HTMLElement>) {
-    if (event.target instanceof Element && event.target.closest('button')) return;
+    if (event.target instanceof Element && event.target.closest('button, [data-slot="carousel"]'))
+      return;
     handleClickPlayMovie();
   }
 
@@ -109,23 +107,6 @@ export default function Watch() {
         ? { ...currentUser, watchedMovies: [...currentUser.watchedMovies, movieId] }
         : currentUser,
     );
-  }
-
-  function handleChangeComment(event: ChangeEvent<HTMLTextAreaElement>) {
-    setNewComment(event.target.value);
-  }
-
-  async function handleSubmitComment(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!movieId || newComment.trim() === '') return;
-
-    try {
-      const savedComment = await postMovieComment(movieId, newComment);
-      setComments([savedComment, ...comments]);
-      setNewComment('');
-    } catch (error) {
-      console.error(error);
-    }
   }
 
   useEffect(() => {
@@ -147,20 +128,6 @@ export default function Watch() {
 
   useEffect(() => {
     if (!isLoggedIn || !loadedMovieId) return;
-
-    async function loadComments(currentMovieId: string) {
-      try {
-        const movieComments = await getMovieComments(currentMovieId);
-        setComments(movieComments);
-      } catch {
-        setComments([]);
-      }
-    }
-    loadComments(loadedMovieId);
-  }, [isLoggedIn, loadedMovieId]);
-
-  useEffect(() => {
-    if (!isLoggedIn || !loadedMovieId) return;
     getSubtitleLanguages({ movieId: loadedMovieId, languages: ['en', selectedLanguage] })
       .then((languages) => setSubtitleLanguages(languages))
       .catch(() => setSubtitleLanguages([]));
@@ -170,7 +137,8 @@ export default function Watch() {
     function handleKeyDownControlVideo(event: KeyboardEvent) {
       const isSpace: boolean = event.key === ' ';
       const isF: boolean = event.key.toLowerCase() === 'f';
-      if (!isSpace && !isF) return;
+      const isM: boolean = event.key.toLowerCase() === 'm';
+      if (!isSpace && !isF && !isM) return;
       if (event.ctrlKey || event.metaKey || event.altKey) return;
       const target: EventTarget | null = event.target;
       if (
@@ -185,6 +153,10 @@ export default function Watch() {
         eventName = videoRef.current.paused
           ? constants.MediaUIEvents.MEDIA_PLAY_REQUEST
           : constants.MediaUIEvents.MEDIA_PAUSE_REQUEST;
+      else if (isM)
+        eventName = videoRef.current.muted
+          ? constants.MediaUIEvents.MEDIA_UNMUTE_REQUEST
+          : constants.MediaUIEvents.MEDIA_MUTE_REQUEST;
       else
         eventName = document.fullscreenElement
           ? constants.MediaUIEvents.MEDIA_EXIT_FULLSCREEN_REQUEST
@@ -220,7 +192,7 @@ export default function Watch() {
           className="self-start"
         />
         <MediaController
-          hotkeys="nospace nof"
+          hotkeys="nospace nof nom"
           className={`aspect-[4/3] w-full overflow-hidden border border-white/20 bg-black sm:aspect-video ${controlBorderRadius} [&:fullscreen]:rounded-none [&:fullscreen]:border-0`}
         >
           <video
@@ -344,31 +316,7 @@ export default function Watch() {
           </div>
         </MediaController>
       </div>
-
-      <section>
-        <h2>Comments ({comments.length})</h2>
-
-        <form onSubmit={handleSubmitComment}>
-          <textarea value={newComment} onChange={handleChangeComment} maxLength={1000} />
-          <button type="submit" disabled={newComment.trim() === ''}>
-            Post
-          </button>
-        </form>
-
-        <ul>
-          {comments.map(function renderComment(comment) {
-            const pictureUrl = toProfilePictureUrl(comment.authorProfilePicture);
-            return (
-              <li key={comment.id}>
-                {pictureUrl && <img src={pictureUrl} alt="" width={32} height={32} />}
-                <strong>{comment.author ?? 'deleted user'}</strong>
-                <span> · {new Date(comment.date).toLocaleString()}</span>
-                <p>{comment.content}</p>
-              </li>
-            );
-          })}
-        </ul>
-      </section>
+      <MovieComments movieId={movie.imdbCode} />
     </div>
   );
 }

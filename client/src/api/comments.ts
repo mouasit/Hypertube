@@ -4,8 +4,12 @@ import { serverUrl } from '../constants';
 const MovieCommentSchema = z.object({
   id: z.string(),
   movieId: z.string(),
-  author: z.string().nullable(),
+  authorId: z.string(),
+  author: z.string(),
+  authorFirstName: z.string(),
+  authorLastName: z.string(),
   authorProfilePicture: z.string().nullable(),
+  authorWatchedMoviesCount: z.number(),
   date: z.string(),
   content: z.string(),
 });

@@ -48,3 +48,4 @@ export const landingMinCardsPerRow: number = 20;
 export const copiedFeedbackMs: number = 2000;
 
 export const toastDurationMs: number = 4000;
+export const tapMaxMovePx: number = 10;

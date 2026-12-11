@@ -6,6 +6,7 @@ import { twMerge } from 'tailwind-merge';
 import { logoutUser, toProfilePictureUrl } from '../api/auth';
 import { AuthContext } from '../context/AuthContextProvider';
 import { controlBorderRadius, controlHeight, glassShape, headerMaxWidth } from '../ui.constants';
+import { Avatar } from './Avatar';
 import {
   ChevDownIcon,
   CloseIcon,
@@ -30,6 +31,7 @@ const languages: Language[] = [
 export default function Header() {
   const { searchValue, setSearchValue } = useContext(SearchContext);
   const { user } = useContext(AuthContext);
+  const { pathname } = useLocation();
   const [showMobileSearchBar, setShowMobileSearchBar] = useState<boolean>(false);
   const [showMobileNav, setShowMobileNav] = useState<boolean>(false);
   const [isScrolled, setIsScrolled] = useState<boolean>(false);
@@ -57,6 +59,10 @@ export default function Header() {
   useEffect(() => {
     setIsScrolled(!isSearchViewOpen && window.scrollY > 0);
   }, [isSearchViewOpen]);
+
+  useEffect(() => {
+    setShowMobileSearchBar(false);
+  }, [pathname]);
 
   return (
     <div
@@ -384,26 +390,15 @@ function LanguagesMobileSwitch() {
 }
 
 function UserImage({ user, className }: { user: PublicUser; className?: string }) {
-  const pictureUrl: string | null = toProfilePictureUrl(user.profilePicture);
-  const shortName: string = `${user.firstName.charAt(0)}${user.lastName.charAt(0)}`;
   return (
     <div className="border-grayBorder rounded-full border-2">
-      {pictureUrl ? (
-        <img
-          src={pictureUrl}
-          alt={user.username}
-          className={twMerge('size-14 rounded-full object-cover', className)}
-        />
-      ) : (
-        <div
-          className={twMerge(
-            'font-geistMono text-blackDark flex size-14 items-center justify-center rounded-full bg-[linear-gradient(140deg,#F6B16B,#D23E57)] text-lg font-bold uppercase',
-            className,
-          )}
-        >
-          {shortName}
-        </div>
-      )}
+      <Avatar
+        pictureUrl={toProfilePictureUrl(user.profilePicture)}
+        firstName={user.firstName}
+        lastName={user.lastName}
+        alt={user.username}
+        className={className}
+      />
     </div>
   );
 }

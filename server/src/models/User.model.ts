@@ -19,7 +19,6 @@ const identitySchema = new Schema<Identity>(
   { _id: false },
 );
 
-// Forces every field of `User` to be defined below, so a field added to the zod schema can't be forgotten here.
 type UserSchemaDefinition = Required<{
   [K in keyof User]: SchemaDefinitionProperty<User[K]>;
 }>;

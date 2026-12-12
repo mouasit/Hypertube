@@ -10,7 +10,6 @@ import type {
   VerifyEmailInput,
 } from '../../../common/types/Auth.types';
 
-// Uploaded pictures are stored as a path on the server (`/uploads/...`), so they need the server's address.
 export function toProfilePictureUrl(profilePicture: string | null): string | null {
   if (!profilePicture) return null;
   return profilePicture.startsWith('/') ? `${serverUrl}${profilePicture}` : profilePicture;

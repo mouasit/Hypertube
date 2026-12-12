@@ -58,7 +58,6 @@ export async function requestEmailChange(req: Request, res: Response) {
 }
 
 export async function confirmEmailChange(req: Request, res: Response) {
-  // same body as verify-email: { token }
   const parsedBody = VerifyEmailSchema.safeParse(req.body);
   if (!parsedBody.success) {
     return res.status(400).json({ message: 'invalidOrExpiredLink' });
@@ -140,7 +139,6 @@ export async function updateProfile(req: Request, res: Response) {
     if (newProfilePicture) user.profilePicture = newProfilePicture;
     await user.save();
 
-    // Only once the user points to the new picture is the old file safe to remove.
     if (newProfilePicture && oldProfilePicture) await deleteProfilePicture(oldProfilePicture);
 
     return res.status(200).json({ user: toPublicUser(user) });

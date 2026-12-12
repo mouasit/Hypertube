@@ -11,8 +11,6 @@ function decodeDataUrl(dataUrl: string): Buffer {
   return Buffer.from(base64, 'base64');
 }
 
-// The `data:image/...` label is chosen by the sender, so the first bytes of the
-// file are the only thing that says what it really is.
 function detectImageExtension(buffer: Buffer): ImageExtension | null {
   if (buffer.length >= 3 && buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff) {
     return 'jpg';

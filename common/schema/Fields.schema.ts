@@ -12,7 +12,6 @@ export const PASSWORD_MAX = 72;
 export const IDENTITY_PROVIDERS = ['42', 'google'] as const;
 
 export const PROFILE_PICTURE_MAX_BYTES = 6 * 1024 * 1024;
-// Base64 turns every 3 bytes into 4 characters; the extra 100 covers the `data:image/...;base64,` prefix.
 export const PROFILE_PICTURE_DATA_URL_MAX = Math.ceil(PROFILE_PICTURE_MAX_BYTES / 3) * 4 + 100;
 
 export const nameField = z

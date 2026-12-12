@@ -1,0 +1,41 @@
+services:
+  mongo:
+    image: mongo:8
+    restart: unless-stopped
+    ports:
+      - '27017:27017'
+    volumes:
+      - mongo-data:/data/db
+
+  server:
+    build: .
+    command: npm run dev --prefix server
+    env_file: ./server/.env
+    environment:
+      MONGODB_URI: mongodb://mongo:27017/hypertube
+      DOWNLOADS_PATH: /app/server/downloads
+    ports:
+      - '3000:3000'
+    volumes:
+      - .:/app
+      - /app/node_modules
+      - /app/server/node_modules
+      - /app/client/node_modules
+    depends_on:
+      - mongo
+
+  client:
+    build: .
+    command: npm start --prefix client -- --host 0.0.0.0
+    ports:
+      - '5173:5173'
+    volumes:
+      - .:/app
+      - /app/node_modules
+      - /app/server/node_modules
+      - /app/client/node_modules
+    depends_on:
+      - server
+
+volumes:
+  mongo-data:

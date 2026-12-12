@@ -1,0 +1,14 @@
+FROM node:24-slim
+
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends ffmpeg \
+  && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+COPY package.json package-lock.json ./
+COPY server/package.json server/package-lock.json ./server/
+COPY client/package.json client/package-lock.json ./client/
+RUN npm ci && npm --prefix server ci && npm --prefix client ci
+
+COPY . .

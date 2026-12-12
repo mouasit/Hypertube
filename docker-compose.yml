@@ -1,0 +1,69 @@
+# Dev setup: `make` starts everything, then open http://localhost:5173
+# The repo is mounted into the containers (hot reload), everything heavy lives in named volumes:
+# with rootless Docker at 42 those are stored in goinfre (Docker Root Dir), never in the 5GB home.
+
+services:
+  # runs once: installs node_modules (root for common/, server, client) into the volumes, then exits
+  deps:
+    image: node:22
+    working_dir: /app
+    command: npm run install:all
+    volumes:
+      - .:/app
+      - root-node-modules:/app/node_modules
+      - server-node-modules:/app/server/node_modules
+      - client-node-modules:/app/client/node_modules
+
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    volumes:
+      - mongo-data:/data/db
+
+  server:
+    image: node:22
+    working_dir: /app/server
+    command: npm run dev
+    restart: unless-stopped
+    env_file: server/.env
+    # these win over server/.env: the database and the movies are Docker's job
+    environment:
+      MONGODB_URI: mongodb://mongo:27017/hypertube
+      DOWNLOADS_PATH: /downloads
+    ports:
+      - '3000:3000'
+    volumes:
+      - .:/app
+      - root-node-modules:/app/node_modules
+      - server-node-modules:/app/server/node_modules
+      - downloads:/downloads
+      - uploads:/app/server/uploads
+    depends_on:
+      deps:
+        condition: service_completed_successfully
+      mongo:
+        condition: service_started
+
+  client:
+    image: node:22
+    working_dir: /app/client
+    # --host: listen outside the container, otherwise the browser can't reach vite
+    command: npm start -- --host 0.0.0.0
+    restart: unless-stopped
+    ports:
+      - '5173:5173'
+    volumes:
+      - .:/app
+      - root-node-modules:/app/node_modules
+      - client-node-modules:/app/client/node_modules
+    depends_on:
+      deps:
+        condition: service_completed_successfully
+
+volumes:
+  root-node-modules:
+  server-node-modules:
+  client-node-modules:
+  mongo-data:
+  downloads:
+  uploads:
